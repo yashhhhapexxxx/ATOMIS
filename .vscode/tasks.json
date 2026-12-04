@@ -1,0 +1,14 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "anchor build", "type": "shell", "command": "anchor build", "options": { "cwd": "${workspaceFolder}/blocks" }, "group": { "kind": "build", "isDefault": true }, "problemMatcher": ["$rustc"] },
+    { "label": "unit + e2e tests", "type": "shell", "command": "cargo test -p blocks_perps -p blocks_predict", "options": { "cwd": "${workspaceFolder}/blocks" }, "group": "test", "dependsOn": "anchor build" },
+    { "label": "indexer: compute tiles", "type": "shell", "command": "python3 -m indexer.compute", "options": { "cwd": "${workspaceFolder}/indexer" } },
+    { "label": "localnet: start validator", "type": "shell", "command": "./scripts/localnet.sh", "options": { "cwd": "${workspaceFolder}" }, "isBackground": true, "problemMatcher": [] },
+    { "label": "bootstrap", "type": "shell", "command": "npm run bootstrap", "options": { "cwd": "${workspaceFolder}/keepers" } },
+    { "label": "publish live", "type": "shell", "command": "npm run publish", "options": { "cwd": "${workspaceFolder}/keepers" } },
+    { "label": "keepers", "type": "shell", "command": "npm run keepers", "options": { "cwd": "${workspaceFolder}/keepers" }, "isBackground": true, "problemMatcher": [] },
+    { "label": "bots (labelled)", "type": "shell", "command": "npm run bots", "options": { "cwd": "${workspaceFolder}/keepers" }, "isBackground": true, "problemMatcher": [] },
+    { "label": "deploy devnet", "type": "shell", "command": "./scripts/deploy-devnet.sh", "options": { "cwd": "${workspaceFolder}" } }
+  ]
+}

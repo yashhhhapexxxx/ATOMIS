@@ -1,0 +1,23 @@
+skip_local_validator = true
+
+[toolchain]
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+blocks_game = "2QLzaaG5HztcaEN6a3VfeLt7hKq4mgE6USVqFdgoFiN6"
+blocks_oracle = "EPyZ7LUvrT1vJoNGpYUTfyEFKBLpBSj7L4YhU1zMehDZ"
+blocks_perps = "CeCXAMhvKfZy7wnc5A3spUSvbwPko7p5Hmy2dur9SxZA"
+blocks_predict = "2ERnunrk3mkB2Mpds5aM3KTZLtesQSASHNddE6KEmiwi"
+blocks_shield = "2cvz6moMvi3si5mkQ8TfD4hQHaJiBduL7kc9WLXVkeLu"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test"
+
+[hooks]

@@ -1,0 +1,32 @@
+{
+  "name": "keepers",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "bootstrap": "tsx src/bootstrap.ts",
+    "publish": "tsx src/publish.ts",
+    "replay": "tsx src/publish.ts --replay",
+    "keepers": "tsx src/keepers.ts",
+    "bots": "tsx src/bots.ts",
+    "scenario": "tsx src/scenario.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@anchor-lang/core": "^1.2.2",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/web3.js": "^1.99.0",
+    "bn.js": "^5.2.5"
+  },
+  "devDependencies": {
+    "@types/bn.js": "^5.2.0",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

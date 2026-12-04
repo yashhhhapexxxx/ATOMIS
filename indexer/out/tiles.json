@@ -1,0 +1,410 @@
+{
+  "generated_at": 1796384100,
+  "tiles": [
+    {
+      "id": "MIAMI-HOME",
+      "name": "Miami, FL homes",
+      "kind": "home",
+      "unit": "USD",
+      "as_of": "2026-10-31",
+      "level": 478672.99440460483,
+      "value": 478672994405,
+      "mom_pct": 0.29,
+      "yoy_pct": 0.75,
+      "yield_bps": 665,
+      "source": {
+        "zhvi": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
+          "file": "zhvi.csv",
+          "sha256": "3c46d2ca278c39a3d6d90ae369fa8178eda73587b4a1f4147db308f55ebd42a1",
+          "fetched_at": 1796349083,
+          "attribution": "Zillow Home Value Index (ZHVI), Zillow Research"
+        },
+        "zori": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
+          "file": "zori.csv",
+          "sha256": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
+          "fetched_at": 1796349085,
+          "attribution": "Zillow Observed Rent Index (ZORI), Zillow Research"
+        }
+      }
+    },
+    {
+      "id": "MIAMI-RENT",
+      "name": "Miami, FL rents",
+      "kind": "rent",
+      "unit": "USD",
+      "as_of": "2026-10-31",
+      "level": 2651.761673308634,
+      "value": 2651761673,
+      "mom_pct": 0.24,
+      "yoy_pct": 2.11,
+      "yield_bps": null,
+      "source": {
+        "zori": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
+          "file": "zori.csv",
+          "sha256": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
+          "fetched_at": 1796349085,
+          "attribution": "Zillow Observed Rent Index (ZORI), Zillow Research"
+        }
+      },
+      "note": "monthly rent, USD"
+    },
+    {
+      "id": "NYC-HOME",
+      "name": "New York, NY homes",
+      "kind": "home",
+      "unit": "USD",
+      "as_of": "2026-10-31",
+      "level": 730097.7690483932,
+      "value": 730097769048,
+      "mom_pct": 0.16,
+      "yoy_pct": 4.73,
+      "yield_bps": 567,
+      "source": {
+        "zhvi": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
+          "file": "zhvi.csv",
+          "sha256": "3c46d2ca278c39a3d6d90ae369fa8178eda73587b4a1f4147db308f55ebd42a1",
+          "fetched_at": 1796349083,
+          "attribution": "Zillow Home Value Index (ZHVI), Zillow Research"
+        },
+        "zori": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
+          "file": "zori.csv",
+          "sha256": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
+          "fetched_at": 1796349085,
+          "attribution": "Zillow Observed Rent Index (ZORI), Zillow Research"
+        }
+      }
+    },
+    {
+      "id": "NYC-RENT",
+      "name": "New York, NY rents",
+      "kind": "rent",
+      "unit": "USD",
+      "as_of": "2026-10-31",
+      "level": 3450.3488300866684,
+      "value": 3450348830,
+      "mom_pct": -0.35,
+      "yoy_pct": 4.16,
+      "yield_bps": null,
+      "source": {
+        "zori": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
+          "file": "zori.csv",
+          "sha256": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
+          "fetched_at": 1796349085,
+          "attribution": "Zillow Observed Rent Index (ZORI), Zillow Research"
+        }
+      },
+      "note": "monthly rent, USD"
+    },
+    {
+      "id": "AUSTIN-HOME",
+      "name": "Austin, TX homes",
+      "kind": "home",
+      "unit": "USD",
+      "as_of": "2026-10-31",
+      "level": 409032.04834953527,
+      "value": 409032048350,
+      "mom_pct": 0.02,
+      "yoy_pct": -4.09,
+      "yield_bps": 465,
+      "source": {
+        "zhvi": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
+          "file": "zhvi.csv",
+          "sha256": "3c46d2ca278c39a3d6d90ae369fa8178eda73587b4a1f4147db308f55ebd42a1",
+          "fetched_at": 1796349083,
+          "attribution": "Zillow Home Value Index (ZHVI), Zillow Research"
+        },
+        "zori": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
+          "file": "zori.csv",
+          "sha256": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
+          "fetched_at": 1796349085,
+          "attribution": "Zillow Observed Rent Index (ZORI), Zillow Research"
+        }
+      }
+    },
+    {
+      "id": "AUSTIN-RENT",
+      "name": "Austin, TX rents",
+      "kind": "rent",
+      "unit": "USD",
+      "as_of": "2026-10-31",
+      "level": 1584.287599506448,
+      "value": 1584287600,
+      "mom_pct": -0.35,
+      "yoy_pct": 1.11,
+      "yield_bps": null,
+      "source": {
+        "zori": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
+          "file": "zori.csv",
+          "sha256": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
+          "fetched_at": 1796349085,
+          "attribution": "Zillow Observed Rent Index (ZORI), Zillow Research"
+        }
+      },
+      "note": "monthly rent, USD"
+    },
+    {
+      "id": "SF-HOME",
+      "name": "San Francisco, CA homes",
+      "kind": "home",
+      "unit": "USD",
+      "as_of": "2026-10-31",
+      "level": 1125840.4807295194,
+      "value": 1125840480730,
+      "mom_pct": 0.57,
+      "yoy_pct": 3.56,
+      "yield_bps": 366,
+      "source": {
+        "zhvi": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
+          "file": "zhvi.csv",
+          "sha256": "3c46d2ca278c39a3d6d90ae369fa8178eda73587b4a1f4147db308f55ebd42a1",
+          "fetched_at": 1796349083,
+          "attribution": "Zillow Home Value Index (ZHVI), Zillow Research"
+        },
+        "zori": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
+          "file": "zori.csv",
+          "sha256": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
+          "fetched_at": 1796349085,
+          "attribution": "Zillow Observed Rent Index (ZORI), Zillow Research"
+        }
+      }
+    },
+    {
+      "id": "SF-RENT",
+      "name": "San Francisco, CA rents",
+      "kind": "rent",
+      "unit": "USD",
+      "as_of": "2026-10-31",
+      "level": 3437.679362263049,
+      "value": 3437679362,
+      "mom_pct": 0.63,
+      "yoy_pct": 12.16,
+      "yield_bps": null,
+      "source": {
+        "zori": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
+          "file": "zori.csv",
+          "sha256": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
+          "fetched_at": 1796349085,
+          "attribution": "Zillow Observed Rent Index (ZORI), Zillow Research"
+        }
+      },
+      "note": "monthly rent, USD"
+    },
+    {
+      "id": "LA-HOME",
+      "name": "Los Angeles, CA homes",
+      "kind": "home",
+      "unit": "USD",
+      "as_of": "2026-10-31",
+      "level": 948751.1014343019,
+      "value": 948751101434,
+      "mom_pct": 0.1,
+      "yoy_pct": 1.1,
+      "yield_bps": 368,
+      "source": {
+        "zhvi": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
+          "file": "zhvi.csv",
+          "sha256": "3c46d2ca278c39a3d6d90ae369fa8178eda73587b4a1f4147db308f55ebd42a1",
+          "fetched_at": 1796349083,
+          "attribution": "Zillow Home Value Index (ZHVI), Zillow Research"
+        },
+        "zori": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
+          "file": "zori.csv",
+          "sha256": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
+          "fetched_at": 1796349085,
+          "attribution": "Zillow Observed Rent Index (ZORI), Zillow Research"
+        }
+      }
+    },
+    {
+      "id": "LA-RENT",
+      "name": "Los Angeles, CA rents",
+      "kind": "rent",
+      "unit": "USD",
+      "as_of": "2026-10-31",
+      "level": 2913.0704066974927,
+      "value": 2913070407,
+      "mom_pct": 0.23,
+      "yoy_pct": 2.1,
+      "yield_bps": null,
+      "source": {
+        "zori": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
+          "file": "zori.csv",
+          "sha256": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
+          "fetched_at": 1796349085,
+          "attribution": "Zillow Observed Rent Index (ZORI), Zillow Research"
+        }
+      },
+      "note": "monthly rent, USD"
+    },
+    {
+      "id": "PHX-HOME",
+      "name": "Phoenix, AZ homes",
+      "kind": "home",
+      "unit": "USD",
+      "as_of": "2026-10-31",
+      "level": 438867.2095579835,
+      "value": 438867209558,
+      "mom_pct": -0.15,
+      "yoy_pct": -1.1,
+      "yield_bps": 470,
+      "source": {
+        "zhvi": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
+          "file": "zhvi.csv",
+          "sha256": "3c46d2ca278c39a3d6d90ae369fa8178eda73587b4a1f4147db308f55ebd42a1",
+          "fetched_at": 1796349083,
+          "attribution": "Zillow Home Value Index (ZHVI), Zillow Research"
+        },
+        "zori": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
+          "file": "zori.csv",
+          "sha256": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
+          "fetched_at": 1796349085,
+          "attribution": "Zillow Observed Rent Index (ZORI), Zillow Research"
+        }
+      }
+    },
+    {
+      "id": "PHX-RENT",
+      "name": "Phoenix, AZ rents",
+      "kind": "rent",
+      "unit": "USD",
+      "as_of": "2026-10-31",
+      "level": 1717.097271792062,
+      "value": 1717097272,
+      "mom_pct": 0.0,
+      "yoy_pct": 1.43,
+      "yield_bps": null,
+      "source": {
+        "zori": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
+          "file": "zori.csv",
+          "sha256": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
+          "fetched_at": 1796349085,
+          "attribution": "Zillow Observed Rent Index (ZORI), Zillow Research"
+        }
+      },
+      "note": "monthly rent, USD"
+    },
+    {
+      "id": "US-HOME",
+      "name": "US national (Case-Shiller)",
+      "kind": "home",
+      "unit": "index",
+      "as_of": "2026-09-01",
+      "level": 335.754,
+      "value": 335754000,
+      "mom_pct": -0.3,
+      "yoy_pct": 2.09,
+      "yield_bps": 630,
+      "source": {
+        "csushp": {
+          "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CSUSHPINSA",
+          "file": "csushp.csv",
+          "sha256": "1b320d8d863e3d6d79ca6584ce9b44a2fb497cb60697d9d82691a9c6534fe60b",
+          "fetched_at": 1796349086,
+          "attribution": "S&P CoreLogic Case-Shiller U.S. National HPI, via FRED"
+        },
+        "zhvi": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
+          "file": "zhvi.csv",
+          "sha256": "3c46d2ca278c39a3d6d90ae369fa8178eda73587b4a1f4147db308f55ebd42a1",
+          "fetched_at": 1796349083,
+          "attribution": "Zillow Home Value Index (ZHVI), Zillow Research"
+        },
+        "zori": {
+          "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
+          "file": "zori.csv",
+          "sha256": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
+          "fetched_at": 1796349085,
+          "attribution": "Zillow Observed Rent Index (ZORI), Zillow Research"
+        }
+      },
+      "yield_note": "US ZORI\u00d712 \u00f7 US ZHVI (Zillow, same month)"
+    },
+    {
+      "id": "US-DINING",
+      "name": "US restaurants & bars sales",
+      "kind": "restaurant",
+      "unit": "USD millions/month",
+      "as_of": "2026-10-01",
+      "level": 92921.0,
+      "value": 92921000000,
+      "mom_pct": 0.24,
+      "yoy_pct": 7.05,
+      "yield_bps": null,
+      "source": {
+        "dining": {
+          "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=RSFSDP",
+          "file": "food_sales.csv",
+          "sha256": "1bd8a622835bce80b86cff5613e105155c88c71494bb6e73490c081d1185ceb2",
+          "fetched_at": 1796349087,
+          "attribution": "Advance Retail Sales: Food Services and Drinking Places, via FRED"
+        }
+      }
+    },
+    {
+      "id": "LISBON-STAY",
+      "name": "Lisbon Airbnb",
+      "kind": "stay",
+      "unit": "EUR/night",
+      "as_of": "2026-09-19",
+      "level": 140.0,
+      "value": 140000000,
+      "mom_pct": null,
+      "yoy_pct": null,
+      "yield_bps": null,
+      "source": {
+        "lisbon": {
+          "url": "https://data.insideairbnb.com/portugal/lisbon/lisbon/2026-09-19/data/listings.csv.gz",
+          "file": "lisbon.csv.gz",
+          "sha256": "ed2591fcde456fed97b0ff0d2aacc15d16ace76dbf2f9387e403325232d83634",
+          "fetched_at": 1796349111,
+          "attribution": "Inside Airbnb (CC BY 4.0), Lisbon snapshot"
+        }
+      },
+      "listings": 22043,
+      "demand_proxy_pct": 37.7,
+      "note": "demand proxy = share of next 365 nights not available (booked OR host-blocked)"
+    },
+    {
+      "id": "AUSTIN-STAY",
+      "name": "Austin Airbnb",
+      "kind": "stay",
+      "unit": "USD/night",
+      "as_of": "2026-09-17",
+      "level": 230.0,
+      "value": 230000000,
+      "mom_pct": null,
+      "yoy_pct": null,
+      "yield_bps": null,
+      "source": {
+        "austin_stay": {
+          "url": "https://data.insideairbnb.com/united-states/tx/austin/2026-09-17/data/listings.csv.gz",
+          "file": "austin.csv.gz",
+          "sha256": "533fc4065d681bc22d076dbb6a5d1eea6b81fa17d304520df70f3d407300d166",
+          "fetched_at": 1796349118,
+          "attribution": "Inside Airbnb (CC BY 4.0), Austin snapshot"
+        }
+      },
+      "listings": 10005,
+      "demand_proxy_pct": 37.9,
+      "note": "demand proxy = share of next 365 nights not available (booked OR host-blocked)"
+    }
+  ]
+}

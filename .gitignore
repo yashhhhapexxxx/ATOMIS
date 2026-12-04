@@ -1,0 +1,16 @@
+# build
+blocks/target/
+**/node_modules/
+**/.next/
+# secrets / keys (never commit)
+.env
+.env.*
+!.env.example
+keepers/.keys/
+keepers/.state.json
+**/*-keypair.json
+# data
+data/raw/*.gz
+papers/dl*/
+__pycache__/
+*.pyc
