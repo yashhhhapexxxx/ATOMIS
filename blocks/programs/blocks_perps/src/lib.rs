@@ -18,6 +18,9 @@ pub const LP_SEED: &[u8] = b"lp";
 pub const POS_SEED: &[u8] = b"pos";
 pub const PRICE_SCALE: u128 = 1_000_000;
 pub const TAKER_FEE_BPS: u64 = 5; // 0.05%
+/// After keeper downtime, charge at most this many missed funding periods (at today's skew) instead of
+/// all of them: a day of downtime must not wipe positions out. 21 × 8h = one week.
+pub const MAX_CATCHUP_PERIODS: i64 = 21;
 pub const MAINT_MARGIN_BPS: u64 = 1_000; // 10%
 pub const LIQ_STEP_BPS: u64 = 2_500; // 25% per liquidation call
 pub const LIQ_FEE_BPS: u64 = 100; // 1% of the closed notional to the keeper
@@ -200,10 +203,11 @@ pub mod blocks_perps {
         let per_year = (365 * 24 * 3600 / iv).max(1) as i128;
         let rate = funding_rate(feed.value, mark, m.params.kappa_bps, m.params.iota_bps, m.params.gamma_bps,
                                 feed.yield_bps, m.params.usdc_rate_bps, per_year);
-        m.cum_funding += rate * periods as i128;
+        let applied = periods.min(MAX_CATCHUP_PERIODS);
+        m.cum_funding += rate * applied as i128;
         m.last_funding_rate = rate as i64;
         m.last_funding_ts += periods * iv;
-        emit!(FundingApplied { market: m.key(), rate: rate as i64, periods: periods as u32, mark, index: feed.value, yield_bps: feed.yield_bps });
+        emit!(FundingApplied { market: m.key(), rate: rate as i64, periods: applied as u32, mark, index: feed.value, yield_bps: feed.yield_bps });
         Ok(())
     }
 

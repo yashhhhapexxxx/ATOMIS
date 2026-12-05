@@ -3,14 +3,20 @@
 // Jobs per tick:
 //   1. funding   — crank every perp market whose interval elapsed
 //   2. liquidate — any position with equity < 10% maintenance
-//   3. markets   — for every feed, make sure the next-print markets exist; resolve finished ones
-import { getOrCreateAssociatedTokenAccount, TOKEN_PROGRAM_ID } from "@solana/spl-token";
+//   3. markets   — for every feed, make sure the next-print markets exist; resolve finished ones, return the
+//                  unused seed USDC (sweep), void markets whose print can never arrive
+//   4. parlays   — settle parlays whose legs are all resolved (pays winners, frees pool reserve, closes the account)
+import { getAssociatedTokenAddressSync, getOrCreateAssociatedTokenAccount, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import {
   admin, BN, connection, cu, loadTiles, log, oracle, pda, perps, predict, PERP_TILES, PublicKey,
   readState, sleep, SystemProgram, withFailover,
 } from "./common";
 
-const TICK = Number(process.env.KEEPER_TICK_SECS ?? 15);
+const TICK = Number(process.env.KEEPER_TICK_SECS ?? 30);
+const VOID_GRACE = 45 * 86400; // = blocks_predict::VOID_GRACE_SECS
+// PmMarket.resolved byte offset: 8 disc + 4×32 keys + ref_value 8 + strike 4 + round_target 8 + open 8 + expiry 8
+// + l 8 + d 8 + yes_out 8 + no_out 8 + volume 8 = 212 → fetch only unresolved markets ("1" = base58 of 0x00)
+const UNRESOLVED = [{ memcmp: { offset: 212, bytes: "1" } }];
 const MARKET_WINDOW = Number(process.env.MARKET_WINDOW_SECS ?? 25 * 86400); // trading closes before the next print
 const STRIKES = [0, 30]; // "up at all?" and "up ≥ 0.3%?"
 const RATE = 1_000_000_000n;
@@ -71,26 +77,52 @@ async function liquidations(keeperUsdc: PublicKey) {
 async function markets(now: number, usdc: PublicKey) {
   const adminAta = (await getOrCreateAssociatedTokenAccount(connection(), admin, usdc, admin.publicKey)).address;
   // resolve
-  for (const { publicKey, account: m } of (await predict.account.pmMarket.all()) as any[]) {
+  const feedsByKey = new Map<string, any>(((await oracle.account.feed.all()) as any[]).map((x) => [x.publicKey.toBase58(), x.account]));
+  for (const { publicKey, account: m } of (await predict.account.pmMarket.all(UNRESOLVED)) as any[]) {
     if (m.resolved) continue;
-    const f: any = await oracle.account.feed.fetch(m.feed);
-    if (Number(f.round) >= Number(m.roundTarget) && !f.paused) {
+    const f: any = feedsByKey.get(m.feed.toBase58());
+    if (!f) continue;
+    const stalled = Number(f.round) < Number(m.roundTarget) && now >= Number(m.expiryTs) + VOID_GRACE;
+    if (Number(f.round) >= Number(m.roundTarget) || stalled) {
       try {
-        await predict.methods.resolve().accountsPartial({ market: publicKey, feed: m.feed }).rpc();
+        try {
+          await predict.methods.resolve().accountsPartial({ market: publicKey, feed: m.feed }).rpc();
+        } catch (e: any) {
+          // the target print can never arrive (fell out of history, or feed stalled 45 days past expiry):
+          // void → every share redeems at $0.50 instead of being locked forever
+          if (!/NotReady/.test(String(e?.message)) || now < Number(m.expiryTs)) throw e;
+          await predict.methods.voidMarket().accountsPartial({ market: publicKey, feed: m.feed }).rpc();
+          log(`voided ${publicKey.toBase58().slice(0, 6)} (print for round ${m.roundTarget} unavailable)`);
+          continue;
+        }
         const r: any = await predict.account.pmMarket.fetch(publicKey);
         log(`resolved ${publicKey.toBase58().slice(0, 6)} → ${r.outcomeYes ? "YES" : "NO"}`);
+        if (m.creator.equals(admin.publicKey)) {
+          // return the seed liquidity not needed to pay winners (winning shares stay fully covered)
+          await predict.methods.sweep().accountsPartial({ creator: admin.publicKey, market: publicKey, vault: m.vault, creatorUsdc: adminAta, tokenProgram: TOKEN_PROGRAM_ID }).rpc()
+            .catch((e: any) => log(`sweep skip: ${e.message?.slice(0, 80)}`));
+        }
       } catch (e: any) { log(`resolve skip: ${e.message?.slice(0, 80)}`); }
     }
   }
   // create next-print markets for every tile with a monthly series
+  // which next-print markets are missing? one batched RPC call per 100 accounts instead of one call each
+  const wanted: { feed: any; id: string; round: number; strike: number; pm: PublicKey }[] = [];
   for (const { publicKey: feed, account: f } of (await oracle.account.feed.all()) as any[]) {
     const id = Buffer.from(f.id).toString("utf8").replace(/\0+$/, "");
     if (id.endsWith("-STAY") || f.paused) continue;
-    const t = { id, as_of: new Date(Number(f.asOf) * 1000).toISOString().slice(0, 10) };
     const round = Number(f.round) + 1;
-    for (const strike of STRIKES) {
-      const pm = pda.pm(feed, round, strike);
-      if (await connection().getAccountInfo(pm)) continue;
+    for (const strike of STRIKES) wanted.push({ feed, id, round, strike, pm: pda.pm(feed, round, strike) });
+  }
+  const exists = new Set<string>();
+  for (let i = 0; i < wanted.length; i += 100) {
+    const infos = await connection().getMultipleAccountsInfo(wanted.slice(i, i + 100).map((w) => w.pm));
+    infos.forEach((info, j) => { if (info) exists.add(wanted[i + j].pm.toBase58()); });
+  }
+  for (const { feed, id, round, strike, pm } of wanted) {
+    {
+      const t = { id };
+      if (exists.has(pm.toBase58())) continue;
       try {
         await predict.methods
           .createMarket(new BN(round), strike, new BN(now + MARKET_WINDOW), new BN(2_000), 5_000)
@@ -106,6 +138,27 @@ async function markets(now: number, usdc: PublicKey) {
   }
 }
 
+async function parlays() {
+  const all: any[] = await predict.account.parlay.all();
+  for (const { publicKey, account: pl } of all) {
+    if (pl.settled) continue;
+    const legs: PublicKey[] = pl.legs.slice(0, pl.n);
+    const ms: any[] = await predict.account.pmMarket.fetchMultiple(legs);
+    if (ms.some((m) => !m || !m.resolved)) continue;
+    const pool = pda.parlayPool(ms[0].usdcMint);
+    try {
+      await predict.methods.settleParlay().accountsPartial({
+        pool, vault: pda.parlayVault(pool), parlay: publicKey, owner: pl.owner,
+        ownerUsdc: getAssociatedTokenAddressSync(ms[0].usdcMint, pl.owner, true), tokenProgram: TOKEN_PROGRAM_ID,
+      }).remainingAccounts(legs.map((pubkey) => ({ pubkey, isSigner: false, isWritable: false }))).rpc();
+      log(`parlay ${publicKey.toBase58().slice(0, 6)} settled`);
+    } catch (e: any) { log(`parlay skip: ${e.message?.slice(0, 80)}`); }
+  }
+}
+
+// a long-running keeper must survive a stray rejected promise (e.g. a websocket error inside web3.js)
+process.on("unhandledRejection", (e: any) => log(`unhandled: ${String(e?.message ?? e).slice(0, 120)}`));
+
 async function main() {
   const state = readState();
   if (!state.usdcMint) throw new Error("run bootstrap first");
@@ -115,7 +168,7 @@ async function main() {
   log(`keepers up · tick ${TICK}s · ${PERP_TILES(loadTiles()).length} perp tiles`);
   do {
     const now = Math.floor(Date.now() / 1000);
-    for (const [name, job] of [["funding", () => funding(now)], ["liquidations", () => liquidations(keeperUsdc)], ["markets", () => markets(now, usdc)]] as const) {
+    for (const [name, job] of [["funding", () => funding(now)], ["liquidations", () => liquidations(keeperUsdc)], ["markets", () => markets(now, usdc)], ["parlays", () => parlays()]] as const) {
       try { await job(); } catch (e: any) { log(`${name} error: ${e.message?.slice(0, 120)}`); }
     }
     if (!once) await sleep(TICK * 1000);

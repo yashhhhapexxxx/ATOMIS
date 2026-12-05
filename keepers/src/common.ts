@@ -6,18 +6,41 @@ import path from "node:path";
 import os from "node:os";
 
 export const ROOT = path.resolve(__dirname, "../..");
+
+// ---------- .env (KEY=VALUE lines; already-exported variables win) ----------
+for (const f of [path.join(ROOT, ".env"), path.join(ROOT, "keepers/.env")]) {
+  if (!fs.existsSync(f)) continue;
+  for (const line of fs.readFileSync(f, "utf8").split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
+    if (m && m[2] !== "" && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+  }
+}
 export const IDL_DIR = path.join(ROOT, "blocks/target/idl");
 export const TILES = path.join(ROOT, "indexer/out/tiles.json");
 export const HISTORY_DIR = path.join(ROOT, "indexer/out/history");
 export const KEYS_DIR = process.env.COUNCIL_KEYS_DIR ?? path.join(ROOT, "keepers/.keys");
-export const STATE_FILE = path.join(ROOT, "keepers/.state.json"); // usdc mint etc. written by bootstrap
 
-// ---------- RPC with failover (Helius primary, OrbitFlare fallback, then public) ----------
+// ---------- RPC with failover (Helius primary, OrbitFlare fallback, then RPC_URL) ----------
+/** localnet | devnet | mainnet | custom: from CLUSTER, else from the URL. Failover never crosses clusters. */
+export function clusterOf(url: string): string {
+  if (/127\.0\.0\.1|localhost/.test(url)) return "localnet";
+  if (/devnet/i.test(url)) return "devnet";
+  if (/mainnet/i.test(url)) return "mainnet";
+  return "custom";
+}
 export function rpcUrls(): string[] {
   const urls = [process.env.HELIUS_RPC_URL, process.env.ORBITFLARE_RPC_URL, process.env.RPC_URL]
     .filter((u): u is string => !!u && u.length > 0);
-  return urls.length ? urls : ["http://127.0.0.1:8899"];
+  if (!urls.length) return ["http://127.0.0.1:8899"];
+  const want = process.env.CLUSTER ?? clusterOf(urls[0]);
+  const same = urls.filter((u) => clusterOf(u) === want || clusterOf(u) === "custom");
+  return same.length ? same : [urls[0]];
 }
+export const CLUSTER = process.env.CLUSTER ?? clusterOf(rpcUrls()[0]);
+// usdc mint etc. written by bootstrap, one file per cluster (a localnet mint is useless on devnet)
+export const STATE_FILE = path.join(ROOT, `keepers/.state.${CLUSTER}.json`);
+const LEGACY_STATE = path.join(ROOT, "keepers/.state.json");
+if (CLUSTER === "localnet" && !fs.existsSync(STATE_FILE) && fs.existsSync(LEGACY_STATE)) fs.renameSync(LEGACY_STATE, STATE_FILE);
 let rpcIndex = 0;
 export function connection(): Connection {
   return new Connection(rpcUrls()[rpcIndex % rpcUrls().length], "confirmed");
@@ -55,8 +78,29 @@ export let provider: AnchorProvider;
 export let oracle: any; // Program<any>, typed loosely: IDL-generated types come in the frontend
 export let perps: any;
 export let predict: any;
+export const PRIORITY = Number(process.env.PRIORITY_MICROLAMPORTS ?? (CLUSTER === "localnet" ? 0 : 20_000));
+export const priorityIx = () => ComputeBudgetProgram.setComputeUnitPrice({ microLamports: PRIORITY });
+const EXPIRED = /block height exceeded|Blockhash not found|blockhash.*expired|TransactionExpired/i;
+/** Send with a priority fee (devnet congestion) and re-send up to 3× if the blockhash expired. */
+export async function sendRetry<T>(label: string, send: () => Promise<T>): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await send();
+    } catch (e: any) {
+      if (i >= 2 || !EXPIRED.test(String(e?.message ?? e))) throw e;
+      console.warn(`[rpc] ${label}: blockhash expired, re-sending (${i + 1}/3)`);
+    }
+  }
+}
 export function rebuild() {
   provider = new AnchorProvider(connection(), new Wallet(admin), { commitment: "confirmed" });
+  const raw = provider.sendAndConfirm.bind(provider);
+  provider.sendAndConfirm = (tx: any, signers?: any, opts?: any) => sendRetry("tx", () => {
+    if (PRIORITY > 0 && "instructions" in tx && !tx.instructions.some((ix: any) => ix.programId.equals(ComputeBudgetProgram.programId) && ix.data[0] === 3)) {
+      tx.instructions.unshift(priorityIx());
+    }
+    return raw(tx, signers, opts);
+  });
   oracle = new Program(idl("blocks_oracle"), provider);
   perps = new Program(idl("blocks_perps"), provider);
   predict = new Program(idl("blocks_predict"), provider);
@@ -110,11 +154,17 @@ export function sourceSha(t: Tile): number[] {
 export const PERP_TILES = (tiles: Tile[]) => tiles.filter((t) => t.yield_bps && t.kind === "home");
 
 // ---------- council keys (dev only; real members run their own indexer) ----------
-export function councilKeys(): Keypair[] {
-  fs.mkdirSync(KEYS_DIR, { recursive: true });
+// Keys are created ONLY by bootstrap (create = true). Anywhere else a missing key is an error: silently
+// generating new ones would make every commit fail with NotMember (fix: restore the backup of KEYS_DIR,
+// or rotate with oracle set_members).
+export function councilKeys(create = false): Keypair[] {
+  if (create) fs.mkdirSync(KEYS_DIR, { recursive: true });
   return [0, 1, 2, 3, 4].map((i) => {
     const p = path.join(KEYS_DIR, `council-${i}.json`);
-    if (!fs.existsSync(p)) fs.writeFileSync(p, JSON.stringify([...Keypair.generate().secretKey]));
+    if (!fs.existsSync(p)) {
+      if (!create) throw new Error(`council key missing: ${p}. Restore the ${KEYS_DIR} backup or rotate the council (set_members).`);
+      fs.writeFileSync(p, JSON.stringify([...Keypair.generate().secretKey]));
+    }
     return loadKeypair(p);
   });
 }

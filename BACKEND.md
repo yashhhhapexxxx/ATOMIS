@@ -1,5 +1,31 @@
 # BLOCKS: Backend, phase by phase
 
+## ✅ Status update (2026-12-05): 200 housing perps, 3-source oracle, crash recovery, backtest
+Run on a fresh local validator: `./scripts/e2e-local.sh` → **E2E OK**.
+
+**Scale and oracle**
+- **201 housing perps**: the 200 largest US metros plus the US index. Liquidity is tiered: the top 20 and US get $500k LP with a $250k cap per side; the other 180 get $100k with $50k.
+- **210 feeds**, each priced by **3 sources** (Zillow ZHVI, Realtor.com, FHFA). Each council member reveals one source; the median goes on chain. All 200 metros have all 3 sources.
+- New oracle instructions:
+  - `abort_round`: admin recovery from a publisher crash.
+  - `close_submission`: rent refund, ~1.3 SOL per monthly pass saved.
+- The publisher saves salts before committing, then resumes or aborts after a crash. Reveals wait for a slot after every commit.
+
+**Tests passed**
+- Rust unit tests and LiteSVM e2e (now including `abort_round` and `close_submission`).
+- `oracle-recovery-check.ts`: 3/3.
+- Second publish pass: 210/210 skipped as unchanged.
+- 418 print markets created.
+- Bots traded.
+- game-shield-check 8/8: the Shield runs its real path on SF-HOME, a $200k short via CPI.
+- Austin 2022 replay: 5× long partly liquidated twice, markets resolved NO, funding cranked.
+
+**Backtest:** `python3 -m indexer.backtest` → see `BACKTEST.md`. On real 2000–2026 data:
+- A 1× long since 2015 was profitable in 200/200 cities, median +7.7%/yr.
+- Owner Shield beat no hedge in 61/62 cities that fell in 2022.
+
+**Devnet cost:** ≈3.2 SOL to bootstrap 210 feeds and 201 perps, then ≈1.9 SOL per monthly cycle for new print markets. Submission rent is now refunded.
+
 ## ✅ Status (2026-12-04, built and tested on a local validator)
 | Phase | State | Proof |
 |---|---|---|
@@ -8,7 +34,7 @@
 | 2 `blocks_oracle` | done | 3-of-5 commit→reveal→median, max-move pause, source sha256 |
 | 3 `blocks_perps` | done | LP vault, rent funding + clamp, side caps, contrarian fee waiver, partial liquidation |
 | 4 `blocks_predict` | done | pm-AMM (dynamic), buy/sell/resolve/redeem/sweep, fixed-odds parlays |
-| 5 `blocks_game` | done | players, World ID nullifier lock, Brier-scored forecasts, Guess the Price, oracle-settled duels |
+| 5 `blocks_game` | done | players, admin `flag_bot` for demo bots, Brier-scored forecasts, Guess the Price, oracle-settled duels |
 | 6 `blocks_shield` | done* | owner range commitment → one-click short via CPI into perps; data points → opacity score |
 | 7 Keepers | done | funding, liquidations, market create/resolve, RPC failover, labelled bots, REPLAY |
 | 8 E2E | done | `./scripts/e2e-local.sh` → 8 Rust unit tests, LiteSVM e2e, 8 game/shield checks, Austin 2022–23 replay → **E2E OK** |
@@ -17,7 +43,7 @@
 - **Devnet deploy:** needs about 14 devnet SOL on `~/.config/solana/blocks-dev.json` (`CFZphNGpZw4BGeZg2fQPEhR6bCqLMBPxcdZXzhqrVrzC`), and airdrops were rate-limited. Get SOL at faucet.solana.com, then run `./scripts/deploy-devnet.sh`.
 - **ZK (*):** the owner range is checked off-chain by an `attestor` co-signer, not yet by an on-chain Groth16 verifier. This is shown in the trust table. Noir isn't installed.
 - **MagicBlock:** duels run on Solana L1 for now (60s minimum); ephemeral-rollup delegation isn't wired in yet.
-- **World ID verify route and Phoenix LP hedge:** these belong to the frontend API and are listed in FRONTEND.md and PLAN.md.
+- **Phoenix LP hedge:** this belongs to the frontend API and is listed in FRONTEND.md and PLAN.md.
 
 **How to run everything**
 ```bash
@@ -177,12 +203,11 @@ Write the math in a pure `math.rs` module with **unit tests in Rust** (`cargo te
 
 ## Phase 5: `blocks_game` + MagicBlock (≈4h)
 
-- `Player { xp, streak, brier_sum, n_forecasts, season_pnl, world_id_nullifier: Option<[u8;32]> }`.
+- `Player { is_bot, xp, streak, brier_sum, n_forecasts, guesses, duel_wins }`. Admin-only `flag_bot` marks demo bots so leaderboards skip them. XP comes only from accuracy (Brier, Guess the Price % error, duel wins), never volume, so farming wallets earn nothing.
 - `record_forecast` (called from predict CPI or keeper): Brier = (p − outcome)².
 - `Duel { a, b, tile_a, tile_b, stake, start, end }`: `create`, `accept`, `settle`. Delegate the Duel account to a MagicBlock ephemeral rollup (follow MagicBlock's `ephemeral-rollups-sdk` docs for the installed version), commit back on `settle`.
-- **World ID:** verification happens off-chain via IDKit + World's verify API in the Next.js route; the route then calls `set_nullifier` signed by a backend authority key. One nullifier → one Player.
 
-**✅ Accept:** a duel runs and settles; leaderboard query excludes players without a nullifier.
+**✅ Accept:** a duel runs and settles; leaderboard query excludes players flagged `is_bot`.
 
 ---
 

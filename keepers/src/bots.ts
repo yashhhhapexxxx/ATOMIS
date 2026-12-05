@@ -92,7 +92,10 @@ async function main() {
         }
         // parlay legs must be on different tiles (audit M4)
         const legs = open.filter((m, i) => open.findIndex((x) => x.account.feed.equals(m.account.feed)) === i).slice(0, 2);
-        if (s === "momentum" && legs.length >= 2) {
+        // at most 3 open parlays per bot: each one reserves pool money until its legs resolve (keepers settle
+        // and close them), so an unbounded bot would fill the $200k pool for real users within days
+        const openParlays = s === "momentum" ? (await predict.account.parlay.all([{ memcmp: { offset: 8, bytes: k.publicKey.toBase58() } }])).length : 99;
+        if (s === "momentum" && legs.length >= 2 && openParlays < 3) {
           const pool = pda.parlayPool(usdc);
           const parlay = PublicKey.findProgramAddressSync([Buffer.from("parlay"), k.publicKey.toBuffer(), new BN(++nonce).toArrayLike(Buffer, "le", 8)], predict.programId)[0];
           await predict.methods.createParlay(new BN(nonce), [true, true], new BN(5 * 1e6)).accountsPartial({

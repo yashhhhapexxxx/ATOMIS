@@ -8,6 +8,8 @@ blocks/target/
 !.env.example
 keepers/.keys/
 keepers/.state.json
+keepers/.state.*.json
+data/raw/*.part
 **/*-keypair.json
 # data
 data/raw/*.gz

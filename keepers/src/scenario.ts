@@ -38,6 +38,15 @@ async function open() {
   const degen = key("degen"), owner = key("homeowner");
   for (const [k, isLong, coll, lev] of [[degen, true, 100, 5], [owner, false, 200, 1]] as const) {
     const ata = await setup(k, usdc);
+    // re-run (rehearsal → live demo): clear the previous run's position first, or open_position's init fails
+    const pos = pda.pos(market, k.publicKey, isLong);
+    const prev: any = await perps.account.position.fetchNullable(pos);
+    if (prev && Number(prev.size) > 0) {
+      await perps.methods.closePosition().accountsPartial({ owner: k.publicKey, market, feed, vault: pda.vault(market), position: pos, ownerUsdc: ata, tokenProgram: TOKEN_PROGRAM_ID })
+        .signers([k]).rpc();
+    } else if (prev) {
+      await perps.methods.reapPosition().accountsPartial({ owner: k.publicKey, position: pos }).signers([k]).rpc();
+    }
     await perps.methods.openPosition(isLong, new BN(coll * 1e6), lev).accountsPartial({
       owner: k.publicKey, market, feed, vault: pda.vault(market), position: pda.pos(market, k.publicKey, isLong), ownerUsdc: ata,
       tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,

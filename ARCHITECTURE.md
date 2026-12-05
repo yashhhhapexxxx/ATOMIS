@@ -32,7 +32,7 @@ Core principle: **every number on screen comes from a real public dataset**, rep
  │ city map, tile sheet,│                                         ├──────────────────────────────────────────────┤
  │ arena, council       │◀── websockets (Helius) ─────────────────│ blocks_game      seasons, duels, XP, Mayors   │
  └──────────────────────┘                                         │ (MagicBlock ephemeral rollup for duels)       │
-         ▲  World ID (personhood)  Solflare (wallet)              ├──────────────────────────────────────────────┤
+         ▲  Solflare (wallet)                                     ├──────────────────────────────────────────────┤
          └────────────────────────────────────────────────────────│ blocks_shield    owner hedge + data royalties │
                                                                   └──────────────────────────────────────────────┘
  Keepers (TS bots): funding crank, liquidations, market resolution, bundle-arb watcher. Anyone can run one.
@@ -85,7 +85,7 @@ Core principle: **every number on screen comes from a real public dataset**, rep
 - Sealed mode: commit the bet now, reveal after close (stops copy-trading).
 
 ### 3.4 `blocks_game`
-- `Player { xp, streak, season_pnl, accuracy (Brier score), world_id_nullifier }`.
+- `Player { xp, streak, season_pnl, accuracy (Brier score), is_bot }`. Admin-only `flag_bot` keeps demo bots off leaderboards; XP comes only from accuracy, never volume.
 - Duels: 24h escrow, both players pick tiles, winner = higher PnL %. Runs in a **MagicBlock ephemeral rollup**, settled back to Solana.
 - Mayor of a tile = best Brier score on that tile's markets that season (NFT badge).
 - Leaderboards rank **accuracy and PnL, never volume**.
@@ -109,7 +109,7 @@ Core principle: **every number on screen comes from a real public dataset**, rep
 ---
 
 ## 5. Frontend
-Next.js + Tailwind + Pixi.js (isometric map). Wallet: Solflare via wallet-adapter. Personhood: World ID (IDKit). Realtime: Helius websockets. Every number has an ⓘ that links to its source row (CSV + date).
+Next.js + Tailwind + Pixi.js (isometric map). Wallet: Solflare via wallet-adapter. Realtime: Helius websockets. Every number has an ⓘ that links to its source row (CSV + date).
 
 ## 6. Trust table (shown in-app, paper 13)
 | Party | Trusted for | Can't |

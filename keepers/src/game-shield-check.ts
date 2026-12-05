@@ -1,6 +1,6 @@
 // Integration check for blocks_game + blocks_shield on a running cluster (after bootstrap + publish).
 //   npx tsx src/game-shield-check.ts
-// Covers: config, register, World ID gate (nullifier reuse rejected), forecast → resolve → Brier score,
+// Covers: config, register, admin-only bot flag, forecast → resolve → Brier score,
 // Guess the Price, a duel settled from oracle moves, Owner Shield range proof → one-click hedge via CPI.
 import { AnchorProvider, Program, Wallet } from "@anchor-lang/core";
 import { getOrCreateAssociatedTokenAccount, mintTo, TOKEN_PROGRAM_ID } from "@solana/spl-token";
@@ -8,7 +8,7 @@ import { LAMPORTS_PER_SOL, SystemProgram as SP, Transaction } from "@solana/web3
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { admin, BN, connection, cu, IDL_DIR, Keypair, log, oracle, pda, perps, predict, PublicKey, readState, sleep, SystemProgram } from "./common";
+import { admin, BN, CLUSTER, connection, cu, IDL_DIR, Keypair, log, oracle, pda, perps, predict, PublicKey, readState, sleep, SystemProgram } from "./common";
 import { publishRound } from "./publish";
 
 const prov = new AnchorProvider(connection(), new Wallet(admin), { commitment: "confirmed" });
@@ -30,10 +30,14 @@ async function user(name: string, usdc: PublicKey, usd: number) {
 }
 
 async function main() {
+  // this check publishes synthetic prints into MIAMI-HOME / AUSTIN-HOME: never on a shared cluster
+  if (CLUSTER !== "localnet" && process.env.ALLOW_TEST_PRINTS !== "1") {
+    throw new Error(`game-shield-check writes test prints into live feeds; refusing on ${CLUSTER} (set ALLOW_TEST_PRINTS=1 to override)`);
+  }
   const usdc = new PublicKey(readState().usdcMint);
   const config = P([Buffer.from("config")], game.programId);
   if (!(await connection().getAccountInfo(config))) {
-    await game.methods.initConfig(admin.publicKey, 1).accountsPartial({ admin: admin.publicKey, config, systemProgram: SystemProgram.programId }).rpc();
+    await game.methods.initConfig(1).accountsPartial({ admin: admin.publicKey, config, systemProgram: SystemProgram.programId }).rpc();
   }
   const a = await user("alice", usdc, 100_000), b = await user("bob", usdc, 1_000);
   for (const [n, u] of [["alice", a], ["bob", b]] as const) {
@@ -41,13 +45,14 @@ async function main() {
   }
   pass("players registered");
 
-  // World ID gate: same nullifier cannot verify two players
-  const nul = [...crypto.randomBytes(32)];
-  const lock = P([Buffer.from("nullifier"), Buffer.from(nul)], game.programId);
-  await game.methods.setWorldId(nul).accountsPartial({ worldAuthority: admin.publicKey, config, player: a.player, nullifierLock: lock, systemProgram: SystemProgram.programId }).rpc();
-  let reused = false;
-  try { await game.methods.setWorldId(nul).accountsPartial({ worldAuthority: admin.publicKey, config, player: b.player, nullifierLock: lock, systemProgram: SystemProgram.programId }).rpc(); reused = true; } catch {}
-  if (reused) throw new Error("nullifier reuse allowed!"); pass("World ID: one human → one player (reuse rejected)");
+  // bot flag: only the admin can mark a player as a bot (bots are excluded from leaderboards)
+  let hijacked = false;
+  try { await game.methods.flagBot(true).accountsPartial({ admin: b.k.publicKey, config, player: a.player }).signers([b.k]).rpc(); hijacked = true; } catch {}
+  if (hijacked) throw new Error("non-admin could flag a bot!");
+  await game.methods.flagBot(true).accountsPartial({ admin: admin.publicKey, config, player: b.player }).rpc();
+  if (!((await game.account.player.fetch(b.player)) as any).isBot) throw new Error("bot flag not set");
+  await game.methods.flagBot(false).accountsPartial({ admin: admin.publicKey, config, player: b.player }).rpc();
+  pass("bot flag: admin-only (non-admin rejected), excluded from leaderboards");
 
   // forecast on the next MIAMI-HOME print market (strike 0)
   const feed = pda.feed("MIAMI-HOME");
@@ -95,6 +100,9 @@ async function main() {
   pass("duel settled: Miami (+0.3%) beat Austin (−0.5%), alice +$20 pot");
 
   // ---------- Owner Shield ----------
+  // Shield on a top-20 metro: its $250k/side cap fits the $200k hedge (small metros are capped at $50k).
+  const SHIELD_TILE = process.env.SHIELD_TILE ?? "SF-HOME";
+  const shieldFeed = pda.feed(SHIELD_TILE);
   const sconf = P([Buffer.from("shield_config")], shield.programId);
   if (!(await connection().getAccountInfo(sconf))) {
     await shield.methods.initConfig(admin.publicKey).accountsPartial({ admin: admin.publicKey, config: sconf, systemProgram: SystemProgram.programId }).rpc();
@@ -102,18 +110,18 @@ async function main() {
   const value = 400_000n * 1_000_000n, salt = crypto.randomBytes(32);
   const vb = Buffer.alloc(8); vb.writeBigUInt64LE(value);
   const commitment = [...crypto.createHash("sha256").update(Buffer.concat([vb, salt])).digest()];
-  const proof = P([Buffer.from("owner_proof"), a.k.publicKey.toBuffer(), austin.toBuffer()], shield.programId);
-  const stats = P([Buffer.from("feed_stats"), austin.toBuffer()], shield.programId);
+  const proof = P([Buffer.from("owner_proof"), a.k.publicKey.toBuffer(), shieldFeed.toBuffer()], shield.programId);
+  const stats = P([Buffer.from("feed_stats"), shieldFeed.toBuffer()], shield.programId);
   await shield.methods.registerOwnerProof(commitment, new BN(350_000e6), new BN(450_000e6), 0).accountsPartial({
-    owner: a.k.publicKey, attestor: admin.publicKey, config: sconf, feed: austin, proof, stats, systemProgram: SystemProgram.programId,
+    owner: a.k.publicKey, attestor: admin.publicKey, config: sconf, feed: shieldFeed, proof, stats, systemProgram: SystemProgram.programId,
   }).signers([a.k]).rpc();
-  pass("owner proof: Austin home in [$350k, $450k], value hidden (commitment only)");
-  const market = pda.market(austin);
+  pass(`owner proof: ${SHIELD_TILE} home in [$350k, $450k], value hidden (commitment only)`);
+  const market = pda.market(shieldFeed);
   const mk: any = await perps.account.market.fetch(market);
   if (Number(mk.oiShort) + 200_000e6 > Number(mk.params.oiCapSide)) {
     try {
       await shield.methods.openShield(5_000, 5).accountsPartial({
-        owner: a.k.publicKey, proof, stats, feed: austin, market, vault: pda.vault(market), position: pda.pos(market, a.k.publicKey, false),
+        owner: a.k.publicKey, proof, stats, feed: shieldFeed, market, vault: pda.vault(market), position: pda.pos(market, a.k.publicKey, false),
         ownerUsdc: a.ata, perpsProgram: perps.programId, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
       }).signers([a.k]).rpc();
       throw new Error("side cap not enforced");
@@ -125,12 +133,12 @@ async function main() {
     }
   }
   await shield.methods.openShield(5_000, 5).accountsPartial({
-    owner: a.k.publicKey, proof, stats, feed: austin, market, vault: pda.vault(market), position: pda.pos(market, a.k.publicKey, false),
+    owner: a.k.publicKey, proof, stats, feed: shieldFeed, market, vault: pda.vault(market), position: pda.pos(market, a.k.publicKey, false),
     ownerUsdc: a.ata, perpsProgram: perps.programId, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
   }).signers([a.k]).rpc();
   const pos: any = await perps.account.position.fetch(pda.pos(market, a.k.publicKey, false));
   if (Number(pos.size) !== 200_000e6 || pos.isLong) throw new Error("shield size wrong");
-  pass(`Owner Shield: SHORT AUSTIN-HOME $${Number(pos.size) / 1e6} (50% of $400k midpoint) at 5x via CPI`);
+  pass(`Owner Shield: SHORT ${SHIELD_TILE} $${Number(pos.size) / 1e6} (50% of $400k midpoint) at 5x via CPI`);
   log(`all ${ok} checks passed`);
 }
 

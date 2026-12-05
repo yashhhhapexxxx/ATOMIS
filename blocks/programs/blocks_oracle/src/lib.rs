@@ -162,7 +162,61 @@ pub mod blocks_oracle {
         Ok(())
     }
 
+    /// A council member reclaims the rent of its submission once that round is finalized.
+    /// Without this, every round leaves 3 accounts behind (≈ 1 SOL per round across 210 feeds).
+    pub fn close_submission(ctx: Context<CloseSubmission>) -> Result<()> {
+        require!(ctx.accounts.feed.round >= ctx.accounts.submission.round, OracleError::WrongRound);
+        Ok(())
+    }
+
+    /// Admin recovery: abandon round `round` when it cannot complete (e.g. a publisher crashed after
+    /// committing and lost its salts). Closes that round's submissions (passed as remaining accounts,
+    /// writable), refunds their rent to the admin and resets the counters so the round can be re-committed.
+    pub fn abort_round<'info>(ctx: Context<'info, AbortRound<'info>>, round: u64) -> Result<()> {
+        require_keys_eq!(ctx.accounts.council.admin, ctx.accounts.admin.key(), OracleError::Unauthorized);
+        require!(round == ctx.accounts.feed.round + 1, OracleError::WrongRound);
+        let feed_key = ctx.accounts.feed.key();
+        let admin_ai = ctx.accounts.admin.to_account_info();
+        let mut closed = 0u8;
+        for ai in ctx.remaining_accounts.iter() {
+            require_keys_eq!(*ai.owner, crate::ID, OracleError::BadSubmission);
+            {
+                let data = ai.try_borrow_data()?;
+                let s = Submission::try_deserialize(&mut &data[..])?;
+                require_keys_eq!(s.feed, feed_key, OracleError::BadSubmission);
+                require!(s.round == round, OracleError::WrongRound);
+            }
+            let lamports = ai.lamports();
+            **admin_ai.try_borrow_mut_lamports()? += lamports;
+            **ai.try_borrow_mut_lamports()? = 0;
+            ai.assign(&anchor_lang::system_program::ID);
+            ai.resize(0)?;
+            closed += 1;
+        }
+        let f = &mut ctx.accounts.feed;
+        f.commits = 0;
+        f.reveals = 0;
+        emit!(RoundAborted { feed: feed_key, round, closed });
+        Ok(())
+    }
+
     /// Admin unpauses after checking a large move is genuine.
+    /// Admin replaces the council (lost or rotated member keys). Rounds already committed by old
+    /// members can be cleared with abort_round.
+    pub fn set_members(ctx: Context<SetMembers>, members: Vec<Pubkey>, threshold: u8) -> Result<()> {
+        require_keys_eq!(ctx.accounts.council.admin, ctx.accounts.admin.key(), OracleError::Unauthorized);
+        require!(!members.is_empty() && members.len() <= MAX_MEMBERS, OracleError::BadCouncil);
+        require!(threshold as usize >= 1 && threshold as usize <= members.len(), OracleError::BadCouncil);
+        let c = &mut ctx.accounts.council;
+        c.members = [Pubkey::default(); MAX_MEMBERS];
+        for (i, m) in members.iter().enumerate() {
+            c.members[i] = *m;
+        }
+        c.n = members.len() as u8;
+        c.threshold = threshold;
+        Ok(())
+    }
+
     pub fn unpause(ctx: Context<AdminFeed>, value: u64, yield_bps: u32) -> Result<()> {
         require_keys_eq!(ctx.accounts.council.admin, ctx.accounts.admin.key(), OracleError::Unauthorized);
         let f = &mut ctx.accounts.feed;
@@ -271,6 +325,13 @@ pub struct InitCouncil<'info> {
 }
 
 #[derive(Accounts)]
+pub struct SetMembers<'info> {
+    pub admin: Signer<'info>,
+    #[account(mut, seeds = [COUNCIL_SEED], bump = council.bump)]
+    pub council: Account<'info, Council>,
+}
+
+#[derive(Accounts)]
 #[instruction(id: [u8; 16])]
 pub struct InitFeed<'info> {
     #[account(mut)]
@@ -321,6 +382,32 @@ pub struct Finalize<'info> {
     pub council: Account<'info, Council>,
     #[account(mut, has_one = council)]
     pub feed: Box<Account<'info, Feed>>,
+}
+
+#[derive(Accounts)]
+pub struct AbortRound<'info> {
+    #[account(mut)]
+    pub admin: Signer<'info>,
+    #[account(seeds = [COUNCIL_SEED], bump = council.bump)]
+    pub council: Account<'info, Council>,
+    #[account(mut, has_one = council)]
+    pub feed: Box<Account<'info, Feed>>,
+}
+
+#[event]
+pub struct RoundAborted {
+    pub feed: Pubkey,
+    pub round: u64,
+    pub closed: u8,
+}
+
+#[derive(Accounts)]
+pub struct CloseSubmission<'info> {
+    #[account(mut)]
+    pub member: Signer<'info>,
+    pub feed: Box<Account<'info, Feed>>,
+    #[account(mut, close = member, has_one = feed, has_one = member)]
+    pub submission: Account<'info, Submission>,
 }
 
 #[derive(Accounts)]

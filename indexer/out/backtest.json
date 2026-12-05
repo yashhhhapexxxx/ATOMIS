@@ -1,0 +1,556 @@
+{
+  "metros": 200,
+  "cash_source": "US Treasury avg interest rate on Treasury Bills (fiscaldata.treasury.gov)",
+  "assumptions": [
+    "balanced book: no skew premium in funding",
+    "5 bps taker fee on open and close",
+    "liquidation = full loss of remaining equity (stricter than on-chain 25% steps)",
+    "pre-2015 rent yield = the metro's first observed (2015) yield"
+  ],
+  "hold_since_2015": {
+    "n": 200,
+    "window": "2015-01 \u2192 2026-10",
+    "long1x_profitable": 200,
+    "long1x_median_total_pct": 140.995,
+    "long1x_median_ann_pct": 7.725,
+    "carry_added_median_pct": 45.25,
+    "long3x_profitable": 200,
+    "long3x_liquidated": 0,
+    "long3x_median_total_pct": 422.99,
+    "best": [
+      {
+        "id": "ROCKFORIL-HOME",
+        "name": "Rockford, IL",
+        "from": "2015-01",
+        "to": "2026-10",
+        "price_only_pct": 150.91,
+        "long1x_pct": 219.18,
+        "long1x_ann_pct": 10.3,
+        "carry_pct": 68.27,
+        "long3x_pct": 657.54,
+        "long3x_liquidated": false
+      },
+      {
+        "id": "FLINTMI-HOME",
+        "name": "Flint, MI",
+        "from": "2015-01",
+        "to": "2026-10",
+        "price_only_pct": 162.39,
+        "long1x_pct": 217.94,
+        "long1x_ann_pct": 10.27,
+        "carry_pct": 55.56,
+        "long3x_pct": 653.83,
+        "long3x_liquidated": false
+      },
+      {
+        "id": "PORTSTLFL-HOME",
+        "name": "Port St. Lucie, FL",
+        "from": "2015-01",
+        "to": "2026-10",
+        "price_only_pct": 142.99,
+        "long1x_pct": 201.58,
+        "long1x_ann_pct": 9.78,
+        "carry_pct": 58.58,
+        "long3x_pct": 604.73,
+        "long3x_liquidated": false
+      },
+      {
+        "id": "BOISECIID-HOME",
+        "name": "Boise City, ID",
+        "from": "2015-01",
+        "to": "2026-10",
+        "price_only_pct": 162.82,
+        "long1x_pct": 192.47,
+        "long1x_ann_pct": 9.49,
+        "carry_pct": 29.65,
+        "long3x_pct": 577.41,
+        "long3x_liquidated": false
+      },
+      {
+        "id": "HICKORYNC-HOME",
+        "name": "Hickory, NC",
+        "from": "2015-01",
+        "to": "2026-10",
+        "price_only_pct": 133.35,
+        "long1x_pct": 190.4,
+        "long1x_ann_pct": 9.43,
+        "carry_pct": 57.05,
+        "long3x_pct": 571.2,
+        "long3x_liquidated": false
+      },
+      {
+        "id": "OCALAFL-HOME",
+        "name": "Ocala, FL",
+        "from": "2015-01",
+        "to": "2026-10",
+        "price_only_pct": 129.25,
+        "long1x_pct": 188.11,
+        "long1x_ann_pct": 9.35,
+        "carry_pct": 58.86,
+        "long3x_pct": 564.32,
+        "long3x_liquidated": false
+      },
+      {
+        "id": "SYRACUSNY-HOME",
+        "name": "Syracuse, NY",
+        "from": "2015-01",
+        "to": "2026-10",
+        "price_only_pct": 117.24,
+        "long1x_pct": 187.47,
+        "long1x_ann_pct": 9.33,
+        "carry_pct": 70.22,
+        "long3x_pct": 562.4,
+        "long3x_liquidated": false
+      },
+      {
+        "id": "KNOXVILTN-HOME",
+        "name": "Knoxville, TN",
+        "from": "2015-01",
+        "to": "2026-10",
+        "price_only_pct": 138.99,
+        "long1x_pct": 185.05,
+        "long1x_ann_pct": 9.26,
+        "carry_pct": 46.06,
+        "long3x_pct": 555.15,
+        "long3x_liquidated": false
+      },
+      {
+        "id": "LAKELANFL-HOME",
+        "name": "Lakeland, FL",
+        "from": "2015-01",
+        "to": "2026-10",
+        "price_only_pct": 122.26,
+        "long1x_pct": 184.28,
+        "long1x_ann_pct": 9.23,
+        "carry_pct": 62.02,
+        "long3x_pct": 552.84,
+        "long3x_liquidated": false
+      },
+      {
+        "id": "SOUTHBEIN-HOME",
+        "name": "South Bend, IN",
+        "from": "2015-01",
+        "to": "2026-10",
+        "price_only_pct": 130.66,
+        "long1x_pct": 182.98,
+        "long1x_ann_pct": 9.19,
+        "carry_pct": 52.31,
+        "long3x_pct": 548.93,
+        "long3x_liquidated": false
+      }
+    ],
+    "worst": [
+      {
+        "id": "SANTAROCA-HOME",
+        "name": "Santa Rosa, CA",
+        "from": "2015-01",
+        "to": "2026-10",
+        "price_only_pct": 61.39,
+        "long1x_pct": 80.52,
+        "long1x_ann_pct": 5.12,
+        "carry_pct": 19.13,
+        "long3x_pct": 241.55,
+        "long3x_liquidated": false
+      },
+      {
+        "id": "URBANHOHI-HOME",
+        "name": "Urban Honolulu, HI",
+        "from": "2015-01",
+        "to": "2026-10",
+        "price_only_pct": 58.43,
+        "long1x_pct": 79.03,
+        "long1x_ann_pct": 5.04,
+        "carry_pct": 20.6,
+        "long3x_pct": 237.08,
+        "long3x_liquidated": false
+      },
+      {
+        "id": "SHREVEPLA-HOME",
+        "name": "Shreveport, LA",
+        "from": "2015-01",
+        "to": "2026-10",
+        "price_only_pct": 18.02,
+        "long1x_pct": 76.56,
+        "long1x_ann_pct": 4.92,
+        "carry_pct": 58.54,
+        "long3x_pct": 229.67,
+        "long3x_liquidated": false
+      },
+      {
+        "id": "NEWORLELA-HOME",
+        "name": "New Orleans, LA",
+        "from": "2015-01",
+        "to": "2026-10",
+        "price_only_pct": 22.47,
+        "long1x_pct": 72.39,
+        "long1x_ann_pct": 4.71,
+        "carry_pct": 49.91,
+        "long3x_pct": 217.16,
+        "long3x_liquidated": false
+      },
+      {
+        "id": "LAFAYETLA-HOME",
+        "name": "Lafayette, LA",
+        "from": "2015-01",
+        "to": "2026-10",
+        "price_only_pct": 9.67,
+        "long1x_pct": 66.57,
+        "long1x_ann_pct": 4.41,
+        "carry_pct": 56.9,
+        "long3x_pct": 199.71,
+        "long3x_liquidated": false
+      }
+    ]
+  },
+  "hold_through_2006_crash": {
+    "n": 200,
+    "window": "2006-06 \u2192 2012-12",
+    "long1x_profitable": 156,
+    "long1x_median_pct": 19.21,
+    "long3x_liquidated": 31
+  },
+  "rolling_12m_long": {
+    "windows": 25995,
+    "long1x_profitable_pct": 93.6,
+    "long1x_median_pct": 9.46,
+    "long3x_profitable_pct": 93.6,
+    "long3x_liquidated_pct": 0.0
+  },
+  "shield_2006_crash": {
+    "metros_that_fell": 183,
+    "median_price_fall_pct": -19.88,
+    "median_home_loss_pct": 10.13,
+    "median_hedged_pct": 5.02,
+    "worst_unhedged_pct": -51.57,
+    "hedged_better_than_unhedged": 73,
+    "hedge_kept_within_5pct": 91,
+    "examples": [
+      {
+        "id": "MERCEDCA-HOME",
+        "name": "Merced, CA",
+        "peak": "2006-07",
+        "trough": "2009-09",
+        "home_price_pct": -69.9,
+        "owner_rent_pct": 18.34,
+        "home_pct": -51.57,
+        "hedge_pct": 60.83,
+        "hedged_total_pct": 9.26,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "MODESTOCA-HOME",
+        "name": "Modesto, CA",
+        "peak": "2006-06",
+        "trough": "2011-12",
+        "home_price_pct": -66.87,
+        "owner_rent_pct": 29.15,
+        "home_pct": -37.72,
+        "hedge_pct": 47.81,
+        "hedged_total_pct": 10.09,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "STOCKTOCA-HOME",
+        "name": "Stockton, CA",
+        "peak": "2006-08",
+        "trough": "2012-01",
+        "home_price_pct": -64.53,
+        "owner_rent_pct": 30.01,
+        "home_pct": -34.52,
+        "hedge_pct": 43.78,
+        "hedged_total_pct": 9.26,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "SALINASCA-HOME",
+        "name": "Salinas, CA",
+        "peak": "2006-07",
+        "trough": "2012-05",
+        "home_price_pct": -57.44,
+        "owner_rent_pct": 24.62,
+        "home_pct": -32.82,
+        "hedge_pct": 42.53,
+        "hedged_total_pct": 9.71,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "VALLEJOCA-HOME",
+        "name": "Vallejo, CA",
+        "peak": "2006-06",
+        "trough": "2012-04",
+        "home_price_pct": -61.68,
+        "owner_rent_pct": 30.27,
+        "home_pct": -31.41,
+        "hedge_pct": 41.52,
+        "hedged_total_pct": 10.12,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "RENONV-HOME",
+        "name": "Reno, NV",
+        "peak": "2006-05",
+        "trough": "2012-05",
+        "home_price_pct": -58.04,
+        "owner_rent_pct": 28.14,
+        "home_pct": -29.9,
+        "hedge_pct": 40.43,
+        "hedged_total_pct": 10.53,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "LASVEGANV-HOME",
+        "name": "Las Vegas, NV",
+        "peak": "2006-07",
+        "trough": "2012-05",
+        "home_price_pct": -63.9,
+        "owner_rent_pct": 34.71,
+        "home_pct": -29.19,
+        "hedge_pct": 38.9,
+        "hedged_total_pct": 9.71,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "PHX-HOME",
+        "name": "Phoenix, AZ",
+        "peak": "2006-06",
+        "trough": "2011-09",
+        "home_price_pct": -56.4,
+        "owner_rent_pct": 27.46,
+        "home_pct": -28.95,
+        "hedge_pct": 39.02,
+        "hedged_total_pct": 10.07,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "CAPECORFL-HOME",
+        "name": "Cape Coral, FL",
+        "peak": "2006-08",
+        "trough": "2011-07",
+        "home_price_pct": -59.29,
+        "owner_rent_pct": 30.58,
+        "home_pct": -28.71,
+        "hedge_pct": 37.93,
+        "hedged_total_pct": 9.22,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "SANTAMACA-HOME",
+        "name": "Santa Maria, CA",
+        "peak": "2006-06",
+        "trough": "2012-03",
+        "home_price_pct": -49.34,
+        "owner_rent_pct": 23.8,
+        "home_pct": -25.53,
+        "hedge_pct": 35.64,
+        "hedged_total_pct": 10.11,
+        "hedge_liquidated": false
+      }
+    ]
+  },
+  "shield_2022_dip": {
+    "metros_that_fell": 62,
+    "median_price_fall_pct": -6.005000000000001,
+    "median_home_loss_pct": -2.175,
+    "median_hedged_pct": 2.63,
+    "worst_unhedged_pct": -9.76,
+    "hedged_better_than_unhedged": 61,
+    "hedge_kept_within_5pct": 51,
+    "examples": [
+      {
+        "id": "SF-HOME",
+        "name": "San Francisco, CA",
+        "peak": "2022-06",
+        "trough": "2023-04",
+        "home_price_pct": -12.3,
+        "owner_rent_pct": 2.53,
+        "home_pct": -9.76,
+        "hedge_pct": 12.52,
+        "hedged_total_pct": 2.76,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "SANJOSECA-HOME",
+        "name": "San Jose, CA",
+        "peak": "2022-05",
+        "trough": "2023-04",
+        "home_price_pct": -11.97,
+        "owner_rent_pct": 2.28,
+        "home_pct": -9.69,
+        "hedge_pct": 12.33,
+        "hedged_total_pct": 2.64,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "BOISECIID-HOME",
+        "name": "Boise City, ID",
+        "peak": "2022-06",
+        "trough": "2023-05",
+        "home_price_pct": -13.1,
+        "owner_rent_pct": 3.83,
+        "home_pct": -9.28,
+        "hedge_pct": 12.45,
+        "hedged_total_pct": 3.17,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "AUSTIN-HOME",
+        "name": "Austin, TX",
+        "peak": "2022-06",
+        "trough": "2024-12",
+        "home_price_pct": -19.14,
+        "owner_rent_pct": 10.57,
+        "home_pct": -8.57,
+        "hedge_pct": 20.04,
+        "hedged_total_pct": 11.47,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "SANTACRCA-HOME",
+        "name": "Santa Cruz, CA",
+        "peak": "2022-06",
+        "trough": "2023-03",
+        "home_price_pct": -10.43,
+        "owner_rent_pct": 2.51,
+        "home_pct": -7.92,
+        "hedge_pct": 10.28,
+        "hedged_total_pct": 2.36,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "PHX-HOME",
+        "name": "Phoenix, AZ",
+        "peak": "2022-07",
+        "trough": "2023-04",
+        "home_price_pct": -10.42,
+        "owner_rent_pct": 3.31,
+        "home_pct": -7.1,
+        "hedge_pct": 9.73,
+        "hedged_total_pct": 2.63,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "SEATTLEWA-HOME",
+        "name": "Seattle, WA",
+        "peak": "2022-06",
+        "trough": "2023-04",
+        "home_price_pct": -9.75,
+        "owner_rent_pct": 2.89,
+        "home_pct": -6.87,
+        "hedge_pct": 9.63,
+        "hedged_total_pct": 2.76,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "RENONV-HOME",
+        "name": "Reno, NV",
+        "peak": "2022-06",
+        "trough": "2023-05",
+        "home_price_pct": -9.9,
+        "owner_rent_pct": 3.56,
+        "home_pct": -6.33,
+        "hedge_pct": 9.51,
+        "hedged_total_pct": 3.17,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "LASVEGANV-HOME",
+        "name": "Las Vegas, NV",
+        "peak": "2022-08",
+        "trough": "2023-05",
+        "home_price_pct": -9.38,
+        "owner_rent_pct": 3.6,
+        "home_pct": -5.79,
+        "hedge_pct": 8.67,
+        "hedged_total_pct": 2.88,
+        "hedge_liquidated": false
+      },
+      {
+        "id": "PROVOUT-HOME",
+        "name": "Provo, UT",
+        "peak": "2022-07",
+        "trough": "2023-05",
+        "home_price_pct": -8.91,
+        "owner_rent_pct": 3.23,
+        "home_pct": -5.68,
+        "hedge_pct": 8.73,
+        "hedged_total_pct": 3.05,
+        "hedge_liquidated": false
+      }
+    ]
+  },
+  "forecaster_skill": {
+    "train_months": 35379,
+    "test_months": 25995,
+    "p_up_after_up": 0.948,
+    "p_up_after_down": 0.111,
+    "momentum_hit_rate_out_of_sample_pct": 92.5,
+    "brier_momentum": 0.0671,
+    "brier_base_rate": 0.1615,
+    "brier_coin_flip": 0.25,
+    "skill_vs_coin_pct": 73.2,
+    "note": "ZHVI is a smoothed index, so month-to-month direction is persistent; markets price this in, so the edge goes to forecasters who are better calibrated than the crowd, not to everyone."
+  },
+  "lp_pool": {
+    "assumptions": "longs at the 50% side cap, shorts = ratio \u00d7 longs; \u03ba=0.02 skew premium, rent carry, 5 bps fees, 1 turnover/yr; liquidation income and mark-premium entry income ignored (conservative). Order flow is ASSUMED: no history exists for this market.",
+    "boom_2015_2026": {
+      "shorts_0pct_of_longs": {
+        "lp_median_ann_pct": -0.49,
+        "lp_profitable": 64,
+        "n": 200,
+        "lp_worst_drawdown_pct": -65.58,
+        "long1x_median_ann_pct_after_premium": 0.99
+      },
+      "shorts_25pct_of_longs": {
+        "lp_median_ann_pct": -2.24,
+        "lp_profitable": 3,
+        "n": 200,
+        "lp_worst_drawdown_pct": -61.28,
+        "long1x_median_ann_pct_after_premium": 4.29
+      },
+      "shorts_50pct_of_longs": {
+        "lp_median_ann_pct": -2.3,
+        "lp_profitable": 0,
+        "n": 200,
+        "lp_worst_drawdown_pct": -46.14,
+        "long1x_median_ann_pct_after_premium": 5.99
+      },
+      "shorts_100pct_of_longs": {
+        "lp_median_ann_pct": 0.05,
+        "lp_profitable": 200,
+        "n": 200,
+        "lp_worst_drawdown_pct": 0.0,
+        "long1x_median_ann_pct_after_premium": 7.78
+      }
+    },
+    "crash_2006_2012": {
+      "shorts_0pct_of_longs": {
+        "lp_median_ann_pct": 3.63,
+        "lp_profitable": 199,
+        "n": 200,
+        "lp_worst_drawdown_pct": -17.67,
+        "long1x_median_ann_pct_after_premium": -10.56
+      },
+      "shorts_25pct_of_longs": {
+        "lp_median_ann_pct": 1.33,
+        "lp_profitable": 184,
+        "n": 200,
+        "lp_worst_drawdown_pct": -23.85,
+        "long1x_median_ann_pct_after_premium": -3.98
+      },
+      "shorts_50pct_of_longs": {
+        "lp_median_ann_pct": 0.21,
+        "lp_profitable": 124,
+        "n": 200,
+        "lp_worst_drawdown_pct": -20.53,
+        "long1x_median_ann_pct_after_premium": -0.66
+      },
+      "shorts_100pct_of_longs": {
+        "lp_median_ann_pct": 0.05,
+        "lp_profitable": 200,
+        "n": 200,
+        "lp_worst_drawdown_pct": 0.0,
+        "long1x_median_ann_pct_after_premium": 2.78
+      }
+    }
+  }
+}

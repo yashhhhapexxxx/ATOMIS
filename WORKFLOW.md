@@ -15,9 +15,9 @@ How each kind of user, and the system itself, moves through BLOCKS. Numbers in t
 
 ## 2. Player: first five minutes
 1. Opens the link (or a Blink on X) and connects **Solflare**.
-2. Verifies with **World ID** (one person, one leaderboard entry). Unverified players can trade but don't rank.
+2. Registers a player profile. XP comes only from accuracy (Brier score, % error on Guess the Price, duel wins), never from volume, so extra wallets earn nothing. Demo bots are flagged by the admin (`flag_bot`) and don't rank.
 3. **Daily quest, "Guess the Price":** shown a metro and month, guesses the Zillow value. *Example:* "Austin, Oct 2026?" Answer: $409,032. Earns XP for accuracy.
-4. **Claims a tile:** long `MIAMI-HOME`, $50 at 2x. The tile sheet shows "rent you'd earn: 6.65%/yr", minus the USDC rate and the premium.
+4. **Claims a tile:** long `MIAMI-HOME`, $50 at 2x. The tile sheet shows "rent yield 6.65% − cash rate 4.00% = +2.65%/yr carry to longs", plus or minus the skew premium.
 5. **Bets on the next print:** "Austin ZHVI Nov 2026 down again MoM?" YES at 0.71 on the pm-AMM.
 6. **Builds a parlay:** "Austin home ↓ AND SF rent ↑ AND Lisbon Airbnb price ↑".
 7. Every 8h the flag on the tile shows "+$0.02 rent collected".
@@ -43,7 +43,7 @@ How each kind of user, and the system itself, moves through BLOCKS. Numbers in t
 4. The higher % PnL wins. The result is settled back to Solana, and the Blink result card is shareable.
 
 ## 6. Council member (appraiser)
-1. Stakes and registers (World ID required).
+1. Stakes and registers.
 2. Runs the open-source indexer, which reproduces the value from the public file.
 3. Commit → reveal each update.
 4. Honest = reputation grows slowly; outlier on a high-value round = slashed and reputation drops fast (paper 10).

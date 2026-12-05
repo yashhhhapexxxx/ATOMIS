@@ -325,11 +325,12 @@ fn e2e_oracle_perps_predict() {
         blocks_predict::accounts::Resolve { market: pm0, feed: nyc }.to_account_metas(None));
     send(&mut svm, &[resolve0], &admin, &[]).unwrap();
     let before_p = token_balance(&svm, &trader_usdc);
-    let mut metas = blocks_predict::accounts::SettleParlay { pool, vault: pool_vault, parlay, owner_usdc: trader_usdc, token_program: SPL_TOKEN }.to_account_metas(None);
+    let mut metas = blocks_predict::accounts::SettleParlay { pool, vault: pool_vault, parlay, owner: trader.pubkey(), owner_usdc: trader_usdc, token_program: SPL_TOKEN }.to_account_metas(None);
     metas.push(AccountMeta::new_readonly(pm, false));
     metas.push(AccountMeta::new_readonly(pm0, false));
     send(&mut svm, &[Instruction::new_with_bytes(blocks_predict::ID, &blocks_predict::instruction::SettleParlay {}.data(), metas)], &admin, &[]).unwrap();
     assert_eq!(token_balance(&svm, &trader_usdc) - before_p, pl.payout, "both legs YES → parlay pays");
+    assert!(svm.get_account(&parlay).map(|a| a.lamports == 0).unwrap_or(true), "settled parlay is closed (rent back to the bettor)");
 
     let s: blocks_predict::UserShares = load(&svm, &shares);
     let before = token_balance(&svm, &trader_usdc);
@@ -374,10 +375,74 @@ fn e2e_oracle_perps_predict() {
         // audit O2: history keeps round 2 even after round 3 finalized
         assert_eq!(f.value_at(2), Some(480_587_692_000));
         assert_eq!(f.value_at(3), Some(481_000_000_000));
+        // close_submission: members reclaim rent after finalize; the accounts disappear
+        for (sub, _, m) in &subs {
+            let before = svm.get_balance(&m.pubkey()).unwrap_or(0);
+            send(&mut svm, &[Instruction::new_with_bytes(blocks_oracle::ID, &blocks_oracle::instruction::CloseSubmission {}.data(),
+                blocks_oracle::accounts::CloseSubmission { member: m.pubkey(), feed, submission: *sub }.to_account_metas(None))], &admin, &[*m]).unwrap();
+            assert!(svm.get_account(sub).map(|a| a.lamports == 0).unwrap_or(true), "submission must be closed");
+            assert!(svm.get_balance(&m.pubkey()).unwrap_or(0) > before, "rent must return to the member");
+        }
+    }
+
+    // abort_round: a round stuck after commits (lost salts) is closed by the admin and can be re-committed
+    {
+        let round = 4u64;
+        let mut subs = vec![];
+        for m in members.iter().take(3) {
+            let sub = Pubkey::find_program_address(&[blocks_oracle::SUB_SEED, feed.as_ref(), &round.to_le_bytes(), m.pubkey().as_ref()], &blocks_oracle::ID).0;
+            send(&mut svm, &[Instruction::new_with_bytes(blocks_oracle::ID, &blocks_oracle::instruction::Commit { round, commitment: [9u8; 32] }.data(),
+                blocks_oracle::accounts::Commit { member: m.pubkey(), council, feed, submission: sub, system_program: system_program::ID }.to_account_metas(None))], &admin, &[m]).unwrap();
+            subs.push(sub);
+        }
+        // a non-admin cannot abort
+        let mut bad = blocks_oracle::accounts::AbortRound { admin: members[0].pubkey(), council, feed }.to_account_metas(None);
+        for sub in &subs { bad.push(AccountMeta::new(*sub, false)); }
+        assert!(send(&mut svm, &[Instruction::new_with_bytes(blocks_oracle::ID, &blocks_oracle::instruction::AbortRound { round }.data(), bad)], &admin, &[&members[0]]).is_err());
+        let mut metas = blocks_oracle::accounts::AbortRound { admin: admin.pubkey(), council, feed }.to_account_metas(None);
+        for sub in &subs { metas.push(AccountMeta::new(*sub, false)); }
+        send(&mut svm, &[Instruction::new_with_bytes(blocks_oracle::ID, &blocks_oracle::instruction::AbortRound { round }.data(), metas)], &admin, &[]).unwrap();
+        let f: blocks_oracle::Feed = load(&svm, &feed);
+        assert_eq!((f.commits, f.reveals, f.round), (0, 0, 3));
+        for sub in &subs { assert!(svm.get_account(sub).map(|a| a.lamports == 0).unwrap_or(true)); }
+        advance(&mut svm, 1);
     }
 
     // oracle guard: a +20% jump pauses the feed instead of applying
     oracle_round(&mut svm, &admin, &members, feed, 4, 576_000_000_000, 666).unwrap();
     let f: blocks_oracle::Feed = load(&svm, &feed);
     assert!(f.paused && f.value == 481_000_000_000);
+
+    // set_members: only the admin can rotate the council
+    let keys: Vec<Pubkey> = members.iter().map(|m| m.pubkey()).collect();
+    let rot = |who: Pubkey| Instruction::new_with_bytes(blocks_oracle::ID,
+        &blocks_oracle::instruction::SetMembers { members: keys.clone(), threshold: 3 }.data(),
+        blocks_oracle::accounts::SetMembers { admin: who, council }.to_account_metas(None));
+    assert!(send(&mut svm, &[rot(members[0].pubkey())], &admin, &[&members[0]]).is_err(), "non-admin cannot rotate the council");
+    send(&mut svm, &[rot(admin.pubkey())], &admin, &[]).unwrap();
+
+    // void_market: a print that never arrives → after expiry + 45 days every share redeems at $0.50
+    let now: Clock = svm.get_sysvar();
+    let (tgt, exp) = (9u64, now.unix_timestamp + 100);
+    let pmv = Pubkey::find_program_address(&[blocks_predict::PM_SEED, nyc.as_ref(), &tgt.to_le_bytes(), &0i32.to_le_bytes()], &blocks_predict::ID).0;
+    let pmv_vault = Pubkey::find_program_address(&[blocks_predict::PM_VAULT_SEED, pmv.as_ref()], &blocks_predict::ID).0;
+    send(&mut svm, &[Instruction::new_with_bytes(blocks_predict::ID,
+        &blocks_predict::instruction::CreateMarket { round_target: tgt, strike_bps: 0, expiry_ts: exp, liquidity_l: 100, p0_bps: 5_000 }.data(),
+        blocks_predict::accounts::CreateMarket { creator: admin.pubkey(), feed: nyc, usdc_mint: usdc, market: pmv, vault: pmv_vault, creator_usdc: lp_usdc,
+            token_program: SPL_TOKEN, system_program: system_program::ID }.to_account_metas(None))], &admin, &[]).unwrap();
+    let vshares = Pubkey::find_program_address(&[blocks_predict::SHARES_SEED, pmv.as_ref(), trader.pubkey().as_ref()], &blocks_predict::ID).0;
+    send(&mut svm, &[Instruction::new_with_bytes(blocks_predict::ID, &blocks_predict::instruction::Buy { yes: true, amount: 2_000_000, min_shares: 0 }.data(),
+        blocks_predict::accounts::Trade { owner: trader.pubkey(), market: pmv, feed: nyc, vault: pmv_vault, shares: vshares, user_usdc: trader_usdc,
+            token_program: SPL_TOKEN, system_program: system_program::ID }.to_account_metas(None))], &trader, &[]).unwrap();
+    let void_ix = || Instruction::new_with_bytes(blocks_predict::ID, &blocks_predict::instruction::VoidMarket {}.data(),
+        blocks_predict::accounts::Resolve { market: pmv, feed: nyc }.to_account_metas(None));
+    assert!(send(&mut svm, &[void_ix()], &admin, &[]).is_err(), "cannot void before expiry + grace");
+    advance(&mut svm, 100 + blocks_predict::VOID_GRACE_SECS + 1);
+    send(&mut svm, &[void_ix()], &admin, &[]).unwrap();
+    let vs: blocks_predict::UserShares = load(&svm, &vshares);
+    let before = token_balance(&svm, &trader_usdc);
+    send(&mut svm, &[Instruction::new_with_bytes(blocks_predict::ID, &blocks_predict::instruction::Redeem {}.data(),
+        blocks_predict::accounts::Redeem { owner: trader.pubkey(), market: pmv, vault: pmv_vault, shares: vshares, user_usdc: trader_usdc,
+            token_program: SPL_TOKEN }.to_account_metas(None))], &trader, &[]).unwrap();
+    assert_eq!(token_balance(&svm, &trader_usdc) - before, (vs.yes + vs.no) / 2, "voided market refunds $0.50 per share");
 }

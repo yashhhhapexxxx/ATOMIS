@@ -14,7 +14,7 @@ Every design choice below traces to a paper in `papers/summaries/` (numbers in b
 | Everyone on one side (CBOT survey: only sellers; UK spread betting had "one-way sentiment") | [01][06] | Funding pays the less popular side; **open-interest caps per side** + a "contrarian bonus" [12] |
 | No market makers, wide spreads ("empty nightclub") | [01][06] | Protocol **LP vault** is always the counterparty (Jupiter JLP style); LPs earn fees + funding |
 | Contracts split across 11 cities × 4 expiries; $62,500 per contract | [06] | **One perp per index, no expiry**; positions from $1 |
-| Wash trading killed London FOX | [01] | Rewards based on **accuracy and profit, never volume**; World ID for leaderboards |
+| Wash trading killed London FOX | [01] | Rewards based on **accuracy and profit, never volume**; XP comes only from accuracy (Brier score, Guess the Price error, duel wins), and demo bots are flagged (`flag_bot`) and left off leaderboards |
 | Median-price indices are noisy and easy to steer | [01] | Repeat-sales-style index, method frozen and published; changes only through a timelocked multisig vote |
 | Single oracle can liquidate everyone | [13][10] | **"Council of Appraisers"**: k-of-n signers weighted by stake and reputation, commit-reveal submissions, staleness limit, cap on move per update [10] |
 | Uninformed traders herd long on good news | [12] | Dynamic funding + Binance-style **clamp** so funding stays calm in normal times [03] |
@@ -24,9 +24,12 @@ Every design choice below traces to a paper in `papers/summaries/` (numbers in b
 ## 2. The product: housing perps first, then 3 layers on top
 
 > **Housing perps are the main focus and the opening of the pitch, and every other layer is just as important.** Prediction markets, parts, ZK and Owner Shield, and the game are full products that each stand on their own and **all ship**. They also connect to the perps: forecasts sharpen the perp price, the Shield hedges with a perp short, and the game brings in players.
-> Live today (locally tested): **7 housing perps** on real Zillow/FRED data. Longs earn the real rental yield every funding period:
+> **200 metro housing perps + the US index** on real data (Zillow top-200 metros), each priced by a 3-source oracle
+> (Zillow · Realtor.com · FHFA, median on chain). Funding pays longs **rent yield − USDC cash rate (4%)** every period, i.e. the
+> excess return of owning the home with only margin down (Shiller's design). 188 of 200 cities have positive carry; the median gross yield is 5.87%.
+> Headline examples:
 >
-> | Perp | Index (real) | Rent yield longs earn |
+> | Perp | Index (real) | Gross rent yield (net carry to longs = yield − 4%) |
 > |---|---|---|
 > | MIAMI-HOME | $478,673 (ZHVI Oct 2026) | 6.65% |
 > | US-HOME | Case-Shiller 335.75 (Sep 2026) | 6.30% (US ZORI/ZHVI) |
@@ -42,7 +45,9 @@ Every design choice below traces to a paper in `papers/summaries/` (numbers in b
 - One perp per index: `NYC-HOME`, `MIA-CONDO`, `AUSTIN-RENT`, `LA-RESTAURANT` (foot-traffic index), `NYC-OFFICE` (office occupancy), `LISBON-AIRBNB` (occupancy × nightly rate), `MUMBAI-2BHK`.
 - **Funding formula** (from Shiller 1993 via [02]):
   `funding = κ·(mark − index) + (USDC rate − rental yield)·index`, with the clamp from [03].
-  In plain words: **a long receives the property's rental yield.** That is the hook Parcl never had: a long on Miami condos behaves like owning one, collecting rent, with no mortgage.
+  In plain words: **a long receives the property's rental yield, minus the cash rate it does not have to put up.** Miami: 6.65% − 4% = **+2.65%/yr** to longs
+  on top of price moves. That is the hook Parcl never had: a long behaves like a financed home that collects rent, with no mortgage paperwork.
+  In cities where yield < 4% (12 of 200, e.g. SF 3.66%), longs pay a small carry instead, which is honest economics, not a bug.
 - Small κ (30–90 days) makes the perp price a forecast: the UI shows "the market expects the Miami index at X in about 60 days" [02].
 - Max 5x leverage, partial liquidations, insurance fund [12]. Dynamic margin from Garman-Klass volatility [12].
 
@@ -121,7 +126,7 @@ Honesty note: "very high profit to users" can't be promised — profits come fro
 
 1. **Hook (15s):** "Property is the world's largest asset, ~$20T in US homes alone [01]. Every attempt to trade it failed: CME housing futures, London FOX, HedgeStreet, and now Parcl's TVL is down about 98%."
 2. **Why (30s):** the failure table, five lines.
-3. **Demo (90s):** open city map → **go long MIAMI-HOME 3x and watch the 6.65% rent yield tick in as funding (the core product)** → Austin 2022 REPLAY: a 5x long gets partly liquidated while a homeowner's short hedge holds → bet on Austin rent print (pm-AMM) → build a parlay → homeowner hits "Protect my home" → bundle-arb gap glows and someone closes it → leaderboard and Mayor badge → share a Blink.
+3. **Demo (90s):** open city map → **go long MIAMI-HOME 3x and watch rent carry (6.65% yield − 4% cash = +2.65%/yr) tick in as funding (the core product)** → Austin 2022 REPLAY: a 5x long gets partly liquidated while a homeowner's short hedge holds → bet on Austin rent print (pm-AMM) → build a parlay → homeowner hits "Protect my home" → bundle-arb gap glows and someone closes it → leaderboard and Mayor badge → share a Blink.
 4. **Why Solana (15s):** sub-second fills for game actions, cheap per-8h funding, Blinks, Pyth/Switchboard, MagicBlock.
 5. **Who earns (15s):** traders, owners, LPs (table).
 6. **Ask (15s):** next steps — real data partners, the Council of Appraisers mainnet, Owner Shield pilot.

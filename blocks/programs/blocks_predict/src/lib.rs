@@ -21,6 +21,8 @@ pub const PARLAY_EDGE_BPS: u64 = 300; // 3% house edge on parlay odds
 pub const MAX_LEGS: usize = 4;
 pub const PARLAY_MAX_MULT: u64 = 25;
 pub const PARLAY_MIN_LEG_P: f64 = 0.05;
+/// A market whose print never arrives (feed stalled or delisted) can be voided this long after expiry.
+pub const VOID_GRACE_SECS: i64 = 45 * 86_400;
 
 #[program]
 pub mod blocks_predict {
@@ -70,6 +72,7 @@ pub mod blocks_predict {
         m.no_out = 0;
         m.volume = 0;
         m.resolved = false;
+        m.voided = false;
         m.outcome_yes = false;
         m.resolved_value = 0;
         m.bump = ctx.bumps.market;
@@ -84,6 +87,7 @@ pub mod blocks_predict {
         require!(!m.resolved && now < m.expiry_ts, PmError::Closed);
         // M1: once the print has landed, the outcome is known → no more trading.
         require!(ctx.accounts.feed.round < m.round_target, PmError::Closed);
+        require!(ctx.accounts.feed.commits == 0, PmError::Closed); // H9: print being published
         require!(amount >= 100_000, PmError::BadParams); // ≥ $0.10
         let fee = amount * TRADE_FEE_BPS / 10_000;
         let c = (amount - fee) as f64 / USDC;
@@ -120,6 +124,7 @@ pub mod blocks_predict {
         let m = &ctx.accounts.market;
         require!(!m.resolved && now < m.expiry_ts, PmError::Closed);
         require!(ctx.accounts.feed.round < m.round_target, PmError::Closed);
+        require!(ctx.accounts.feed.commits == 0, PmError::Closed); // H9: print being published
         let s = &ctx.accounts.shares;
         require!(shares > 0 && shares <= if yes { s.yes } else { s.no }, PmError::NotEnoughShares);
         let le = pmamm::leff(m.l, m.expiry_ts - now);
@@ -159,18 +164,39 @@ pub mod blocks_predict {
         Ok(())
     }
 
-    /// Winning shares pay 1 USDC each.
+    /// Permissionless safety valve: the print this market waits for can no longer arrive
+    /// (target value fell out of the feed history, or the feed stalled/was delisted for 45 days
+    /// past expiry). Every YES and NO share then redeems at $0.50 — solvent because the vault
+    /// always holds ≥ max(yes_out, no_out) ≥ (yes_out + no_out) / 2.
+    pub fn void_market(ctx: Context<Resolve>) -> Result<()> {
+        let now = Clock::get()?.unix_timestamp;
+        let feed = &ctx.accounts.feed;
+        let m = &mut ctx.accounts.market;
+        require!(!m.resolved, PmError::Closed);
+        let lost = feed.round >= m.round_target && feed.value_at(m.round_target).is_none() && now >= m.expiry_ts;
+        let stalled = feed.round < m.round_target && now >= m.expiry_ts + VOID_GRACE_SECS;
+        require!(lost || stalled, PmError::NotVoidable);
+        m.resolved = true;
+        m.voided = true;
+        m.outcome_yes = false;
+        emit!(Voided { market: m.key(), feed_round: feed.round, round_target: m.round_target });
+        Ok(())
+    }
+
+    /// Winning shares pay 1 USDC each (a voided market pays $0.50 per YES or NO share).
     pub fn redeem(ctx: Context<Redeem>) -> Result<()> {
         let m = &ctx.accounts.market;
         require!(m.resolved, PmError::NotReady);
         let s = &ctx.accounts.shares;
-        let win = if m.outcome_yes { s.yes } else { s.no };
-        let pay = win.min(ctx.accounts.vault.amount);
+        let (yes_cut, no_cut) = if m.voided { (s.yes, s.no) } else if m.outcome_yes { (s.yes, 0) } else { (0, s.no) };
+        let owed = if m.voided { (s.yes + s.no) / 2 } else { yes_cut + no_cut };
+        let pay = owed.min(ctx.accounts.vault.amount);
         if pay > 0 {
             pay_from_vault(&ctx.accounts.market, &ctx.accounts.vault, &ctx.accounts.user_usdc, &ctx.accounts.token_program, pay)?;
         }
         let m = &mut ctx.accounts.market;
-        if m.outcome_yes { m.yes_out -= win } else { m.no_out -= win }
+        m.yes_out = m.yes_out.saturating_sub(yes_cut);
+        m.no_out = m.no_out.saturating_sub(no_cut);
         Ok(())
     }
 
@@ -178,7 +204,7 @@ pub mod blocks_predict {
     pub fn sweep(ctx: Context<Sweep>) -> Result<()> {
         let m = &ctx.accounts.market;
         require!(m.resolved, PmError::NotReady);
-        let owed = if m.outcome_yes { m.yes_out } else { m.no_out };
+        let owed = if m.voided { (m.yes_out + m.no_out + 1) / 2 } else if m.outcome_yes { m.yes_out } else { m.no_out };
         let free = ctx.accounts.vault.amount.saturating_sub(owed);
         if free > 0 {
             pay_from_vault(&ctx.accounts.market, &ctx.accounts.vault, &ctx.accounts.creator_usdc, &ctx.accounts.token_program, free)?;
@@ -253,14 +279,17 @@ pub mod blocks_predict {
         require!(!pl.settled, PmError::Closed);
         require!(ctx.remaining_accounts.len() == pl.n as usize, PmError::BadParams);
         let mut won = true;
+        let mut void = false;
         for (i, ai) in ctx.remaining_accounts.iter().enumerate() {
             require_keys_eq!(*ai.key, pl.legs[i], PmError::BadParams);
             let m = PmMarket::try_deserialize(&mut &ai.try_borrow_data()?[..])?;
             require!(m.resolved, PmError::NotReady);
-            if m.outcome_yes != pl.picks[i] { won = false; }
+            if m.voided { void = true; } else if m.outcome_yes != pl.picks[i] { won = false; }
         }
         let payout = pl.payout;
-        if won {
+        // a leg that can never resolve → the bet is off: refund the stake
+        let pay = if void { pl.stake } else if won { payout } else { 0 };
+        if pay > 0 {
             let pool = &ctx.accounts.pool;
             let mint = pool.usdc_mint;
             let seeds: &[&[u8]] = &[PARLAY_POOL_SEED, mint.as_ref(), &[pool.bump]];
@@ -270,12 +299,12 @@ pub mod blocks_predict {
                     to: ctx.accounts.owner_usdc.to_account_info(),
                     authority: ctx.accounts.pool.to_account_info(),
                 }, &[seeds]),
-                payout.min(ctx.accounts.vault.amount),
+                pay.min(ctx.accounts.vault.amount),
             )?;
         }
         ctx.accounts.pool.reserved = ctx.accounts.pool.reserved.saturating_sub(payout);
         ctx.accounts.parlay.settled = true;
-        emit!(ParlaySettled { parlay: ctx.accounts.parlay.key(), won, payout: if won { payout } else { 0 } });
+        emit!(ParlaySettled { parlay: ctx.accounts.parlay.key(), won: won && !void, payout: pay });
         Ok(())
     }
 }
@@ -326,6 +355,8 @@ pub struct PmMarket {
     pub outcome_yes: bool,
     pub resolved_value: u64,
     pub bump: u8,
+    /// set by void_market: every share redeems at $0.50
+    pub voided: bool,
 }
 
 #[account]
@@ -471,8 +502,12 @@ pub struct SettleParlay<'info> {
     pub pool: Account<'info, ParlayPool>,
     #[account(mut)]
     pub vault: Box<Account<'info, TokenAccount>>,
-    #[account(mut)]
+    /// closed after settling: rent goes back to the bettor
+    #[account(mut, close = owner, has_one = owner)]
     pub parlay: Account<'info, Parlay>,
+    /// CHECK: rent receiver, must be the parlay's owner (has_one above)
+    #[account(mut)]
+    pub owner: UncheckedAccount<'info>,
     #[account(mut, token::mint = pool.usdc_mint, constraint = owner_usdc.owner == parlay.owner @ PmError::BadParams)]
     pub owner_usdc: Box<Account<'info, TokenAccount>>,
     pub token_program: Program<'info, Token>,
@@ -486,6 +521,8 @@ pub struct MarketCreated { pub market: Pubkey, pub feed: Pubkey, pub round_targe
 pub struct Traded { pub market: Pubkey, pub owner: Pubkey, pub yes: bool, pub buy: bool, pub usdc: u64, pub shares: u64, pub price_yes_bps: u16 }
 #[event]
 pub struct Resolved { pub market: Pubkey, pub outcome_yes: bool, pub value: u64, pub threshold: u64 }
+#[event]
+pub struct Voided { pub market: Pubkey, pub feed_round: u64, pub round_target: u64 }
 #[event]
 pub struct ParlayCreated { pub parlay: Pubkey, pub owner: Pubkey, pub legs: u8, pub stake: u64, pub payout: u64 }
 #[event]
@@ -501,4 +538,5 @@ pub enum PmError {
     #[msg("Parlay pool cannot cover this payout")] PoolFull,
     #[msg("Market vault would not cover all winning shares")] Insolvent,
     #[msg("Parlay legs must be on different tiles")] CorrelatedLegs,
+    #[msg("Market can still resolve: not voidable yet")] NotVoidable,
 }

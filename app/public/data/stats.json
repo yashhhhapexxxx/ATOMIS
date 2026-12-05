@@ -1,0 +1,442 @@
+{
+  "generated_at": 1796486936094,
+  "as_of": "2026-10-31",
+  "perps": 201,
+  "metros": 200,
+  "rising": 154,
+  "falling": 46,
+  "median_yield_bps": 587,
+  "min_yield_bps": 299,
+  "max_yield_bps": 973,
+  "positive_carry": 188,
+  "usdc_rate_bps": 400,
+  "yield_buckets": [
+    {
+      "label": "0–4%",
+      "n": 12
+    },
+    {
+      "label": "4–5%",
+      "n": 38
+    },
+    {
+      "label": "5–6%",
+      "n": 61
+    },
+    {
+      "label": "6–7%",
+      "n": 55
+    },
+    {
+      "label": "7–8%",
+      "n": 26
+    },
+    {
+      "label": "8%+",
+      "n": 8
+    }
+  ],
+  "top_yield": [
+    {
+      "id": "BINGHAMNY-HOME",
+      "name": "Binghamton, NY",
+      "yoy_pct": 6.91,
+      "yield_bps": 973,
+      "level": 201523.386482,
+      "carry_pct": 5.73
+    },
+    {
+      "id": "CHARLESWV-HOME",
+      "name": "Charleston, WV",
+      "yoy_pct": 0.86,
+      "yield_bps": 923,
+      "level": 149643.26469,
+      "carry_pct": 5.23
+    },
+    {
+      "id": "BROWNSVTX-HOME",
+      "name": "Brownsville, TX",
+      "yoy_pct": 1.05,
+      "yield_bps": 884,
+      "level": 202253.177966,
+      "carry_pct": 4.84
+    },
+    {
+      "id": "TUSCALOAL-HOME",
+      "name": "Tuscaloosa, AL",
+      "yoy_pct": 0.71,
+      "yield_bps": 872,
+      "level": 237036.201522,
+      "carry_pct": 4.72
+    },
+    {
+      "id": "BEAUMONTX-HOME",
+      "name": "Beaumont, TX",
+      "yoy_pct": 3.95,
+      "yield_bps": 839,
+      "level": 185212.386548,
+      "carry_pct": 4.39
+    },
+    {
+      "id": "JACKSONMS-HOME",
+      "name": "Jackson, MS",
+      "yoy_pct": 2.41,
+      "yield_bps": 828,
+      "level": 208951.794385,
+      "carry_pct": 4.28
+    },
+    {
+      "id": "SHREVEPLA-HOME",
+      "name": "Shreveport, LA",
+      "yoy_pct": 3.96,
+      "yield_bps": 817,
+      "level": 181544.024751,
+      "carry_pct": 4.17
+    },
+    {
+      "id": "LAFAYETLA-HOME",
+      "name": "Lafayette, LA",
+      "yoy_pct": 2.51,
+      "yield_bps": 812,
+      "level": 201279.688425,
+      "carry_pct": 4.12
+    },
+    {
+      "id": "CORPUSCTX-HOME",
+      "name": "Corpus Christi, TX",
+      "yoy_pct": 0.64,
+      "yield_bps": 798,
+      "level": 218023.009184,
+      "carry_pct": 3.98
+    },
+    {
+      "id": "MOBILEAL-HOME",
+      "name": "Mobile, AL",
+      "yoy_pct": 0.41,
+      "yield_bps": 793,
+      "level": 192505.995174,
+      "carry_pct": 3.93
+    }
+  ],
+  "top_risers": [
+    {
+      "id": "ROCKFORIL-HOME",
+      "name": "Rockford, IL",
+      "yoy_pct": 8.17,
+      "yield_bps": 745,
+      "level": 222116.141377,
+      "carry_pct": 3.45
+    },
+    {
+      "id": "NORWICHCT-HOME",
+      "name": "Norwich, CT",
+      "yoy_pct": 7.15,
+      "yield_bps": 586,
+      "level": 428104.18764,
+      "carry_pct": 1.86
+    },
+    {
+      "id": "BINGHAMNY-HOME",
+      "name": "Binghamton, NY",
+      "yoy_pct": 6.91,
+      "yield_bps": 973,
+      "level": 201523.386482,
+      "carry_pct": 5.73
+    },
+    {
+      "id": "SYRACUSNY-HOME",
+      "name": "Syracuse, NY",
+      "yoy_pct": 6.48,
+      "yield_bps": 727,
+      "level": 266567.765853,
+      "carry_pct": 3.27
+    },
+    {
+      "id": "PEORIAIL-HOME",
+      "name": "Peoria, IL",
+      "yoy_pct": 6.14,
+      "yield_bps": 793,
+      "level": 171129.278024,
+      "carry_pct": 3.93
+    },
+    {
+      "id": "SOUTHBEIN-HOME",
+      "name": "South Bend, IN",
+      "yoy_pct": 6.11,
+      "yield_bps": 633,
+      "level": 236232.812871,
+      "carry_pct": 2.33
+    },
+    {
+      "id": "BRIDGEPCT-HOME",
+      "name": "Bridgeport, CT",
+      "yoy_pct": 6.05,
+      "yield_bps": 491,
+      "level": 684787.254424,
+      "carry_pct": 0.91
+    },
+    {
+      "id": "ANCHORAAK-HOME",
+      "name": "Anchorage, AK",
+      "yoy_pct": 5.08,
+      "yield_bps": 532,
+      "level": 421714.705748,
+      "carry_pct": 1.32
+    },
+    {
+      "id": "HARTFORCT-HOME",
+      "name": "Hartford, CT",
+      "yoy_pct": 5.07,
+      "yield_bps": 591,
+      "level": 397327.078747,
+      "carry_pct": 1.91
+    },
+    {
+      "id": "CHICAGOIL-HOME",
+      "name": "Chicago, IL",
+      "yoy_pct": 5.06,
+      "yield_bps": 716,
+      "level": 355724.181788,
+      "carry_pct": 3.16
+    }
+  ],
+  "top_fallers": [
+    {
+      "id": "AUSTIN-HOME",
+      "name": "Austin, TX",
+      "yoy_pct": -4.09,
+      "yield_bps": 465,
+      "level": 408203.090804,
+      "carry_pct": 0.65
+    },
+    {
+      "id": "ASHEVILNC-HOME",
+      "name": "Asheville, NC",
+      "yoy_pct": -3.35,
+      "yield_bps": 498,
+      "level": 412492.350224,
+      "carry_pct": 0.98
+    },
+    {
+      "id": "SAVANNAGA-HOME",
+      "name": "Savannah, GA",
+      "yoy_pct": -2.96,
+      "yield_bps": 620,
+      "level": 338442.388665,
+      "carry_pct": 2.2
+    },
+    {
+      "id": "DURHAMNC-HOME",
+      "name": "Durham, NC",
+      "yoy_pct": -2.91,
+      "yield_bps": 503,
+      "level": 398212.739233,
+      "carry_pct": 1.03
+    },
+    {
+      "id": "CAPECORFL-HOME",
+      "name": "Cape Coral, FL",
+      "yoy_pct": -2.77,
+      "yield_bps": 641,
+      "level": 335340.135964,
+      "carry_pct": 2.41
+    },
+    {
+      "id": "LASVEGANV-HOME",
+      "name": "Las Vegas, NV",
+      "yoy_pct": -2.5,
+      "yield_bps": 493,
+      "level": 419364.500568,
+      "carry_pct": 0.93
+    },
+    {
+      "id": "SEATTLEWA-HOME",
+      "name": "Seattle, WA",
+      "yoy_pct": -2.15,
+      "yield_bps": 375,
+      "level": 712533.766977,
+      "carry_pct": -0.25
+    },
+    {
+      "id": "GREELEYCO-HOME",
+      "name": "Greeley, CO",
+      "yoy_pct": -2.09,
+      "yield_bps": 431,
+      "level": 483621.397355,
+      "carry_pct": 0.31
+    },
+    {
+      "id": "LAKELANFL-HOME",
+      "name": "Lakeland, FL",
+      "yoy_pct": -2.05,
+      "yield_bps": 731,
+      "level": 293954.477834,
+      "carry_pct": 3.31
+    },
+    {
+      "id": "OCALAFL-HOME",
+      "name": "Ocala, FL",
+      "yoy_pct": -2.03,
+      "yield_bps": 709,
+      "level": 267716.387179,
+      "carry_pct": 3.09
+    }
+  ],
+  "drawdowns_worst": [
+    {
+      "id": "MERCEDCA-HOME",
+      "name": "Merced, CA",
+      "dd_pct": -69.9,
+      "peak": "2006-07-31",
+      "trough": "2009-09-30",
+      "peak_v": 380418.3674734176,
+      "trough_v": 114492.0365656652,
+      "months": 307,
+      "first": "2001-03-31"
+    },
+    {
+      "id": "MODESTOCA-HOME",
+      "name": "Modesto, CA",
+      "dd_pct": -66.9,
+      "peak": "2006-06-30",
+      "trough": "2011-12-31",
+      "peak_v": 408902.0508565219,
+      "trough_v": 135453.396236823,
+      "months": 320,
+      "first": "2000-03-31"
+    },
+    {
+      "id": "STOCKTOCA-HOME",
+      "name": "Stockton, CA",
+      "dd_pct": -64.5,
+      "peak": "2006-08-31",
+      "trough": "2012-01-31",
+      "peak_v": 449191.712274093,
+      "trough_v": 159319.6985455047,
+      "months": 320,
+      "first": "2000-03-31"
+    },
+    {
+      "id": "LASVEGANV-HOME",
+      "name": "Las Vegas, NV",
+      "dd_pct": -63.9,
+      "peak": "2006-07-31",
+      "trough": "2012-05-31",
+      "peak_v": 337198.03536765726,
+      "trough_v": 121734.22420972776,
+      "months": 320,
+      "first": "2000-03-31"
+    },
+    {
+      "id": "VALLEJOCA-HOME",
+      "name": "Vallejo, CA",
+      "dd_pct": -61.7,
+      "peak": "2006-06-30",
+      "trough": "2012-04-30",
+      "peak_v": 495814.9832784007,
+      "trough_v": 189992.29316678038,
+      "months": 320,
+      "first": "2000-03-31"
+    },
+    {
+      "id": "CAPECORFL-HOME",
+      "name": "Cape Coral, FL",
+      "dd_pct": -59.3,
+      "peak": "2006-08-31",
+      "trough": "2011-07-31",
+      "peak_v": 321358.5653581305,
+      "trough_v": 130819.78983359608,
+      "months": 320,
+      "first": "2000-03-31"
+    },
+    {
+      "id": "RENONV-HOME",
+      "name": "Reno, NV",
+      "dd_pct": -58,
+      "peak": "2006-05-31",
+      "trough": "2012-05-31",
+      "peak_v": 383750.690982552,
+      "trough_v": 161028.7767320351,
+      "months": 320,
+      "first": "2000-03-31"
+    },
+    {
+      "id": "SALINASCA-HOME",
+      "name": "Salinas, CA",
+      "dd_pct": -57.4,
+      "peak": "2006-07-31",
+      "trough": "2012-05-31",
+      "peak_v": 706725.3215993094,
+      "trough_v": 300796.43122940656,
+      "months": 320,
+      "first": "2000-03-31"
+    },
+    {
+      "id": "FLINTMI-HOME",
+      "name": "Flint, MI",
+      "dd_pct": -57.2,
+      "peak": "2006-03-31",
+      "trough": "2012-01-31",
+      "peak_v": 110923.55017277942,
+      "trough_v": 47517.62360124828,
+      "months": 319,
+      "first": "2000-03-31"
+    },
+    {
+      "id": "PHX-HOME",
+      "name": "Phoenix, AZ",
+      "dd_pct": -56.4,
+      "peak": "2006-06-30",
+      "trough": "2011-09-30",
+      "peak_v": 307416.21196073893,
+      "trough_v": 134021.27750294152,
+      "months": 318,
+      "first": "2000-03-31"
+    },
+    {
+      "id": "PORTSTLFL-HOME",
+      "name": "Port St. Lucie, FL",
+      "dd_pct": -56.2,
+      "peak": "2006-08-31",
+      "trough": "2011-11-30",
+      "peak_v": 263383.70403137227,
+      "trough_v": 115466.02493204926,
+      "months": 320,
+      "first": "2000-03-31"
+    },
+    {
+      "id": "PALMBAYFL-HOME",
+      "name": "Palm Bay, FL",
+      "dd_pct": -55.6,
+      "peak": "2006-07-31",
+      "trough": "2011-10-31",
+      "peak_v": 261749.72204929814,
+      "trough_v": 116114.61356709608,
+      "months": 320,
+      "first": "2000-03-31"
+    }
+  ],
+  "drawdown_median_pct": -18.2,
+  "crashed_over_30pct": 52,
+  "history_months_total": 61774,
+  "oracle": {
+    "cities": 200,
+    "three_sources": 200,
+    "median_not_zillow": 79,
+    "max_median_vs_zillow_pct": 0.6,
+    "realtor_abs_dev_median_pct": 0.26,
+    "fhfa_abs_dev_median_pct": 0.203,
+    "realtor_yoy_median_pct": -1.76,
+    "fhfa_yoy_median_pct": 2.94
+  },
+  "austin": {
+    "from": "2022-06-30",
+    "to": "2023-03-31",
+    "from_v": 557880.6678381151,
+    "to_v": 487688.89123198175,
+    "change_pct": -12.58,
+    "homeowner_loss_on_home": 70192,
+    "long5x_return_pct": -62.9,
+    "short1x_hedge_gain_pct": 12.58
+  }
+}

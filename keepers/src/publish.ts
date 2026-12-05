@@ -6,7 +6,13 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { getOrCreateAssociatedTokenAccount, TOKEN_PROGRAM_ID } from "@solana/spl-token";
-import { admin, BN, connection, councilKeys, feedId, HISTORY_DIR, loadTiles, log, oracle, pda, perps, PublicKey, readState, sleep, sourceSha, SystemProgram, withFailover } from "./common";
+import { sendAndConfirmTransaction, Transaction } from "@solana/web3.js";
+import { admin, BN, connection, councilKeys, feedId, HISTORY_DIR, KEYS_DIR, loadTiles, log, oracle, pda, perps, priorityIx, PRIORITY, PublicKey, readState, sendRetry, sleep, sourceSha, SystemProgram, withFailover, writeState } from "./common";
+
+// Salts are written to disk BEFORE committing, so a crash between commit and reveal can resume the round
+// instead of bricking the feed (secret until revealed: kept next to the council keys, git-ignored).
+const SALT_DIR = path.join(KEYS_DIR, "salts");
+const saltFile = (feed: PublicKey, round: number) => path.join(SALT_DIR, `${feed.toBase58()}-${round}.json`);
 
 const THRESHOLD = 3;
 
@@ -16,49 +22,146 @@ function hashCommit(value: bigint, yieldBps: number, sha: number[], salt: Buffer
   return [...crypto.createHash("sha256").update(Buffer.concat([v, y, Buffer.from(sha), salt, member.toBuffer()])).digest()];
 }
 
-export async function publishRound(tile: string, value: bigint, yieldBps: number, sha: number[]) {
+/**
+ * One oracle round. `value`/`sha` may be one value for all members, or one per member
+ * (3-source oracle: member i reveals the value implied by source i; the chain takes the median).
+ * The 3 commits go in one transaction and the 3 reveals in a second one.
+ */
+export async function publishRound(tile: string, value: bigint | bigint[], yieldBps: number, sha: number[] | number[][]) {
   const feed = pda.feed(tile);
   const council = pda.council();
   const f: any = await withFailover("fetch feed", () => oracle.account.feed.fetch(feed));
   const round = Number(f.round) + 1;
   const members = councilKeys().slice(0, THRESHOLD);
-  const salts = members.map(() => crypto.randomBytes(32));
+  const subs = members.map((m) => pda.sub(feed, round, m.publicKey));
+  let vals = members.map((_, i) => (Array.isArray(value) ? value[i] : value));
+  let shas = members.map((_, i) => (Array.isArray(sha[0]) ? (sha as number[][])[i] : (sha as number[])));
+  let salts = members.map(() => crypto.randomBytes(32));
+  const send = (label: string, ixs: any[]) => withFailover(label, () => sendRetry(label, () =>
+    sendAndConfirmTransaction(connection(), new Transaction().add(...(PRIORITY > 0 ? [priorityIx()] : []), ...ixs), [admin, ...members], { commitment: "confirmed" })));
 
-  for (let i = 0; i < members.length; i++) {
-    const m = members[i];
-    await withFailover("commit", () => oracle.methods
-      .commit(new BN(round), hashCommit(value, yieldBps, sha, salts[i], m.publicKey))
-      .accountsPartial({ member: m.publicKey, council, feed, submission: pda.sub(feed, round, m.publicKey), systemProgram: SystemProgram.programId })
-      .signers([m]).rpc());
+  // Recovery: commits for this round already on chain (an earlier run crashed mid-round)?
+  const existing = await connection().getMultipleAccountsInfo(subs);
+  let resume = false;
+  if (existing.some((a) => a)) {
+    const sf = saltFile(feed, round);
+    if (fs.existsSync(sf)) {
+      const saved = JSON.parse(fs.readFileSync(sf, "utf8"));
+      salts = saved.salts.map((h: string) => Buffer.from(h, "hex"));
+      vals = saved.vals.map((v: string) => BigInt(v));
+      shas = saved.shas;
+      resume = true;
+      log(`${tile} round ${round}: resuming from saved salts`);
+    } else {
+      // salts lost: the admin aborts the round (closes the stale submissions) and we start it again
+      await withFailover("abort_round", () => oracle.methods.abortRound(new BN(round))
+        .accountsPartial({ admin: admin.publicKey, council, feed })
+        .remainingAccounts(subs.filter((_, i) => existing[i]).map((pubkey) => ({ pubkey, isSigner: false, isWritable: true })))
+        .rpc());
+      log(`${tile} round ${round}: stale commits without salts → abort_round, recommitting`);
+    }
   }
-  await sleep(800); // reveal must land in a later slot than the commit
-  for (let i = 0; i < members.length; i++) {
-    const m = members[i];
-    await withFailover("reveal", () => oracle.methods
-      .reveal(new BN(round), new BN(value.toString()), yieldBps, sha, [...salts[i]])
-      .accountsPartial({ member: m.publicKey, council, feed, submission: pda.sub(feed, round, m.publicKey) })
-      .signers([m]).rpc());
+
+  if (!resume) {
+    fs.mkdirSync(SALT_DIR, { recursive: true });
+    fs.writeFileSync(saltFile(feed, round), JSON.stringify({
+      tile, salts: salts.map((x) => x.toString("hex")), vals: vals.map((v) => v.toString()), shas,
+    }));
+    const commits = await Promise.all(members.map((m, i) => oracle.methods
+      .commit(new BN(round), hashCommit(vals[i], yieldBps, shas[i], salts[i], m.publicKey))
+      .accountsPartial({ member: m.publicKey, council, feed, submission: subs[i], systemProgram: SystemProgram.programId })
+      .instruction()));
+    const commitSig = await send("commit", commits);
+    // reveal must land in a later slot than the commit (and be simulated against one): wait for the confirmed slot to pass it
+    const commitSlot = (await connection().getSignatureStatus(commitSig)).value?.slot ?? (await connection().getSlot("confirmed"));
+    while ((await connection().getSlot("confirmed")) <= commitSlot) await sleep(200);
   }
-  await withFailover("finalize", () => oracle.methods.finalize(new BN(round))
+  const reveals = await Promise.all(members.map((m, i) => oracle.methods
+    .reveal(new BN(round), new BN(vals[i].toString()), yieldBps, shas[i], [...salts[i]])
+    .accountsPartial({ member: m.publicKey, council, feed, submission: pda.sub(feed, round, m.publicKey) })
+    .instruction()));
+  // a resumed round may already have some reveals on chain: only send the missing ones
+  const subData = await oracle.account.submission.fetchMultiple(subs);
+  // reveals must land (and simulate) in a slot after EVERY commit, including commits from a crashed earlier run
+  const lastCommit = Math.max(...subData.map((x: any) => Number(x?.committedSlot ?? 0)));
+  while ((await connection().getSlot("confirmed")) <= lastCommit) await sleep(200);
+  const pending = reveals.filter((_, i) => !(subData[i] as any)?.revealed);
+  // reveals + finalize in ONE transaction: revealed values are never visible on chain before the round is final
+  // (otherwise someone could read the Submission accounts and trade the outcome in between)
+  const fin = await oracle.methods.finalize(new BN(round))
     .accountsPartial({ council, feed })
-    .remainingAccounts(members.map((m) => ({ pubkey: pda.sub(feed, round, m.publicKey), isSigner: false, isWritable: false })))
-    .rpc());
+    .remainingAccounts(subs.map((pubkey) => ({ pubkey, isSigner: false, isWritable: false })))
+    .instruction();
+  await send("reveal+finalize", [...pending, fin]);
+  // reclaim the 3 submissions' rent (≈0.006 SOL per tile per round) and forget the salts
+  const closes = await Promise.all(members.map((m, i) => oracle.methods.closeSubmission()
+    .accountsPartial({ member: m.publicKey, feed, submission: subs[i] }).instruction()));
+  await send("close", closes).catch((e: any) => log(`${tile}: close_submission skipped (${String(e?.message ?? e).slice(0, 80)})`));
+  fs.rmSync(saltFile(feed, round), { force: true });
   const after: any = await oracle.account.feed.fetch(feed);
   log(`${tile} round ${round}: value=${Number(after.value) / 1e6} yield=${after.yield_bps ?? after.yieldBps}bps paused=${after.paused}`);
   return after;
 }
 
 async function live() {
-  for (const t of loadTiles()) {
+  const failed: string[] = [];
+  const tiles = loadTiles();
+  // each member fronts one Submission's rent per tile and gets it back via close_submission after finalize:
+  // keep a buffer for 20 open rounds (crash recovery) instead of funding a whole pass
+  const need = 20 * (await connection().getMinimumBalanceForRentExemption(oracle.account.submission.size));
+  for (const m of councilKeys().slice(0, THRESHOLD)) {
+    const bal = await connection().getBalance(m.publicKey);
+    if (bal < need) {
+      await sendAndConfirmTransaction(connection(), new Transaction().add(SystemProgram.transfer({ fromPubkey: admin.publicKey, toPubkey: m.publicKey, lamports: need - bal + 10_000_000 })), [admin]);
+      log(`council ${m.publicKey.toBase58().slice(0, 6)} topped up to ${(need + 10_000_000) / 1e9} SOL`);
+    }
+  }
+  const state = readState();
+  state.published ??= {};
+  for (const t of tiles) {
     // audit K1: a new round = a new print. Never republish the same data: markets would resolve on nothing new.
     const f: any = await oracle.account.feed.fetch(pda.feed(t.id)).catch(() => null);
-    const sha = sourceSha(t);
-    if (f && Number(f.round) > 0 && BigInt(f.value.toString()) === BigInt(t.value) && Number(f.yieldBps) === (t.yield_bps ?? 0) && Buffer.from(f.sourceSha).equals(Buffer.from(sha))) {
+    if (!f) {
+      // a tile the indexer added after bootstrap: create its feed by re-running bootstrap (idempotent)
+      failed.push(t.id);
+      log(`${t.id}: no feed on chain yet — run bootstrap`);
+      continue;
+    }
+    if (f.paused) {
+      // publishing into a paused feed would burn a round per run (markets targeting it could never resolve)
+      log(`${t.id}: PAUSED (>max move) — check the sources, then admin unpause; skipped`);
+      failed.push(t.id);
+      continue;
+    }
+    // H6: a new round needs a new Zillow month. A Realtor/FHFA-only refresh changes the consensus but is
+    // not a new print, so it waits for the next Zillow month.
+    if (Number(f.round) > 0 && state.published[t.id] && t.as_of <= state.published[t.id]) {
+      log(`${t.id}: no new Zillow month since ${state.published[t.id]} — skip`);
+      continue;
+    }
+    // t.value is the 3-source median, which is exactly what the chain stores after finalize
+    if (f && Number(f.round) > 0 && BigInt(f.value.toString()) === BigInt(t.value) && Number(f.yieldBps) === (t.yield_bps ?? 0)) {
       log(`${t.id}: unchanged since round ${f.round} (${t.as_of}) — skip`);
       continue;
     }
-    await publishRound(t.id, BigInt(t.value), t.yield_bps ?? 0, sha);
+    const o = (t as any).oracle;
+    try {
+      if (o) {
+        await publishRound(t.id, o.values.map((v: number) => BigInt(v)), t.yield_bps ?? 0,
+          o.shas.map((h: string) => [...Buffer.from(h, "hex")]));
+        log(`  sources ${o.sources.join(" / ")} → median ${o.consensus / 1e6}`);
+      } else {
+        await publishRound(t.id, BigInt(t.value), t.yield_bps ?? 0, sourceSha(t));
+      }
+      state.published[t.id] = t.as_of;
+      writeState(state);
+    } catch (e: any) {
+      // one stuck feed must not block the other 200
+      failed.push(t.id);
+      log(`${t.id}: FAILED ${String(e?.message ?? e).split("\n")[0].slice(0, 160)}`);
+    }
   }
+  if (failed.length) throw new Error(`${failed.length} tile(s) failed: ${failed.join(", ")}`);
 }
 
 async function replay(tile: string, from: string, steps: number, everySec: number) {
@@ -85,6 +188,12 @@ async function ensureReplayFeed(rid: string, first: { d: string; v: number; yiel
     await oracle.methods.initFeed(feedId(rid), new BN(Math.round(first.v * 1e6).toString()), first.yield_bps ?? 0, 500, new BN(120 * 86400))
       .accountsPartial({ admin: admin.publicKey, council: pda.council(), feed, systemProgram: SystemProgram.programId }).rpc();
     log(`replay feed ${rid} starts at ${first.d} = ${first.v}`);
+  } else {
+    // re-run (rehearsal, then the live demo): reset the baseline to the start month, otherwise the first
+    // step jumps from the last run's end value, trips the 5% max-move and pauses the replay feed
+    await oracle.methods.unpause(new BN(Math.round(first.v * 1e6).toString()), first.yield_bps ?? 0)
+      .accountsPartial({ admin: admin.publicKey, council: pda.council(), feed }).rpc();
+    log(`replay feed ${rid} reset to ${first.d} = ${first.v}`);
   }
   const market = pda.market(feed);
   const st = readState();
@@ -92,7 +201,7 @@ async function ensureReplayFeed(rid: string, first: { d: string; v: number; yiel
     const usdc = new PublicKey(st.usdcMint);
     const ata = (await getOrCreateAssociatedTokenAccount(conn, admin, usdc, admin.publicKey)).address;
     await perps.methods.initMarket({
-      kappaBps: 10_000, iotaBps: 0, gammaBps: 5, usdcRateBps: 400, skewPremiumBps: 50,
+      kappaBps: 200, iotaBps: 0, gammaBps: 0, usdcRateBps: 400, skewPremiumBps: 50,
       maxLeverage: 5, oiCapSide: new BN(250_000 * 1e6), fundingIntervalSecs: new BN(Number(process.env.REPLAY_FUNDING_SECS ?? 60)),
     }).accountsPartial({ admin: admin.publicKey, feed, usdcMint: usdc, market, vault: pda.vault(market), tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId }).rpc();
     await perps.methods.depositLp(new BN(100_000 * 1e6)).accountsPartial({

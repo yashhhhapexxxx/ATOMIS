@@ -1,10 +1,10 @@
 // One-time setup on a cluster: council, one feed per real tile, demo USDC mint,
 // a perp market + LP seed for every tile with a rental yield, and the parlay pool.
 //   npx tsx src/bootstrap.ts            (idempotent: skips anything that exists)
-import { createMint, getOrCreateAssociatedTokenAccount, mintTo, TOKEN_PROGRAM_ID } from "@solana/spl-token";
-import { LAMPORTS_PER_SOL, SystemProgram as SP, Transaction } from "@solana/web3.js";
+import { createMint, getAccount, getOrCreateAssociatedTokenAccount, mintTo, TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { LAMPORTS_PER_SOL, sendAndConfirmTransaction, SystemProgram as SP, Transaction } from "@solana/web3.js";
 import {
-  admin, BN, connection, councilKeys, feedId, loadTiles, log, oracle, pda, perps, predict, PERP_TILES,
+  admin, BN, CLUSTER, connection, councilKeys, feedId, loadTiles, log, oracle, pda, perps, predict, PERP_TILES,
   readState, SystemProgram, writeState,
 } from "./common";
 
@@ -13,14 +13,14 @@ const exists = async (k: any) => (await connection().getAccountInfo(k)) !== null
 async function main() {
   const conn = connection();
   const state = readState();
-  const members = councilKeys();
+  const members = councilKeys(true);
 
   // fund council members for tx fees + submission rent
   for (const m of members) {
     const bal = await conn.getBalance(m.publicKey);
     if (bal < 0.05 * LAMPORTS_PER_SOL) {
       const tx = new Transaction().add(SP.transfer({ fromPubkey: admin.publicKey, toPubkey: m.publicKey, lamports: 0.2 * LAMPORTS_PER_SOL }));
-      await conn.sendTransaction(tx, [admin]);
+      await sendAndConfirmTransaction(conn, tx, [admin], { commitment: "confirmed" });
     }
   }
 
@@ -42,7 +42,12 @@ async function main() {
     log(`feed ${t.id} = ${t.level} ${t.unit}`);
   }
 
-  // demo USDC (devnet/local only)
+  // demo USDC (devnet/local only). A saved mint that does not exist on this cluster (state file from
+  // another cluster or a reset validator) is replaced instead of crashing later.
+  if (state.usdcMint && !(await exists(new (await import("@solana/web3.js")).PublicKey(state.usdcMint)))) {
+    log(`saved USDC mint ${state.usdcMint} not found on ${CLUSTER}: creating a new one`);
+    delete state.usdcMint;
+  }
   if (!state.usdcMint) {
     const mint = await createMint(conn, admin, admin.publicKey, null, 6);
     state.usdcMint = mint.toBase58();
@@ -52,25 +57,34 @@ async function main() {
   const { PublicKey } = await import("@solana/web3.js");
   const usdc = new PublicKey(state.usdcMint);
   const adminAta = await getOrCreateAssociatedTokenAccount(conn, admin, usdc, admin.publicKey);
-  if (Number(adminAta.amount) < 1_000_000 * 1e6) await mintTo(conn, admin, usdc, adminAta.address, admin, 10_000_000 * 1e6);
+  // demo USDC for 200+ perp LP vaults + prediction-market liquidity
+  if (Number(adminAta.amount) < 40_000_000 * 1e6) await mintTo(conn, admin, usdc, adminAta.address, admin, 60_000_000 * 1e6);
 
   const interval = Number(process.env.FUNDING_INTERVAL_SECS ?? 8 * 3600);
   for (const t of PERP_TILES(tiles)) {
     const feed = pda.feed(t.id);
     const market = pda.market(feed);
+    // Liquidity tiers (Parcl lesson: don't spread LP money evenly thin): top-20 metros + US get $500k, others $100k.
+    const rank = (t as any).size_rank;
+    const big = t.id === "US-HOME" || rank == null || rank <= 20;
+    const lpUsd = big ? 500_000 : 100_000;
+    // init and LP deposit are checked separately, so a run that died between them is completed on re-run
+    // (a market without LP would reject every trade with LpCapacity)
     if (!(await exists(market))) {
       await perps.methods.initMarket({
-        kappaBps: 10_000, iotaBps: 0, gammaBps: 5, usdcRateBps: 400, skewPremiumBps: 50,
-        maxLeverage: 5, oiCapSide: new BN(250_000 * 1e6), fundingIntervalSecs: new BN(interval),
+        kappaBps: 200, iotaBps: 0, gammaBps: 0, usdcRateBps: 400, skewPremiumBps: 50, // full skew → longs pay ≈11%/yr premium to the pool
+        maxLeverage: 5, oiCapSide: new BN((lpUsd / 2) * 1e6), fundingIntervalSecs: new BN(interval),
       }).accountsPartial({
         admin: admin.publicKey, feed, usdcMint: usdc, market, vault: pda.vault(market),
         tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
       }).rpc();
-      await perps.methods.depositLp(new BN(500_000 * 1e6)).accountsPartial({
+    }
+    if (!(await exists(pda.lp(market, admin.publicKey)))) {
+      await perps.methods.depositLp(new BN(lpUsd * 1e6)).accountsPartial({
         owner: admin.publicKey, market, feed, vault: pda.vault(market), lp: pda.lp(market, admin.publicKey),
         userUsdc: adminAta.address, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
       }).rpc();
-      log(`perp ${t.id}: LP $500k, rent yield ${t.yield_bps}bps`);
+      log(`perp ${t.id}: LP $${lpUsd / 1000}k, rent yield ${t.yield_bps}bps`);
     }
   }
 
@@ -80,6 +94,9 @@ async function main() {
       admin: admin.publicKey, usdcMint: usdc, pool, vault: pda.parlayVault(pool),
       tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
     }).rpc();
+  }
+  const pv = await getAccount(conn, pda.parlayVault(pool));
+  if (pv.amount === 0n) {
     await mintTo(conn, admin, usdc, pda.parlayVault(pool), admin, 200_000 * 1e6);
     log("parlay pool seeded with $200k demo USDC");
   }

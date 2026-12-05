@@ -14,7 +14,6 @@ Goal: a frontend that feels like a **living city game**, not a trading terminal,
 | Wallet | `@solana/wallet-adapter` with **Solflare** first in the list |
 | Chain client | IDLs from `blocks/target/idl/` → generated typed clients in `app/src/chain/` |
 | Data fetching | TanStack Query; Helius websockets for live accounts |
-| Personhood | World ID IDKit widget |
 | Sharing | Solana Actions / Blinks routes under `app/api/actions/` |
 | Sound | Howler.js (coin drop on rent, chime on resolve), muted by default |
 
@@ -40,7 +39,7 @@ Goal: a frontend that feels like a **living city game**, not a trading terminal,
 | `/tile/[id]` (sheet over map) | **Tile Sheet** (opens on the **Perp** tab by default) | price chart with source ⓘ, `<TradePanel>` (long/short slider, $1–$1000, 1–5x), "Rent you'd earn", implied forecast, next print odds, bundle check |
 | `/events` | **Prints this week** | cards per data release with countdown, pm-AMM odds, `<ParlayBuilder>`, sealed 🔒 toggle |
 | `/shield` | **Owner Shield** | 3-step wizard: pick city → prove value range (in-browser prover with progress bar) → one-click hedge |
-| `/arena` | **Arena** | duel lobby, live duel view, season leaderboard (World ID only), Mayor badges |
+| `/arena` | **Arena** | duel lobby, live duel view, season leaderboard (bots flagged by `flag_bot` excluded), Mayor badges |
 | `/council` | **Council** | live commit → reveal timeline, member stake/reputation, source hashes, trust table |
 | `/quest` | **Guess the Price** | metro + month card, slider guess, reveal real Zillow value with a flip animation |
 
@@ -80,7 +79,6 @@ app/src/chain/
 |---|---|
 | `GET /api/tiles` | tiles.json + source links |
 | `GET /api/history/[tile]` | time series |
-| `POST /api/worldid/verify` | verify the IDKit proof with World's API → backend authority signs `set_nullifier` |
 | `GET/POST /api/actions/trade/[tile]` | Blink: "Bet on Miami" card → returns a transaction |
 | `GET/POST /api/actions/duel/[id]` | Blink: "Accept my duel" |
 
@@ -99,7 +97,7 @@ BACKEND_AUTHORITY_KEYPAIR=      # server only, never NEXT_PUBLIC
 1. **D1:** scaffold, wallet, `/api/tiles`, City Map with real tiles (static data is fine at first).
 2. **D2:** Tile Sheet + trading against devnet perps; rent coin animation.
 3. **D3:** Events + parlay builder on pm-AMM; weather layer from odds.
-4. **D4:** Arena, World ID, Shield wizard, Council, Blinks.
+4. **D4:** Arena, Shield wizard, Council, Blinks.
 5. **D5:** polish, reduced-motion, empty/error states, record video.
 
 ## 6. Done means

@@ -14,7 +14,6 @@ Rule: an integration goes in only if removing it would break or weaken a feature
 |---|---|---|---|
 | **Solana Foundation (main track)** | Whole product, led by **housing perps with rent funding** (7 markets on real data), plus prediction + game on one chain | 8-hourly funding per tile, per-print markets, duels and Blinks only work at Solana's speed and fees | End-to-end flow on devnet |
 | **$PREDICT pm-AMM bounty** | **Every print market is priced by pm-AMM**; the perp tile shows the pm-AMM odds as its forecast | It's the pricing engine for Layer 2. Its liquidity shrinking toward expiry fits monthly prints exactly (prices stop moving when the release is near) | Markets created, traded and resolved on devnet from real Zillow prints; on-chain tx count + unique wallets shown |
-| **World (judging partner)** | World ID: one human = one leaderboard slot, one council seat, one quest reward per day | Fixes the two things that killed earlier products: fake volume (London FOX, Parcl points farming) and sybil council members | Leaderboard and council registration reject unverified wallets |
 | **Phoenix (judging partner)** | Phoenix on-chain order book for the USDC↔SOL leg and for LP hedging; **v2 target:** a Phoenix order-book market for the biggest tile | Paper 12: order books give price discovery that oracle-only perps lack. LPs hedging their SOL-denominated fees on Phoenix keeps the vault solvent | LP vault rebalance tx through Phoenix on devnet (or mainnet if devnet unavailable) |
 | **Solflare (judging partner)** | Default wallet; Blinks unfurl in Solflare; mobile deep link for the daily quest | Daily quest + Blink sharing is the growth loop; it needs a wallet that renders Actions | Blink trade completes inside Solflare |
 | **Helius (free RPC)** | RPC, websockets for live tile updates, webhooks for keeper triggers | Live rent ticks and market resolutions push to the map without polling | Map updates under 1s after an oracle reveal |
@@ -30,7 +29,7 @@ Rule: an integration goes in only if removing it would break or weaken a feature
 | **D1 Thu Dec 4** | `blocks_oracle` (commit-reveal, median, guards) | Indexer: Zillow/FRED/Airbnb → tile JSON + yields (done, see snapshot) | Next.js scaffold, Solflare connect, map with 9 real tiles | Oracle updates for 9 tiles land on devnet |
 | **D2 Fri Dec 5** | `blocks_perps`: vault, open/close, rent funding + clamp, partial liquidation | Funding crank + liquidation keeper (Helius + OrbitFlare failover) | Tile sheet: long/short, rent APR, PnL | Long on Miami earns rent on devnet |
 | **D3 Sat Dec 6** | `blocks_predict`: pm-AMM port, print markets, parlays | Market creator + resolver keeper; REPLAY clock | Events tab, parlay builder, odds on tile | Real print market created, traded, resolved |
-| **D4 Sun Dec 7** | `blocks_game` (XP, Brier score, duels on MagicBlock), `blocks_shield` (range-proof verify) | Labelled demo bots; Phoenix LP hedge tx | World ID gate, Arena, Owner Shield, Council + trust table, Blinks | Full demo script runs start to finish |
+| **D4 Sun Dec 7** | `blocks_game` (XP, Brier score, duels on MagicBlock), `blocks_shield` (range-proof verify) | Labelled demo bots; Phoenix LP hedge tx | Arena, Owner Shield, Council + trust table, Blinks | Full demo script runs start to finish |
 | **D5 Mon Dec 8** | Freeze, fix bugs, tests | Run testers: invite real people to the devnet demo | Polish, source ⓘ links | Video recorded, README, submit **by 11pm IST Dec 8** (3.5h buffer before the deadline) |
 
 **Nothing gets cut.** Every feature ships. Housing perps are the main focus, and the rest are equally important. If time runs short, use a **fallback, not a cut**:
@@ -42,7 +41,7 @@ Rule: an integration goes in only if removing it would break or weaken a feature
 | ZK range proof | Attestor-signed proof, clearly labelled (already working) |
 | Sealed bets, bundle arb | A simple version, not removed |
 
-Always present, at full strength: the 7 housing perps with rent funding, prediction markets on pm-AMM, parlays, the game (forecasts, Guess the Price, duels, World ID), Owner Shield, the council oracle, and real data.
+Always present, at full strength: the 7 housing perps with rent funding, prediction markets on pm-AMM, parlays, the game (forecasts, Guess the Price, duels), Owner Shield, the council oracle, and real data.
 
 ---
 

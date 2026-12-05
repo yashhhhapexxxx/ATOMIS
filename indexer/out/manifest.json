@@ -40,5 +40,19 @@
     "sha256": "533fc4065d681bc22d076dbb6a5d1eea6b81fa17d304520df70f3d407300d166",
     "fetched_at": 1796349118,
     "attribution": "Inside Airbnb (CC BY 4.0), Austin snapshot"
+  },
+  "realtor": {
+    "url": "https://econdata.s3-us-west-2.amazonaws.com/Reports/Core/RDC_Inventory_Core_Metrics_Metro_History.csv",
+    "file": "realtor_metro.csv",
+    "sha256": "4fb7b03056fe9718d597ca7705d8468352a74667d88ed2cd610eca64849b8b89",
+    "fetched_at": 1796483729,
+    "attribution": "Realtor.com Residential Data, metro median listing price (monthly)"
+  },
+  "fhfa": {
+    "url": "https://www.fhfa.gov/hpi/download/quarterly_datasets/hpi_at_metro.csv",
+    "file": "fhfa_metro.csv",
+    "sha256": "2423ac15038f05a59621da26f2d66e42849a00e9df179771beb1478598f5a210",
+    "fetched_at": 1796483743,
+    "attribution": "FHFA House Price Index, all-transactions, metro (quarterly)"
   }
 }

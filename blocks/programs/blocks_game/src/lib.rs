@@ -1,6 +1,6 @@
 //! blocks_game: the game layer, scored only from on-chain truth.
-//! - Player profile; World ID nullifier set by a backend authority after verifying the proof off-chain.
-//!   Leaderboards count only verified, non-bot players.
+//! - Player profile. Demo bots are flagged by the admin and excluded from leaderboards.
+//!   Farming is pointless by design: XP comes from accuracy (Brier, % error, duel wins), never from volume.
 //! - Forecasts: commit a probability on a pm-AMM market before expiry; after resolution anyone can
 //!   score it (Brier score). Accuracy, not volume, drives rank (fixes the wash-trading failure mode).
 //! - Guess the Price: guess a feed's next value; scored by % error when the oracle publishes it.
@@ -25,10 +25,9 @@ const SEC_PER_DAY: i64 = 86_400;
 pub mod blocks_game {
     use super::*;
 
-    pub fn init_config(ctx: Context<InitConfig>, world_authority: Pubkey, season: u16) -> Result<()> {
+    pub fn init_config(ctx: Context<InitConfig>, season: u16) -> Result<()> {
         let c = &mut ctx.accounts.config;
         c.admin = ctx.accounts.admin.key();
-        c.world_authority = world_authority;
         c.season = season;
         c.bump = ctx.bumps.config;
         Ok(())
@@ -40,17 +39,6 @@ pub mod blocks_game {
         p.handle = handle;
         p.season = ctx.accounts.config.season;
         p.bump = ctx.bumps.player;
-        Ok(())
-    }
-
-    /// Called by the backend after it verified a World ID proof with World's API.
-    /// One nullifier per player; the nullifier PDA makes reuse across wallets impossible.
-    pub fn set_world_id(ctx: Context<SetWorldId>, nullifier: [u8; 32]) -> Result<()> {
-        require_keys_eq!(ctx.accounts.world_authority.key(), ctx.accounts.config.world_authority, GameError::Unauthorized);
-        let p = &mut ctx.accounts.player;
-        require!(p.world_nullifier.is_none(), GameError::AlreadyVerified);
-        p.world_nullifier = Some(nullifier);
-        ctx.accounts.nullifier_lock.player = p.key();
         Ok(())
     }
 
@@ -69,6 +57,7 @@ pub mod blocks_game {
         require!(!m.resolved && Clock::get()?.unix_timestamp < m.expiry_ts, GameError::Closed);
         // G1: no forecasting once the print is out (outcome known).
         require!(ctx.accounts.feed.round < m.round_target, GameError::Closed);
+        require!(ctx.accounts.feed.commits == 0, GameError::Closed); // print being published
         let f = &mut ctx.accounts.forecast;
         f.player = ctx.accounts.player.key();
         f.market = m.key();
@@ -229,7 +218,6 @@ fn bump_streak(p: &mut Player, now: i64) {
 #[derive(InitSpace)]
 pub struct Config {
     pub admin: Pubkey,
-    pub world_authority: Pubkey,
     pub season: u16,
     pub bump: u8,
 }
@@ -240,7 +228,6 @@ pub struct Player {
     pub authority: Pubkey,
     pub handle: [u8; 16],
     pub season: u16,
-    pub world_nullifier: Option<[u8; 32]>,
     pub is_bot: bool,
     pub xp: u64,
     pub streak: u32,
@@ -251,12 +238,6 @@ pub struct Player {
     pub guesses: u32,
     pub duel_wins: u32,
     pub bump: u8,
-}
-
-#[account]
-#[derive(InitSpace)]
-pub struct NullifierLock {
-    pub player: Pubkey,
 }
 
 #[account]
@@ -316,21 +297,6 @@ pub struct Register<'info> {
     pub config: Account<'info, Config>,
     #[account(init, payer = authority, space = 8 + Player::INIT_SPACE, seeds = [PLAYER_SEED, authority.key().as_ref()], bump)]
     pub player: Account<'info, Player>,
-    pub system_program: Program<'info, System>,
-}
-
-#[derive(Accounts)]
-#[instruction(nullifier: [u8; 32])]
-pub struct SetWorldId<'info> {
-    #[account(mut)]
-    pub world_authority: Signer<'info>,
-    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
-    pub config: Account<'info, Config>,
-    #[account(mut)]
-    pub player: Account<'info, Player>,
-    /// Exists once per nullifier → the same human can't verify a second wallet.
-    #[account(init, payer = world_authority, space = 8 + NullifierLock::INIT_SPACE, seeds = [b"nullifier", nullifier.as_ref()], bump)]
-    pub nullifier_lock: Account<'info, NullifierLock>,
     pub system_program: Program<'info, System>,
 }
 
@@ -476,7 +442,6 @@ pub struct DuelSettled { pub duel: Pubkey, pub move_a_ppm: i64, pub move_b_ppm: 
 #[error_code]
 pub enum GameError {
     #[msg("Unauthorized")] Unauthorized,
-    #[msg("Already World ID verified")] AlreadyVerified,
     #[msg("Bad parameters")] BadParams,
     #[msg("Closed")] Closed,
     #[msg("Not ready yet")] NotReady,
