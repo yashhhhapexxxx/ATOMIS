@@ -3,56 +3,112 @@
     "url": "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
     "file": "zhvi.csv",
     "sha256": "3c46d2ca278c39a3d6d90ae369fa8178eda73587b4a1f4147db308f55ebd42a1",
-    "fetched_at": 1796349083,
+    "fetched_at": 1796669669,
     "attribution": "Zillow Home Value Index (ZHVI), Zillow Research"
   },
   "zori": {
     "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
     "file": "zori.csv",
     "sha256": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
-    "fetched_at": 1796349085,
+    "fetched_at": 1796669671,
     "attribution": "Zillow Observed Rent Index (ZORI), Zillow Research"
   },
   "csushp": {
     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CSUSHPINSA",
     "file": "csushp.csv",
     "sha256": "1b320d8d863e3d6d79ca6584ce9b44a2fb497cb60697d9d82691a9c6534fe60b",
-    "fetched_at": 1796349086,
+    "fetched_at": 1796669672,
     "attribution": "S&P CoreLogic Case-Shiller U.S. National HPI, via FRED"
   },
   "dining": {
     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=RSFSDP",
     "file": "food_sales.csv",
     "sha256": "1bd8a622835bce80b86cff5613e105155c88c71494bb6e73490c081d1185ceb2",
-    "fetched_at": 1796349087,
+    "fetched_at": 1796669674,
     "attribution": "Advance Retail Sales: Food Services and Drinking Places, via FRED"
   },
   "lisbon": {
     "url": "https://data.insideairbnb.com/portugal/lisbon/lisbon/2026-09-19/data/listings.csv.gz",
     "file": "lisbon.csv.gz",
     "sha256": "ed2591fcde456fed97b0ff0d2aacc15d16ace76dbf2f9387e403325232d83634",
-    "fetched_at": 1796349111,
+    "fetched_at": 1796669680,
     "attribution": "Inside Airbnb (CC BY 4.0), Lisbon snapshot"
   },
   "austin_stay": {
     "url": "https://data.insideairbnb.com/united-states/tx/austin/2026-09-17/data/listings.csv.gz",
     "file": "austin.csv.gz",
     "sha256": "533fc4065d681bc22d076dbb6a5d1eea6b81fa17d304520df70f3d407300d166",
-    "fetched_at": 1796349118,
+    "fetched_at": 1796669683,
     "attribution": "Inside Airbnb (CC BY 4.0), Austin snapshot"
   },
   "realtor": {
     "url": "https://econdata.s3-us-west-2.amazonaws.com/Reports/Core/RDC_Inventory_Core_Metrics_Metro_History.csv",
     "file": "realtor_metro.csv",
     "sha256": "4fb7b03056fe9718d597ca7705d8468352a74667d88ed2cd610eca64849b8b89",
-    "fetched_at": 1796483729,
+    "fetched_at": 1796669702,
     "attribution": "Realtor.com Residential Data, metro median listing price (monthly)"
   },
   "fhfa": {
     "url": "https://www.fhfa.gov/hpi/download/quarterly_datasets/hpi_at_metro.csv",
     "file": "fhfa_metro.csv",
     "sha256": "2423ac15038f05a59621da26f2d66e42849a00e9df179771beb1478598f5a210",
-    "fetched_at": 1796483743,
+    "fetched_at": 1796669706,
     "attribution": "FHFA House Price Index, all-transactions, metro (quarterly)"
+  },
+  "fred_CUSR0000SEFV": {
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUSR0000SEFV",
+    "file": "fred_CUSR0000SEFV.csv",
+    "sha256": "f44233d9970dbd7538f36221130daa78ee4e8744d834339eda4828fb25f08095",
+    "fetched_at": 1796667200,
+    "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series CUSR0000SEFV, via FRED"
+  },
+  "fred_CUSR0000SETA02": {
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUSR0000SETA02",
+    "file": "fred_CUSR0000SETA02.csv",
+    "sha256": "d420d0046ca03ae4a4f779271ae73885f99deda031889ce80634d3543756534c",
+    "fetched_at": 1796667201,
+    "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series CUSR0000SETA02, via FRED"
+  },
+  "fred_CUSR0000SEHB": {
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUSR0000SEHB",
+    "file": "fred_CUSR0000SEHB.csv",
+    "sha256": "178f42b37a752899ea3247a09300837a3697c72a19f487ec22176b7c0fde683a",
+    "fetched_at": 1796667202,
+    "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series CUSR0000SEHB, via FRED"
+  },
+  "fred_CUSR0000SETG01": {
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUSR0000SETG01",
+    "file": "fred_CUSR0000SETG01.csv",
+    "sha256": "9214e0b7f9217209400f527742425903d11bf398a885a6082104b6fe685a96cc",
+    "fetched_at": 1796667203,
+    "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series CUSR0000SETG01, via FRED"
+  },
+  "fred_APU000074714": {
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=APU000074714",
+    "file": "fred_APU000074714.csv",
+    "sha256": "62cbc6749a42c979e9d70c7eac17848ebe282507521f8f5ec862bda3d397f377",
+    "fetched_at": 1796667204,
+    "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series APU000074714, via FRED"
+  },
+  "fred_APU0000708111": {
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=APU0000708111",
+    "file": "fred_APU0000708111.csv",
+    "sha256": "7959edf71f2598111ee1a03d2a2f7a9419e9f53f2e66563b688f00b23dadfb02",
+    "fetched_at": 1796667205,
+    "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series APU0000708111, via FRED"
+  },
+  "fred_APU000072610": {
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=APU000072610",
+    "file": "fred_APU000072610.csv",
+    "sha256": "bb8f51ffa530c18e2e663c0a9fe4685ebefea83b4d098b6b209503b5a32efcf9",
+    "fetched_at": 1796667206,
+    "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series APU000072610, via FRED"
+  },
+  "fred_HOUST": {
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=HOUST",
+    "file": "fred_HOUST.csv",
+    "sha256": "25cddb53a96d534c100693789b58842e29ac58da83520380e8aa346458b67457",
+    "fetched_at": 1796667207,
+    "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series HOUST, via FRED"
   }
 }

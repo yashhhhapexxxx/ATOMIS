@@ -3,56 +3,56 @@
     "url": "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
     "file": "zhvi.csv",
     "sha256": "3c46d2ca278c39a3d6d90ae369fa8178eda73587b4a1f4147db308f55ebd42a1",
-    "fetched_at": 1796349083,
+    "fetched_at": 1796669669,
     "attribution": "Zillow Home Value Index (ZHVI), Zillow Research"
   },
   "zori": {
     "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
     "file": "zori.csv",
     "sha256": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
-    "fetched_at": 1796349085,
+    "fetched_at": 1796669671,
     "attribution": "Zillow Observed Rent Index (ZORI), Zillow Research"
   },
   "csushp": {
     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CSUSHPINSA",
     "file": "csushp.csv",
     "sha256": "1b320d8d863e3d6d79ca6584ce9b44a2fb497cb60697d9d82691a9c6534fe60b",
-    "fetched_at": 1796349086,
+    "fetched_at": 1796669672,
     "attribution": "S&P CoreLogic Case-Shiller U.S. National HPI, via FRED"
   },
   "dining": {
     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=RSFSDP",
     "file": "food_sales.csv",
     "sha256": "1bd8a622835bce80b86cff5613e105155c88c71494bb6e73490c081d1185ceb2",
-    "fetched_at": 1796349087,
+    "fetched_at": 1796669674,
     "attribution": "Advance Retail Sales: Food Services and Drinking Places, via FRED"
   },
   "lisbon": {
     "url": "https://data.insideairbnb.com/portugal/lisbon/lisbon/2026-09-19/data/listings.csv.gz",
     "file": "lisbon.csv.gz",
     "sha256": "ed2591fcde456fed97b0ff0d2aacc15d16ace76dbf2f9387e403325232d83634",
-    "fetched_at": 1796349111,
+    "fetched_at": 1796669680,
     "attribution": "Inside Airbnb (CC BY 4.0), Lisbon snapshot"
   },
   "austin_stay": {
     "url": "https://data.insideairbnb.com/united-states/tx/austin/2026-09-17/data/listings.csv.gz",
     "file": "austin.csv.gz",
     "sha256": "533fc4065d681bc22d076dbb6a5d1eea6b81fa17d304520df70f3d407300d166",
-    "fetched_at": 1796349118,
+    "fetched_at": 1796669683,
     "attribution": "Inside Airbnb (CC BY 4.0), Austin snapshot"
   },
   "realtor": {
     "url": "https://econdata.s3-us-west-2.amazonaws.com/Reports/Core/RDC_Inventory_Core_Metrics_Metro_History.csv",
     "file": "realtor_metro.csv",
     "sha256": "4fb7b03056fe9718d597ca7705d8468352a74667d88ed2cd610eca64849b8b89",
-    "fetched_at": 1796483729,
+    "fetched_at": 1796669702,
     "attribution": "Realtor.com Residential Data, metro median listing price (monthly)"
   },
   "fhfa": {
     "url": "https://www.fhfa.gov/hpi/download/quarterly_datasets/hpi_at_metro.csv",
     "file": "fhfa_metro.csv",
     "sha256": "2423ac15038f05a59621da26f2d66e42849a00e9df179771beb1478598f5a210",
-    "fetched_at": 1796483743,
+    "fetched_at": 1796669706,
     "attribution": "FHFA House Price Index, all-transactions, metro (quarterly)"
   },
   "fred_CUSR0000SEFV": {

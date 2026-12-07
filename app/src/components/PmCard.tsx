@@ -24,10 +24,21 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked }: { m: P
   // P4: winners must be able to collect. Read this wallet's shares in the market once it resolves.
   const sharesQ = useQuery({
     queryKey: ["pm-shares", m.key, s?.owner.toBase58()],
-    enabled: !!s && m.resolved,
+    enabled: !!s,
     queryFn: async () => (await programs().predict.account.userShares.fetchNullable(pda.shares(new PublicKey(m.key), s!.owner))) as { yes: { toString(): string }; no: { toString(): string } } | null,
   });
-  const held = sharesQ.data ? Number(sharesQ.data.yes.toString()) + Number(sharesQ.data.no.toString()) : 0;
+  // shares are stored in 1e6 units (one share pays $1 if it wins)
+  const heldYes = sharesQ.data ? Number(sharesQ.data.yes.toString()) / 1e6 : 0;
+  const heldNo = sharesQ.data ? Number(sharesQ.data.no.toString()) / 1e6 : 0;
+  const held = heldYes + heldNo;
+  const [mode, setMode] = useState<"buy" | "sell">("buy");
+  const [side, setSide] = useState<boolean>(true);
+  const [sellPct, setSellPct] = useState(100);
+  const q = side ? qYes : qNo;
+  const avg = q.shares > 0 ? amt / q.shares : 0;
+  const heldSide = side ? heldYes : heldNo;
+  const sellShares = (heldSide * sellPct) / 100;
+  const sellEst = sellShares * (side ? m.pYes : 1 - m.pYes) * 0.998; // ≈ spot value less fee; min_usdc guards the fill
   const redeemable = m.resolved && held > 0 && !!s?.usdcAta;
   const reference = unit === "USD" ? usd(m.refValue) : `${m.refValue.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${unit}`;
 
@@ -36,12 +47,28 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked }: { m: P
     setBusy(true); setMsg(null);
     try {
       const market = new PublicKey(m.key);
-      await s.p.predict.methods.buy(yes, new BN(Math.round(amt * 1e6)), new BN(0)).accountsPartial({
+      const minShares = Math.floor((yes ? qYes : qNo).shares * 0.98 * 1e6); // 2% slippage guard
+      await s.p.predict.methods.buy(yes, new BN(Math.round(amt * 1e6)), new BN(minShares)).accountsPartial({
         owner: s.owner, market, feed: new PublicKey(m.feed), vault: new PublicKey(m.vault), shares: pda.shares(market, s.owner),
         userUsdc: s.usdcAta, tokenProgram: TOKEN, systemProgram: SYS,
       }).preInstructions([cuIx()]).rpc();
       setMsg({ ok: true, text: `Bought ${yes ? "YES" : "NO"} for ${usd(amt)}` });
-      refresh();
+      refresh(); sharesQ.refetch();
+    } catch (e) { setMsg({ ok: false, text: humanError(e) }); } finally { setBusy(false); }
+  };
+
+  const sell = async (yes: boolean) => {
+    if (!s?.usdcAta || sellShares <= 0) return;
+    setBusy(true); setMsg(null);
+    try {
+      const market = new PublicKey(m.key);
+      const raw = sellPct === 100 ? new BN((yes ? sharesQ.data!.yes : sharesQ.data!.no).toString()) : new BN(Math.floor(sellShares * 1e6));
+      await s.p.predict.methods.sell(yes, raw, new BN(Math.floor(sellEst * 0.95 * 1e6))).accountsPartial({
+        owner: s.owner, market, feed: new PublicKey(m.feed), vault: new PublicKey(m.vault), shares: pda.shares(market, s.owner),
+        userUsdc: s.usdcAta, tokenProgram: TOKEN, systemProgram: SYS,
+      }).preInstructions([cuIx()]).rpc();
+      setMsg({ ok: true, text: `Sold ${sellShares.toFixed(2)} ${yes ? "YES" : "NO"} shares` });
+      refresh(); sharesQ.refetch();
     } catch (e) { setMsg({ ok: false, text: humanError(e) }); } finally { setBusy(false); }
   };
 
@@ -59,52 +86,90 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked }: { m: P
     } catch (e) { setMsg({ ok: false, text: humanError(e) }); } finally { setBusy(false); }
   };
 
+  const cents = (p: number) => `${(p * 100).toFixed(1)}¢`;
+
   return (
-    <div className="card p-4 space-y-3 rise">
-      <div className="flex items-start gap-3">
-        <div className="flex-1">
-          <div className="font-semibold">{question(m, city)}</div>
-          <div className="text-xs text-muted num mt-0.5">
-            vs {reference} · print round {m.roundTarget} · {m.resolved ? "resolved" : daysLeft <= 0 ? "expired · awaiting keeper" : `${daysLeft.toFixed(1)} days left`} · volume {usd(m.volume)}
+    <div className="card overflow-hidden rise">
+      <div className="space-y-2 p-4 pb-3">
+        <div className="flex items-start gap-3">
+          <div className="flex-1 font-semibold leading-snug">{question(m, city)}</div>
+          <div className="text-right">
+            <div className={`num text-2xl font-bold ${m.pYes >= 0.5 ? "text-up" : "text-down"}`}>{Math.round(m.pYes * 100)}%</div>
+            <div className="text-[10px] text-muted">chance</div>
           </div>
         </div>
-        <div className="text-right">
-          <div className={`text-2xl font-bold num ${m.pYes >= 0.5 ? "text-up" : "text-down"}`}>{Math.round(m.pYes * 100)}%</div>
-          <div className="text-[11px] text-muted">chance of YES</div>
+        <div className="text-xs text-muted num">
+          vs {reference} · round {m.roundTarget} · {m.resolved ? "resolved" : daysLeft <= 0 ? "awaiting oracle" : `${daysLeft.toFixed(1)} days left`} · vol {usd(m.volume)}
         </div>
+        {!m.resolved && <svg viewBox="0 0 100 34" preserveAspectRatio="none" className="h-8 w-full" role="img" aria-label={`pm-AMM curve, YES ${Math.round(m.pYes * 100)} percent`}><line x1="0" y1="17" x2="100" y2="17" stroke="var(--line)" strokeDasharray="2 3"/><polyline points={curvePoints} fill="none" stroke="var(--accent)" strokeWidth="1.7" vectorEffect="non-scaling-stroke"/><circle cx="50" cy={30 - m.pYes * 26} r="2.2" fill="var(--accent)" vectorEffect="non-scaling-stroke"/></svg>}
       </div>
-      <div className="h-1.5 rounded bg-down/40 overflow-hidden"><div className="h-full bg-up" style={{ width: `${m.pYes * 100}%` }} /></div>
-      {!m.resolved && <div className="rounded-lg bg-panel-2/55 px-3 py-2"><div className="flex justify-between text-[10px] uppercase tracking-wide text-muted"><span>pm-AMM probability curve</span><span>indicative depth · current {Math.round(m.pYes * 100)}%</span></div><svg viewBox="0 0 100 34" preserveAspectRatio="none" className="w-full h-9 mt-1" role="img" aria-label={`Indicative pm-AMM probability curve; current YES probability ${Math.round(m.pYes * 100)} percent`}><line x1="0" y1="17" x2="100" y2="17" stroke="var(--line)" strokeDasharray="2 3"/><polyline points={curvePoints} fill="none" stroke="var(--accent)" strokeWidth="1.7" vectorEffect="non-scaling-stroke"/><circle cx="50" cy={30 - m.pYes * 26} r="2.2" fill="var(--accent)" vectorEffect="non-scaling-stroke"/></svg></div>}
+
       {m.resolved ? (
-        <div className="space-y-2">
-          {m.voided ? (
-            <p className="text-sm font-semibold text-muted">Voided. Every YES and NO share redeems at $0.50.</p>
-          ) : (
-            <p className={`text-sm font-semibold ${m.outcomeYes ? "text-up" : "text-down"}`}>Resolved {m.outcomeYes ? "YES" : "NO"} at {usd(m.resolvedValue)}</p>
-          )}
-          {redeemable && <button className="btn w-full bg-accent text-bg" disabled={busy} onClick={redeem}>{busy ? "Redeeming…" : `Redeem ${held.toFixed(2)} shares`}</button>}
+        <div className="space-y-2 border-t border-line p-4">
+          {m.voided ? <p className="text-sm font-semibold text-muted">Voided. Every YES and NO share redeems at $0.50.</p>
+            : <p className={`text-sm font-semibold ${m.outcomeYes ? "text-up" : "text-down"}`}>Resolved {m.outcomeYes ? "YES" : "NO"} at {usd(m.resolvedValue)}</p>}
+          {redeemable && <button className="btn w-full bg-accent text-white" disabled={busy} onClick={redeem}>{busy ? "Redeeming…" : `Redeem ${held.toFixed(2)} shares`}</button>}
         </div>
       ) : onPick && !closed ? (
-        <div className="flex gap-2">
-          <button className={`btn flex-1 ${picked === true ? "bg-up text-bg" : "bg-panel-2"}`} onClick={() => onPick(true)}>Pick YES</button>
-          <button className={`btn flex-1 ${picked === false ? "bg-down text-bg" : "bg-panel-2"}`} onClick={() => onPick(false)}>Pick NO</button>
+        <div className="flex gap-2 border-t border-line p-4">
+          <button className={`btn flex-1 ${picked === true ? "bg-up text-white" : "bg-panel-2"}`} onClick={() => onPick(true)}>Pick YES {cents(m.pYes)}</button>
+          <button className={`btn flex-1 ${picked === false ? "bg-down text-white" : "bg-panel-2"}`} onClick={() => onPick(false)}>Pick NO {cents(1 - m.pYes)}</button>
         </div>
-      ) : closed ? <p className="text-sm text-muted">Trading is closed. This market remains listed until its oracle result is resolved or voided.</p> : (
+      ) : closed ? <p className="border-t border-line p-4 text-sm text-muted">Trading is closed. The market stays listed until the oracle resolves or voids it.</p> : (
         <>
-          <div className="flex items-center gap-2 text-sm">
-            <span className="text-muted">Stake</span>
-            <input type="number" min={0.1} value={amt} onChange={(e) => setAmt(Math.max(0.1, Number(e.target.value)))}
-              className="w-24 bg-bg border border-line rounded-lg px-2 py-1 num" aria-label="Stake in USDC" />
-            <span className="text-xs text-muted num">YES → {qYes.shares.toFixed(2)} shares (pays {usd(qYes.shares, 2)}) · NO → {qNo.shares.toFixed(2)}</span>
+          <div className="flex items-center justify-between border-t border-line px-4 pt-3">
+            <div className="flex gap-4 text-lg font-bold">
+              {(["buy", "sell"] as const).map((k) => (
+                <button key={k} onClick={() => setMode(k)} className={`pb-2 ${mode === k ? "border-b-2 border-text" : "text-muted"}`}>{k === "buy" ? "Buy" : "Sell"}</button>
+              ))}
+            </div>
+            <span className="pb-2 text-sm font-semibold" title="Fills against the pm-AMM pool. Limit orders are not supported on-chain yet.">Market ▾</span>
           </div>
-          <div className="flex gap-2">
-            <button className="btn flex-1 bg-up text-bg" disabled={!s || busy || closed} onClick={() => buy(true)}>Buy YES</button>
-            <button className="btn flex-1 bg-down text-bg" disabled={!s || busy || closed} onClick={() => buy(false)}>Buy NO</button>
+          <div className="space-y-3 p-3">
+            <div className="grid grid-cols-2 gap-1 rounded-full bg-panel-2 p-1" role="radiogroup" aria-label="Outcome">
+              <button role="radio" aria-checked={side} onClick={() => setSide(true)} className={`rounded-full py-2.5 text-sm font-semibold ${side ? "bg-up/15 text-up" : "text-muted"}`}>Yes {cents(m.pYes)}</button>
+              <button role="radio" aria-checked={!side} onClick={() => setSide(false)} className={`rounded-full py-2.5 text-sm font-semibold ${!side ? "bg-down/15 text-down" : "text-muted"}`}>No {cents(1 - m.pYes)}</button>
+            </div>
+            {mode === "buy" ? (
+              <div className="rounded-2xl bg-panel-2/60 px-3 pb-3 pt-4 text-center">
+                <div className="text-sm font-semibold">Amount</div>
+                <label className="mt-2 flex items-baseline justify-center">
+                  <span className="text-4xl font-bold text-muted/60">$</span>
+                  <input type="number" inputMode="decimal" min={0.1} value={amt} onChange={(e) => setAmt(Math.max(0, Number(e.target.value)))}
+                    aria-label="Stake in USDC" className="num bg-transparent text-5xl font-bold outline-none text-center" style={{ width: `${Math.max(2, String(amt).length + 0.5)}ch` }} />
+                </label>
+                <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                  {[1, 5, 10, 100].map((v) => <button key={v} onClick={() => setAmt((a) => Math.round((a + v) * 100) / 100)} className="rounded-lg border border-line bg-panel px-3 py-1.5 text-xs font-semibold hover:border-text/30">+${v}</button>)}
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-2xl bg-panel-2/60 px-3 pb-3 pt-4 text-center">
+                <div className="text-sm font-semibold">Shares to sell</div>
+                <div className="num mt-2 text-5xl font-bold">{sellShares.toFixed(2)}</div>
+                <div className="text-[11px] text-muted num">you hold {heldSide.toFixed(2)} {side ? "YES" : "NO"}</div>
+                <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                  {[25, 50, 75, 100].map((v) => <button key={v} onClick={() => setSellPct(v)} className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${sellPct === v ? "border-text bg-panel" : "border-line bg-panel"}`}>{v === 100 ? "Max" : `${v}%`}</button>)}
+                </div>
+              </div>
+            )}
           </div>
-          {!s && <p className="text-xs text-muted">Connect a wallet to trade.</p>}
+          <div className="space-y-3 border-t border-line p-4">
+            <div className="flex items-end justify-between">
+              <div>
+                <div className="font-semibold">{mode === "buy" ? "To win" : "You receive ≈"}</div>
+                <div className="text-[11px] text-muted num">{mode === "buy" ? `Avg. price ${cents(avg)} · ${q.shares.toFixed(2)} shares` : `at ${cents(side ? m.pYes : 1 - m.pYes)}, before price impact`}</div>
+              </div>
+              <div className="num text-3xl font-bold text-up">{usd(mode === "buy" ? q.shares : sellEst, 2)}</div>
+            </div>
+            {!s ? <p className="text-center text-xs text-muted">Connect a wallet to trade.</p> :
+              <button className="btn w-full bg-text py-3 text-base text-bg" disabled={busy || (mode === "buy" ? amt < 0.1 : sellShares <= 0)}
+                onClick={() => (mode === "buy" ? buy(side) : sell(side))}>
+                {busy ? "Confirm in wallet…" : mode === "buy" ? `Buy ${side ? "Yes" : "No"}` : sellShares <= 0 ? `No ${side ? "YES" : "NO"} shares` : `Sell ${side ? "Yes" : "No"}`}
+              </button>}
+          </div>
         </>
       )}
-      {msg && <p className={`text-sm ${msg.ok ? "text-up" : "text-down"}`} role="status">{msg.text}</p>}
+      {msg && <p className={`px-4 pb-4 text-sm ${msg.ok ? "text-up" : "text-down"}`} role="status">{msg.text}</p>}
     </div>
   );
 }

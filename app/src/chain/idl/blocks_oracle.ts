@@ -1039,6 +1039,55 @@ export type BlocksOracle = {
       ]
     },
     {
+      "name": "setAdmin",
+      "docs": [
+        "Hand the council admin to a new key, normally a Squads v4 vault PDA (it signs via vault-transaction",
+        "execute). One step: `keepers/src/handover.ts` verifies the target is a live Squads vault first."
+      ],
+      "discriminator": [
+        251,
+        163,
+        0,
+        52,
+        91,
+        194,
+        187,
+        92
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "council",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  117,
+                  110,
+                  99,
+                  105,
+                  108
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "newAdmin",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
       "name": "setConfig",
       "docs": [
         "Admin sets the reputation/stake parameters."

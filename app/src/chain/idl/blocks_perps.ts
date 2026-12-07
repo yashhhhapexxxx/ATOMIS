@@ -1164,7 +1164,10 @@ export type BlocksPerps = {
           }
         },
         {
-          "name": "feed"
+          "name": "feed",
+          "docs": [
+            "Must equal market.feed (checked in the handler); typed so the LP reserve check can mark to it."
+          ]
         },
         {
           "name": "pool",
@@ -1192,6 +1195,41 @@ export type BlocksPerps = {
         }
       ],
       "args": []
+    },
+    {
+      "name": "setAdmin",
+      "docs": [
+        "Hand this market's admin to a new key, normally a Squads v4 vault PDA. See keepers/src/handover.ts."
+      ],
+      "discriminator": [
+        251,
+        163,
+        0,
+        52,
+        91,
+        194,
+        187,
+        92
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "market",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "newAdmin",
+          "type": "pubkey"
+        }
+      ]
     },
     {
       "name": "setParams",
