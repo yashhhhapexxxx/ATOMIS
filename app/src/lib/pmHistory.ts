@@ -28,6 +28,9 @@ function eventsOf(logs: string[], programId: string, coder: any): { name: string
   return out;
 }
 
+/** Field read that tolerates both the camelCase names Anchor decodes to and the snake_case names in the raw IDL. */
+const field = (d: any, camel: string, snake: string) => Number(d?.[camel] ?? d?.[snake]);
+
 export async function fetchPmHistory(marketKey: string): Promise<PmHistory> {
   const predict = PREDICT();
   const key = new PublicKey(marketKey);
@@ -38,14 +41,22 @@ export async function fetchPmHistory(marketKey: string): Promise<PmHistory> {
   const trades: HistPoint[] = [];
   for (let i = 0; i < sigs.length; i += CHUNK) {
     const batch = sigs.slice(i, i + CHUNK);
-    const txs = await Promise.all(batch.map((s) => connection.getTransaction(s.signature, { maxSupportedTransactionVersion: 0, commitment: "confirmed" })));
+    // one failed RPC read must not blank the whole chart: that transaction is skipped
+    const txs = await Promise.all(batch.map((s) => connection.getTransaction(s.signature, { maxSupportedTransactionVersion: 0, commitment: "confirmed" }).catch(() => null)));
     txs.forEach((tx, j) => {
       const t = batch[j].blockTime!;
       if (!tx?.meta?.logMessages) return;
       for (const ev of eventsOf(tx.meta.logMessages, programId, predict.coder)) {
         if (ev.data?.market?.toBase58?.() !== marketKey) continue;
-        if (ev.name === "marketCreated" && !opening) opening = { t, p: Number(ev.data.p0Bps) / 10_000 };
-        if (ev.name === "traded") trades.push({ t, p: Number(ev.data.priceYesBps) / 10_000 });
+        const name = String(ev.name).toLowerCase();
+        if (name === "marketcreated" && !opening) {
+          const p = field(ev.data, "p0Bps", "p0_bps") / 10_000;
+          if (Number.isFinite(p)) opening = { t, p };
+        }
+        if (name === "traded") {
+          const p = field(ev.data, "priceYesBps", "price_yes_bps") / 10_000;
+          if (Number.isFinite(p)) trades.push({ t, p });
+        }
       }
     });
   }
