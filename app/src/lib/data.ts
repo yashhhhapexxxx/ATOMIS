@@ -42,23 +42,30 @@ export const stateOf = (t: Tile) => (t.name.match(/, ([A-Z]{2})/)?.[1] ?? "US");
 export interface LiveMarket {
   tile: string; market: string; feed: string; vault: string;
   index: number; mark: number; yieldBps: number; round: number; paused: boolean; asOf: number;
-  oiLong: number; oiShort: number; cap: number; maxLev: number;
+  oiLong: number; oiShort: number; cap: number; maxLev: number; maxLevReason: string;
   fundingPerPeriod: number; longApr: number; intervalSecs: number; usdcRateBps: number; lastFundingTs: number;
 }
 export interface LiveFeed { tile: string; feed: string; value: number; yieldBps: number; round: number; paused: boolean; asOf: number; history: { round: number; value: number }[] }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/** Highest leverage the program accepts right now: the base max, the shield's synced cap, and the
- *  volatility margin. Until a market has 3 monthly observations its volatility is unknown and the
- *  program assumes the maximum (vol_max), so the initial margin is 2× maintenance. Mirrors blocks_perps. */
-export function effectiveMaxLev(m: any): number {
+/** Highest leverage the program accepts right now, and the plain reason it is that low. The base max, the
+ *  shield's synced cap and the volatility margin are the three limits; the lowest one wins. Until a market
+ *  has 3 monthly observations its volatility is unknown and the program assumes the maximum (vol_max), so the
+ *  initial margin is 2x maintenance. Mirrors blocks_perps. */
+export function levLimit(m: any): { max: number; reason: string } {
   const base = num(m.params.maxLeverage);
   const cap = num(m.leverageCap ?? base);
   const volMaxBps = num(m.params.volMaxBps ?? 2500);
   const known = num(m.volCount ?? 0) >= 3;
-  const maintBps = known ? num(m.params.volMaxBps ?? 2500) : volMaxBps; // conservative until sigma is known
-  const byMargin = Math.floor(10_000 / (2 * maintBps));
-  return Math.max(1, Math.min(base, cap, byMargin));
+  const byMargin = Math.floor(10_000 / (2 * volMaxBps));
+  const max = Math.max(1, Math.min(base, cap, byMargin));
+  const reason = max === byMargin && byMargin < Math.min(base, cap)
+    ? (known ? "volatility limit: this market's recent moves cap leverage" : "volatility limit: fewer than 3 monthly prints, so the margin assumes maximum volatility")
+    : max === cap && cap < base ? "risk cap set by the shield" : "market maximum";
+  return { max, reason };
+}
+export function effectiveMaxLev(m: any): number {
+  return levLimit(m).max;
 }
 
 export const useChain = () => useQuery({
@@ -90,7 +97,7 @@ export const useChain = () => useQuery({
       live[f.tile] = {
         tile: f.tile, market: publicKey.toBase58(), feed: f.feed, vault: m.vault.toBase58(),
         index: f.value, mark, yieldBps: f.yieldBps, round: f.round, paused: f.paused, asOf: f.asOf,
-        oiLong, oiShort, cap: fx(m.params.oiCapSide), maxLev: effectiveMaxLev(m),
+        oiLong, oiShort, cap: fx(m.params.oiCapSide), maxLev: levLimit(m).max, maxLevReason: levLimit(m).reason,
         fundingPerPeriod: fr.perPeriod, longApr: fr.annualLongReceives, intervalSecs: num(m.params.fundingIntervalSecs),
         usdcRateBps: num(m.params.usdcRateBps), lastFundingTs: num(m.lastFundingTs),
       };

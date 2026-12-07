@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
-import { BN, fx, humanError, num, pda, PublicKey } from "@/chain";
+import { BN, fx, humanError, num, pda, PublicKey, withTimeout } from "@/chain";
 import { pnl } from "@/chain/math";
 import { usd, type LiveMarket } from "@/lib/data";
 import { SYS, TOKEN, useRefresh, useSigner, useUsdcBalance } from "@/lib/wallet";
@@ -24,12 +24,13 @@ export default function TradePanel({ m, city }: { m: LiveMarket; city: string })
   const [tab, setTab] = useState<"trade" | "positions" | "account">("trade");
   const [isLong, setLong] = useState(true);
   const [coll, setColl] = useState(0);
-  const [lev, setLev] = useState(Math.min(2, Math.max(1, m.maxLev)));
+  const [levPick, setLev] = useState(2);
   const [whatIf, setWhatIf] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const levMax = Math.max(1, m.maxLev);
+  const lev = Math.min(Math.max(1, levPick), levMax);             // never above what the program accepts right now
   const size = coll * lev;
   const balance = bal.data ?? 0;
   const insufficient = !!s && bal.data != null && coll > balance;
@@ -48,10 +49,10 @@ export default function TradePanel({ m, city }: { m: LiveMarket; city: string })
     setBusy(true); setMsg(null);
     try {
       const market = new PublicKey(m.market);
-      const sig = await s.p.perps.methods.openPosition(isLong, new BN(Math.round(coll * 1e6)), lev).accountsPartial({
+      const sig: string = await withTimeout<string>(s.p.perps.methods.openPosition(isLong, new BN(Math.round(coll * 1e6)), lev).accountsPartial({
         owner: s.owner, market, feed: new PublicKey(m.feed), vault: new PublicKey(m.vault), position: pda.pos(market, s.owner, isLong),
         ownerUsdc: s.usdcAta, tokenProgram: TOKEN, systemProgram: SYS,
-      }).rpc();
+      }).rpc());
       setMsg({ ok: true, text: `Opened ${isLong ? "long" : "short"} ${usd(size)} on ${city}. tx ${sig.slice(0, 8)}…` });
       refresh();
     } catch (e) { setMsg({ ok: false, text: humanError(e) }); } finally { setBusy(false); }
@@ -128,13 +129,13 @@ export default function TradePanel({ m, city }: { m: LiveMarket; city: string })
 
             <div>
               <div className="mb-2 flex items-baseline justify-between"><span className="text-sm font-semibold">Boost</span><span className="text-xs text-muted">{mood(lev, levMax)} <b className="num ml-1 text-xl text-text">{lev}×</b></span></div>
-              <input type="range" min={1} max={levMax} value={Math.min(lev, levMax)} onChange={(e) => setLev(Number(e.target.value))} className="w-full accent-[#af8e5b]" aria-label="Leverage" />
+              <p className="mb-2 text-xs text-muted">Highest allowed now: <b className="num text-text">{levMax}×</b> · {m.maxLevReason}.</p>
+              <input type="range" min={1} max={levMax} value={lev} onChange={(e) => setLev(Number(e.target.value))} className="w-full accent-[#af8e5b]" aria-label="Leverage" />
               <div className="mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(${levMax}, minmax(0,1fr))` }}>
                 {Array.from({ length: levMax }, (_, i) => i + 1).map((l) => (
                   <button key={l} onClick={() => setLev(l)} className={`rounded-lg py-1.5 text-xs font-semibold ${lev === l ? "bg-white text-text shadow-[inset_0_0_0_1.5px_#af8e5b]" : "bg-[#f8f1e7]/70 text-muted"}`}>{l}×</button>
                 ))}
               </div>
-              {levMax < 5 && <p className="mt-1 text-[11px] text-muted">Up to {levMax}× until this market has more price history.</p>}
               <p className="mt-3 text-sm font-semibold">Liquidation if {city} {isLong ? "falls" : "rises"} {liqMove.toFixed(1)}%{size > 0 ? `, near ${usd(Math.max(0, liq))}` : ""}</p>
               <p className="text-xs text-muted">Every 1% {city} {isLong ? "rises" : "falls"} moves your stake about {lev.toFixed(1)}%.</p>
             </div>
