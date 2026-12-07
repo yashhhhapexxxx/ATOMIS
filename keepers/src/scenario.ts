@@ -9,7 +9,7 @@ import { getOrCreateAssociatedTokenAccount, mintTo, TOKEN_PROGRAM_ID } from "@so
 import { LAMPORTS_PER_SOL, SystemProgram as SP, Transaction } from "@solana/web3.js";
 import fs from "node:fs";
 import path from "node:path";
-import { admin, BN, connection, cu, Keypair, KEYS_DIR, loadKeypair, log, oracle, pda, perps, predict, PublicKey, readState, sleep, SystemProgram } from "./common";
+import { admin, BN, connection, cu, Keypair, KEYS_DIR, loadKeypair, log, oracle, pda, perps, predict, PublicKey, readState, sleep, SystemProgram, openWithin } from "./common";
 
 const RID = "R:AUSTIN-HOME";
 
@@ -47,11 +47,11 @@ async function open() {
     } else if (prev) {
       await perps.methods.reapPosition().accountsPartial({ owner: k.publicKey, position: pos }).signers([k]).rpc();
     }
-    await perps.methods.openPosition(isLong, new BN(coll * 1e6), lev).accountsPartial({
+    const used = await openWithin(lev, (l) => perps.methods.openPosition(isLong, new BN(coll * 1e6), l).accountsPartial({
       owner: k.publicKey, market, feed, vault: pda.vault(market), position: pda.pos(market, k.publicKey, isLong), ownerUsdc: ata,
       tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
-    }).signers([k]).rpc();
-    log(`${isLong ? "degen LONG 5x $100" : "homeowner SHORT 1x $200 (shield)"} on ${RID}`);
+    }).signers([k]).rpc());
+    log(`${isLong ? "degen LONG" : "homeowner SHORT"} $${coll} × ${used}${used < lev ? ` (capped from ${lev} by volatility margin)` : ""} on ${RID}`);
   }
   // degen also bets YES on "Austin ≥ 0% next month" (created by keepers for the replay feed)
   const f: any = await oracle.account.feed.fetch(feed);

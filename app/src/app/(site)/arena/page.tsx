@@ -10,6 +10,8 @@ import { Stat } from "@/components/ui";
 const handleText = (bytes: number[]) => String.fromCharCode(...bytes).replace(/\0/g, "").trim();
 const count = (value: { toString(): string } | number) => Number(value.toString());
 
+const MIN_FORECASTS_TO_RANK = 5;
+
 export default function ArenaPage() {
   const signer = useSigner();
   const tiles = useTiles();
@@ -30,9 +32,12 @@ export default function ArenaPage() {
     bot: account.isBot, xp: count(account.xp), streak: count(account.streak),
     forecasts: count(account.nForecasts), brier: count(account.brierSum), guesses: count(account.guesses), wins: count(account.duelWins),
   })).filter((p) => !p.bot).sort((a, b) => {
+    // P6: a lucky single call must not top the board. Only players with >= 5 scored forecasts are ranked by Brier.
+    const qa = a.forecasts >= MIN_FORECASTS_TO_RANK, qb = b.forecasts >= MIN_FORECASTS_TO_RANK;
+    if (qa !== qb) return qa ? -1 : 1;
     const ab = a.forecasts ? a.brier / a.forecasts : Infinity;
     const bb = b.forecasts ? b.brier / b.forecasts : Infinity;
-    return ab - bb || b.xp - a.xp;
+    return (qa ? ab - bb : 0) || b.xp - a.xp;
   }), [playersQuery.data]);
   const wallet = signer?.owner.toBase58();
   const me = players.find((p) => p.authority === wallet);
@@ -87,7 +92,7 @@ export default function ArenaPage() {
     <section className="grid lg:grid-cols-[1fr_.72fr] gap-5">
       <div className="card overflow-hidden">
         <div className="p-5 border-b border-line flex justify-between items-end"><div><div className="eyebrow">Season leaderboard</div><h2 className="section-title mt-1">The most accurate</h2></div><span className="chip">Bots excluded</span></div>
-        {players.length ? <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="text-xs uppercase tracking-wide text-muted"><tr>{["Rank", "Player", "Brier score", "Forecasts", "XP", "Streak"].map((x) => <th key={x} className="text-left px-4 py-3 font-medium">{x}</th>)}</tr></thead><tbody>{players.map((p, i) => <tr key={p.key} className="border-t border-line market-row"><td className="px-4 py-3 num text-muted">{String(i + 1).padStart(2, "0")}</td><td className="px-4 py-3 font-semibold">{p.handle || `${p.authority.slice(0, 5)}…${p.authority.slice(-4)}`}{p.authority === wallet && <span className="chip ml-2">You</span>}</td><td className="px-4 py-3 num">{p.forecasts ? (p.brier / p.forecasts / 1e8).toFixed(4) : "—"}</td><td className="px-4 py-3 num">{p.forecasts}</td><td className="px-4 py-3 num">{p.xp}</td><td className="px-4 py-3 num">{p.streak}d</td></tr>)}</tbody></table></div> : <div className="p-8 text-sm text-muted">{playersQuery.isLoading ? "Reading player accounts…" : "No player profiles found on this cluster yet."}</div>}
+        {players.length ? <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="text-xs uppercase tracking-wide text-muted"><tr>{["Rank", "Player", "Brier score", "Forecasts", "XP", "Streak"].map((x) => <th key={x} className="text-left px-4 py-3 font-medium">{x}</th>)}</tr></thead><tbody>{players.map((p, i) => <tr key={p.key} className="border-t border-line market-row"><td className="px-4 py-3 num text-muted">{String(i + 1).padStart(2, "0")}</td><td className="px-4 py-3 font-semibold">{p.handle || `${p.authority.slice(0, 5)}…${p.authority.slice(-4)}`}{p.authority === wallet && <span className="chip ml-2">You</span>}</td><td className="px-4 py-3 num">{p.forecasts >= MIN_FORECASTS_TO_RANK ? (p.brier / p.forecasts / 1e8).toFixed(4) : p.forecasts ? `unranked (${p.forecasts}/${MIN_FORECASTS_TO_RANK})` : "—"}</td><td className="px-4 py-3 num">{p.forecasts}</td><td className="px-4 py-3 num">{p.xp}</td><td className="px-4 py-3 num">{p.streak}d</td></tr>)}</tbody></table></div> : <div className="p-8 text-sm text-muted">{playersQuery.isLoading ? "Reading player accounts…" : "No player profiles found on this cluster yet."}</div>}
       </div>
       <div className="space-y-5">
         <div className="card p-5"><div className="eyebrow">Playbook</div><h2 className="section-title mt-1">Three ways to compete</h2><ol className="mt-4 space-y-4">{[["01", "Forecast", "Set a probability before the oracle print. Scored with the Brier rule."], ["02", "Guess the index", "Name the next city value. Smaller percentage error earns more XP."], ["03", "Duel", "Back one housing tile against another player. Funds are escrowed on-chain."]].map(([n, title, copy]) => <li key={n} className="flex gap-3"><span className="num text-up text-sm">{n}</span><div><h3 className="font-bold">{title}</h3><p className="text-sm text-muted">{copy}</p></div></li>)}</ol><Link href="/events" className="btn bg-panel-2 w-full mt-5">Browse print markets</Link></div>

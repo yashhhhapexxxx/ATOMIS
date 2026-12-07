@@ -1,6 +1,7 @@
 // Shared setup: RPC (with failover), wallet, programs, PDAs, tile data.
 import { AnchorProvider, BN, Program, Wallet } from "@anchor-lang/core";
 import { Connection, Keypair, PublicKey, SystemProgram, ComputeBudgetProgram } from "@solana/web3.js";
+import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -15,6 +16,8 @@ for (const f of [path.join(ROOT, ".env"), path.join(ROOT, "keepers/.env")]) {
     if (m && m[2] !== "" && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
   }
 }
+/** Suffix for the replay feed id (R<tag>:<tile>); empty by default. A new tag gives a fresh replay feed. */
+export const REPLAY_TAG = process.env.REPLAY_TAG ?? "";
 export const IDL_DIR = path.join(ROOT, "blocks/target/idl");
 export const TILES = path.join(ROOT, "indexer/out/tiles.json");
 export const HISTORY_DIR = path.join(ROOT, "indexer/out/history");
@@ -78,6 +81,7 @@ export let provider: AnchorProvider;
 export let oracle: any; // Program<any>, typed loosely: IDL-generated types come in the frontend
 export let perps: any;
 export let predict: any;
+export let shield: any;
 export const PRIORITY = Number(process.env.PRIORITY_MICROLAMPORTS ?? (CLUSTER === "localnet" ? 0 : 20_000));
 export const priorityIx = () => ComputeBudgetProgram.setComputeUnitPrice({ microLamports: PRIORITY });
 const EXPIRED = /block height exceeded|Blockhash not found|blockhash.*expired|TransactionExpired/i;
@@ -104,6 +108,7 @@ export function rebuild() {
   oracle = new Program(idl("blocks_oracle"), provider);
   perps = new Program(idl("blocks_perps"), provider);
   predict = new Program(idl("blocks_predict"), provider);
+  shield = new Program(idl("blocks_shield"), provider);
 }
 rebuild();
 
@@ -135,11 +140,45 @@ export const pda = {
   shares: (pm: PublicKey, owner: PublicKey) => PublicKey.findProgramAddressSync([enc("shares"), pm.toBuffer(), owner.toBuffer()], predict.programId)[0],
   parlayPool: (mint: PublicKey) => PublicKey.findProgramAddressSync([enc("parlay_pool"), mint.toBuffer()], predict.programId)[0],
   parlayVault: (pool: PublicKey) => PublicKey.findProgramAddressSync([enc("parlay_vault"), pool.toBuffer()], predict.programId)[0],
+  /** Oracle stake vault (token authority = council). */
+  councilVault: () => PublicKey.findProgramAddressSync([enc("vault")], oracle.programId)[0],
+  /** Council member state: ["member", council, member]. */
+  member: (member: PublicKey) => PublicKey.findProgramAddressSync([enc("member"), pda.council().toBuffer(), member.toBuffer()], oracle.programId)[0],
+  insurance: (market: PublicKey) => PublicKey.findProgramAddressSync([enc("insurance"), market.toBuffer()], perps.programId)[0],
+  insVault: (market: PublicKey) => PublicKey.findProgramAddressSync([enc("ins_vault"), market.toBuffer()], perps.programId)[0],
+  /** blocks_shield's Opacity account for a feed (owner = SHIELD_PROGRAM_ID). */
+  opacity: (feed: PublicKey) => PublicKey.findProgramAddressSync([enc("opacity"), feed.toBuffer()], SHIELD_PROGRAM_ID)[0],
+  /** Royalty accounts: perps-side funder + USDC carrier, and blocks_shield's pool, vault and epoch totals. */
+  royaltyFunder: (market: PublicKey) => PublicKey.findProgramAddressSync([enc("royalty_funder"), market.toBuffer()], PERPS_ID)[0],
+  royaltyOut: (market: PublicKey) => PublicKey.findProgramAddressSync([enc("royalty_out"), market.toBuffer()], PERPS_ID)[0],
+  royaltyPool: (feed: PublicKey) => PublicKey.findProgramAddressSync([enc("royalty_pool"), feed.toBuffer()], SHIELD_PROGRAM_ID)[0],
+  royaltyVault: (feed: PublicKey) => PublicKey.findProgramAddressSync([enc("royalty_vault"), feed.toBuffer()], SHIELD_PROGRAM_ID)[0],
+  epochTotals: (feed: PublicKey, epoch: number) => PublicKey.findProgramAddressSync(
+    [enc("epoch_totals"), feed.toBuffer(), Buffer.from(new Uint32Array([epoch]).buffer)], SHIELD_PROGRAM_ID)[0],
 };
+
+// blocks_shield declare_id! (blocks_perps reads Opacity accounts owned by this program)
+export const SHIELD_PROGRAM_ID = new PublicKey("2cvz6moMvi3si5mkQ8TfD4hQHaJiBduL7kc9WLXVkeLu");
+export const PERPS_ID = new PublicKey("CeCXAMhvKfZy7wnc5A3spUSvbwPko7p5Hmy2dur9SxZA");
+/** MarketParams v2 fields. Zeros = the program's defaults. */
+export const MARKET_PARAMS_V2 = { insuranceShareBps: 0, volBaseBps: 0, volK: 0, volMinBps: 0, volMaxBps: 0 };
+/** Feed.method_hash for a feed with no proposed method change (all zeros). */
+export const NO_METHOD_HASH: number[] = new Array(32).fill(0);
+
+/** Creates the market's insurance fund and vault if missing (init_insurance is once per market). */
+export async function ensureInsurance(market: PublicKey, usdcMint: PublicKey): Promise<boolean> {
+  const insurance = pda.insurance(market);
+  if (await connection().getAccountInfo(insurance)) return false;
+  await perps.methods.initInsurance().accountsPartial({
+    admin: admin.publicKey, market, usdcMint, insurance, insuranceVault: pda.insVault(market),
+    tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
+  }).rpc();
+  return true;
+}
 
 // ---------- tile data from the indexer ----------
 export interface Tile {
-  id: string; name: string; kind: string; unit: string; as_of: string; level: number; value: number;
+  id: string; name: string; kind: string; unit: string; as_of: string; level: number; value: number; max_move_bps?: number;
   mom_pct: number | null; yoy_pct: number | null; yield_bps: number | null;
   source: Record<string, { url: string; sha256: string; attribution: string }>;
 }
@@ -151,7 +190,16 @@ export function sourceSha(t: Tile): number[] {
   return [...Buffer.from(first.sha256, "hex")];
 }
 /** Tiles that get a perp market: anything with a rental yield. */
-export const PERP_TILES = (tiles: Tile[]) => tiles.filter((t) => t.yield_bps && t.kind === "home");
+// Perp markets: homes (carry = rent yield − cash rate) and rent indices (Zillow ZORI, real monthly data).
+// A rent index pays no yield, so its market runs with yield 0 and cash rate 0: funding is skew-only.
+// Non-housing perps: US-DINING (Census) and the FRED "macro" tiles (BLS CPI and prices, housing starts),
+// all skew-only funding. Simulated and Airbnb-snapshot tiles stay index-only (no reliable monthly source).
+export const PERP_TILES = (tiles: Tile[]) =>
+  tiles.filter((t) => (t.kind === "home" && t.yield_bps) || t.kind === "rent" || t.kind === "macro" || t.id === "US-DINING");
+/** Annual cash rate (bps) in a market's carry: 3.80% (12-month avg 3-month T-bill) for homes, 0 for rent indices. */
+export const cashRateBps = (t: Tile) => (t.kind === "home" ? 380 : 0);
+/** Oracle max move per round: per-tile override (macro series), else ±25% for stays, ±10% dining, ±5% housing. */
+export const maxMoveBps = (t: Tile) => t.max_move_bps ?? (t.kind === "stay" ? 2500 : t.id === "US-DINING" ? 1000 : 500);
 
 // ---------- council keys (dev only; real members run their own indexer) ----------
 // Keys are created ONLY by bootstrap (create = true). Anywhere else a missing key is an error: silently
@@ -177,3 +225,19 @@ export function writeState(s: any) {
 }
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const log = (...a: any[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
+
+/**
+ * Open at the highest leverage the market allows right now. The dynamic margin (volatility-based)
+ * can cap a market below the wanted leverage; the program's "Leverage out of range" (6003) is the
+ * authority, so retry one step lower until it is accepted. Returns the leverage that was used.
+ */
+export async function openWithin(want: number, open: (lev: number) => Promise<unknown>): Promise<number> {
+  for (let lev = want; lev >= 1; lev--) {
+    try { await open(lev); return lev; }
+    catch (e: any) {
+      const text = `${e?.message ?? ""} ${(e?.logs ?? []).join(" ")}`;
+      if (!/Leverage out of range/.test(text)) throw e;
+    }
+  }
+  throw new Error("no leverage allowed on this market right now");
+}

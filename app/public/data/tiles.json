@@ -1,5 +1,5 @@
 {
-  "generated_at": 1796483806,
+  "generated_at": 1796642348,
   "tiles": [
     {
       "id": "MIAMI-HOME",
@@ -14837,6 +14837,78 @@
       "listings": 10005,
       "demand_proxy_pct": 37.9,
       "note": "demand proxy = share of next 365 nights not available (booked OR host-blocked)"
+    },
+    {
+      "id": "LISBON-RESTAURANT",
+      "name": "Lisbon restaurant foot-traffic index (SIMULATED)",
+      "kind": "simulated",
+      "label": "SIMULATED",
+      "sector": "restaurant",
+      "unit": "index (2016-01 = 100)",
+      "as_of": "2026-10-31",
+      "level": 122.5463,
+      "value": 122546300,
+      "mom_pct": -4.24,
+      "yoy_pct": -0.54,
+      "yield_bps": null,
+      "source": {
+        "simulated": {
+          "url": null,
+          "file": "history/LISBON-RESTAURANT.json",
+          "sha256": "7633645366f7841365c6fba21bbb825ca62e9d58374d4ddb43db3fe96a880cb1",
+          "attribution": "SIMULATED: seeded random walk, not market data",
+          "config": "indexer/simulated.json",
+          "seed": "blocks-simulated-v1"
+        }
+      }
+    },
+    {
+      "id": "NYC-OFFICE",
+      "name": "New York office occupancy index (SIMULATED)",
+      "kind": "simulated",
+      "label": "SIMULATED",
+      "sector": "office",
+      "unit": "index (2016-01 = 100)",
+      "as_of": "2026-10-31",
+      "level": 102.6933,
+      "value": 102693300,
+      "mom_pct": -0.46,
+      "yoy_pct": 3.48,
+      "yield_bps": null,
+      "source": {
+        "simulated": {
+          "url": null,
+          "file": "history/NYC-OFFICE.json",
+          "sha256": "7269d777941021e6cd8c88e3a5eaf0b2c1e5782255652769a5f552b4d47ae2b4",
+          "attribution": "SIMULATED: seeded random walk, not market data",
+          "config": "indexer/simulated.json",
+          "seed": "blocks-simulated-v1"
+        }
+      }
+    },
+    {
+      "id": "LISBON-AIRBNB",
+      "name": "Lisbon Airbnb occupancy x nightly rate index (SIMULATED)",
+      "kind": "simulated",
+      "label": "SIMULATED",
+      "sector": "airbnb",
+      "unit": "EUR per available night (index level, SIMULATED)",
+      "as_of": "2026-10-31",
+      "level": 118.9392,
+      "value": 118939200,
+      "mom_pct": -11.08,
+      "yoy_pct": 20.99,
+      "yield_bps": null,
+      "source": {
+        "simulated": {
+          "url": null,
+          "file": "history/LISBON-AIRBNB.json",
+          "sha256": "e53b5709f76b0a821d19999e763a8cf1a1225cf1a60ce2f428a9b2d717986fae",
+          "attribution": "SIMULATED: seeded random walk, not market data",
+          "config": "indexer/simulated.json",
+          "seed": "blocks-simulated-v1"
+        }
+      }
     }
   ]
 }

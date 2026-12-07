@@ -76,8 +76,10 @@ pub mod blocks_game {
         let p = &mut ctx.accounts.player;
         p.brier_sum += brier;
         p.n_forecasts += 1;
-        // XP: 0–100 per forecast, 100 for a perfect call, 75 for a coin-flip 50%.
-        let xp = 100 - brier / 1_000_000;
+        // XP only for beating a coin flip (Brier 0.25 = 25_000_000 on the 1e8 scale).
+        // 100 XP for a perfect call, 0 for anything at or worse than 50/50. Repeating volume earns nothing.
+        const COIN_FLIP_BRIER: u64 = 25_000_000;
+        let xp = if brier < COIN_FLIP_BRIER { (COIN_FLIP_BRIER - brier) / 250_000 } else { 0 };
         p.xp += xp;
         bump_streak(p, Clock::get()?.unix_timestamp);
         emit!(ForecastScored { player: p.key(), market: m.key(), brier, xp });
@@ -97,7 +99,9 @@ pub mod blocks_game {
         Ok(())
     }
 
-    /// Permissionless once the oracle reaches the round. XP = 200 at 0% error, 0 at ≥ 2% error.
+    /// Permissionless once the oracle reaches the round.
+    /// XP only for beating the naive baseline (last month's value): 1 XP per bp of improvement, max 200.
+    /// Guessing "same as last month" earns 0 XP.
     pub fn score_guess(ctx: Context<ScoreGuess>) -> Result<()> {
         let feed = &ctx.accounts.feed;
         let g = &ctx.accounts.guess;
@@ -105,7 +109,9 @@ pub mod blocks_game {
         // G2: compare with the value of the guessed month, not the latest one.
         let actual = feed.value_at(g.round_target).ok_or(GameError::NotReady)?.max(1);
         let err_bps = (g.value.abs_diff(actual) as u128 * 10_000 / actual as u128) as u64;
-        let xp = 200u64.saturating_sub(err_bps); // 1bp error = −1 XP
+        let naive = feed.value_at(g.round_target.saturating_sub(1)).unwrap_or(actual);
+        let naive_bps = (naive.abs_diff(actual) as u128 * 10_000 / actual as u128) as u64;
+        let xp = naive_bps.saturating_sub(err_bps).min(200);
         let p = &mut ctx.accounts.player;
         p.xp += xp;
         p.guesses += 1;

@@ -10,7 +10,7 @@ const STEPS = [
   {
     tag: "Deposit",
     title: "Open a position",
-    body: "Deposit USDC and go long or short a city, 1–5× leverage, positions from $1.",
+    body: "Deposit USDC and go long or short a city with up to 5× leverage, positions from $1.",
     art: "plates",
   },
   {
@@ -22,7 +22,7 @@ const STEPS = [
   {
     tag: "Exit",
     title: "Close anytime",
-    body: "Trade 24/7 with no expiry. Homeowners can flip it: one click shorts their city to hedge their home, proving only a value range with a ZK range proof, never the price.",
+    body: "Trade 24/7 with no expiry. Homeowners can flip it: one click shorts their city to hedge their home. An attestor verifies ownership, and only a value range goes on-chain, never the price.",
     art: "coins",
   },
 ] as const;

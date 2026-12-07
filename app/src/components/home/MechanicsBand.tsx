@@ -12,7 +12,7 @@ type Viz = "tiers" | "tug" | "decay" | "cap";
 type Stat = { label: string; value: number; suffix?: string; detail: string; context: string; viz: Viz };
 
 const STATS: Stat[] = [
-  { label: "MARKET MAKERS NEEDED", value: 0, detail: "An LP pool takes the other side of every perp", context: "201 pools: $500k for the top 20 + US, $100k for the rest", viz: "tiers" },
+  { label: "MARKET MAKERS NEEDED", value: 0, detail: "An LP pool takes the other side of every perp", context: "216 pools: $500k for the top 20 metros + US, $100k for every other market", viz: "tiers" },
   { label: "CONTRARIAN FEE", value: 0, suffix: "bps", detail: "Take the smaller side and trade free; the crowded side pays 5 bps", context: "The crowded side also pays a skew premium, up to ~11%/yr, to the pool", viz: "tug" },
   { label: "PREDICTION MARKETS QUOTED", value: 100, suffix: "%", detail: "pm-AMM quotes every print market from the first block", context: "Paradigm's pm-AMM: liquidity scales with √(time left), uniform LVR for LPs", viz: "decay" },
   { label: "OPEN-INTEREST CAP", value: 2, suffix: "×", detail: "Open interest can never exceed 2× the pool's capital", context: "Plus side caps, 7-day LP lockup and a 5% oracle pause", viz: "cap" },

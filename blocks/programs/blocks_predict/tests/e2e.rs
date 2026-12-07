@@ -80,6 +80,10 @@ fn create_ata(svm: &mut LiteSVM, payer: &Keypair, mint: &Pubkey, owner: &Pubkey,
     acct.pubkey()
 }
 
+fn member_pda(council: &Pubkey, member: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[blocks_oracle::MEMBER_SEED, council.as_ref(), member.as_ref()], &blocks_oracle::ID).0
+}
+
 fn feed_id(s: &str) -> [u8; 16] {
     let mut id = [0u8; 16];
     id[..s.len()].copy_from_slice(s.as_bytes());
@@ -101,14 +105,14 @@ fn oracle_round(svm: &mut LiteSVM, admin: &Keypair, members: &[Keypair], feed: P
         subs.push((sub, v, salt, m));
         let ix = Instruction::new_with_bytes(blocks_oracle::ID,
             &blocks_oracle::instruction::Commit { round, commitment: h }.data(),
-            blocks_oracle::accounts::Commit { member: m.pubkey(), council, feed, submission: sub, system_program: system_program::ID }.to_account_metas(None));
+            blocks_oracle::accounts::Commit { member: m.pubkey(), council, feed, member_state: member_pda(&council, &m.pubkey()), submission: sub, system_program: system_program::ID }.to_account_metas(None));
         send(svm, &[ix], admin, &[m])?;
     }
     advance(svm, 1);
     for (sub, v, salt, m) in &subs {
         let ix = Instruction::new_with_bytes(blocks_oracle::ID,
             &blocks_oracle::instruction::Reveal { round, value: *v, yield_bps, source_sha: sha, salt: *salt }.data(),
-            blocks_oracle::accounts::Reveal { member: m.pubkey(), council, feed, submission: *sub }.to_account_metas(None));
+            blocks_oracle::accounts::Reveal { member: m.pubkey(), council, feed, member_state: member_pda(&council, &m.pubkey()), submission: *sub }.to_account_metas(None));
         send(svm, &[ix], admin, &[*m])?;
     }
     let mut metas = blocks_oracle::accounts::Finalize { council, feed }.to_account_metas(None);
@@ -133,16 +137,34 @@ fn e2e_oracle_perps_predict() {
 
     // ---------- oracle ----------
     let council = Pubkey::find_program_address(&[blocks_oracle::COUNCIL_SEED], &blocks_oracle::ID).0;
+    let stake_mint = Keypair::new();
+    create_mint(&mut svm, &admin, &stake_mint);
+    let oracle_vault = Pubkey::find_program_address(&[blocks_oracle::VAULT_SEED], &blocks_oracle::ID).0;
     let ix = Instruction::new_with_bytes(blocks_oracle::ID,
         &blocks_oracle::instruction::InitCouncil { members: members.iter().map(|k| k.pubkey()).collect(), threshold: 3 }.data(),
-        blocks_oracle::accounts::InitCouncil { admin: admin.pubkey(), council, system_program: system_program::ID }.to_account_metas(None));
+        blocks_oracle::accounts::InitCouncil { admin: admin.pubkey(), council, stake_mint: stake_mint.pubkey(), vault: oracle_vault,
+            token_program: SPL_TOKEN, system_program: system_program::ID }.to_account_metas(None));
     send(&mut svm, &[ix], &admin, &[]).unwrap();
+
+    // every member registers and stakes before it may commit (min_stake defaults to 1)
+    let stake_amount = 1_000_000u64;
+    for m in &members {
+        let ms = member_pda(&council, &m.pubkey());
+        let ix = Instruction::new_with_bytes(blocks_oracle::ID, &blocks_oracle::instruction::RegisterMember {}.data(),
+            blocks_oracle::accounts::RegisterMember { member: m.pubkey(), council, member_state: ms, system_program: system_program::ID }.to_account_metas(None));
+        send(&mut svm, &[ix], &admin, &[m]).unwrap();
+        let member_token = create_ata(&mut svm, &admin, &stake_mint.pubkey(), &m.pubkey(), stake_amount);
+        let ix = Instruction::new_with_bytes(blocks_oracle::ID, &blocks_oracle::instruction::StakeMember { amount: stake_amount }.data(),
+            blocks_oracle::accounts::StakeMember { member: m.pubkey(), council, member_state: ms, member_token, vault: oracle_vault,
+                token_program: SPL_TOKEN }.to_account_metas(None));
+        send(&mut svm, &[ix], &admin, &[m]).unwrap();
+    }
 
     // MIAMI-HOME: Zillow ZHVI Oct 2026 = $478,673 → index value in dollars×1e6; yield 665 bps
     let id = feed_id("MIAMI-HOME");
     let feed = Pubkey::find_program_address(&[blocks_oracle::FEED_SEED, &id], &blocks_oracle::ID).0;
     let ix = Instruction::new_with_bytes(blocks_oracle::ID,
-        &blocks_oracle::instruction::InitFeed { id, initial_value: 478_673_000_000, initial_yield_bps: 665, max_move_bps: 500, max_age_secs: 90 * 86_400 }.data(),
+        &blocks_oracle::instruction::InitFeed { id, initial_value: 478_673_000_000, initial_yield_bps: 665, max_move_bps: 500, max_age_secs: 90 * 86_400, method_hash: [0u8; 32] }.data(),
         blocks_oracle::accounts::InitFeed { admin: admin.pubkey(), council, feed, system_program: system_program::ID }.to_account_metas(None));
     send(&mut svm, &[ix], &admin, &[]).unwrap();
 
@@ -165,9 +187,17 @@ fn e2e_oracle_perps_predict() {
     let params = blocks_perps::MarketParams {
         kappa_bps: 10_000, iota_bps: 0, gamma_bps: 5, usdc_rate_bps: 400, skew_premium_bps: 50,
         max_leverage: 5, oi_cap_side: 50_000_000_000, funding_interval_secs: 8 * 3600,
+        insurance_share_bps: 5000, vol_base_bps: 1000, vol_k: 10, vol_min_bps: 500, vol_max_bps: 2500,
     };
     let ix = Instruction::new_with_bytes(blocks_perps::ID, &blocks_perps::instruction::InitMarket { params }.data(),
         blocks_perps::accounts::InitMarket { admin: admin.pubkey(), feed, usdc_mint: usdc, market, vault,
+            token_program: SPL_TOKEN, system_program: system_program::ID }.to_account_metas(None));
+    send(&mut svm, &[ix], &admin, &[]).unwrap();
+
+    let insurance = Pubkey::find_program_address(&[blocks_perps::INSURANCE_SEED, market.as_ref()], &blocks_perps::ID).0;
+    let ins_vault = Pubkey::find_program_address(&[blocks_perps::INS_VAULT_SEED, market.as_ref()], &blocks_perps::ID).0;
+    let ix = Instruction::new_with_bytes(blocks_perps::ID, &blocks_perps::instruction::InitInsurance {}.data(),
+        blocks_perps::accounts::InitInsurance { admin: admin.pubkey(), market, usdc_mint: usdc, insurance, insurance_vault: ins_vault,
             token_program: SPL_TOKEN, system_program: system_program::ID }.to_account_metas(None));
     send(&mut svm, &[ix], &admin, &[]).unwrap();
 
@@ -204,7 +234,7 @@ fn e2e_oracle_perps_predict() {
     let keeper_usdc = create_ata(&mut svm, &admin, &usdc, &admin.pubkey(), 0);
     let liq = Instruction::new_with_bytes(blocks_perps::ID, &blocks_perps::instruction::Liquidate {}.data(),
         blocks_perps::accounts::Liquidate { keeper: admin.pubkey(), market, feed, vault, position: pos, keeper_usdc,
-            token_program: SPL_TOKEN }.to_account_metas(None));
+            token_program: SPL_TOKEN, insurance, insurance_vault: ins_vault }.to_account_metas(None));
     assert!(send(&mut svm, &[liq], &admin, &[]).is_err());
 
     // close
@@ -261,7 +291,7 @@ fn e2e_oracle_perps_predict() {
     let nyc_id = feed_id("NYC-HOME");
     let nyc = Pubkey::find_program_address(&[blocks_oracle::FEED_SEED, &nyc_id], &blocks_oracle::ID).0;
     let ix = Instruction::new_with_bytes(blocks_oracle::ID,
-        &blocks_oracle::instruction::InitFeed { id: nyc_id, initial_value: 730_098_000_000, initial_yield_bps: 567, max_move_bps: 500, max_age_secs: 90 * 86_400 }.data(),
+        &blocks_oracle::instruction::InitFeed { id: nyc_id, initial_value: 730_098_000_000, initial_yield_bps: 567, max_move_bps: 500, max_age_secs: 90 * 86_400, method_hash: [0u8; 32] }.data(),
         blocks_oracle::accounts::InitFeed { admin: admin.pubkey(), council, feed: nyc, system_program: system_program::ID }.to_account_metas(None));
     send(&mut svm, &[ix], &admin, &[]).unwrap();
     let pm0 = Pubkey::find_program_address(&[blocks_predict::PM_SEED, nyc.as_ref(), &1u64.to_le_bytes(), &0i32.to_le_bytes()], &blocks_predict::ID).0;
@@ -288,6 +318,8 @@ fn e2e_oracle_perps_predict() {
             &blocks_predict::instruction::CreateParlay { nonce: 6, picks: vec![true, true], stake: 5_000_000 }.data(), metas);
         assert!(send(&mut svm, &[ix], &trader, &[]).is_err(), "correlated same-feed parlay must fail");
     }
+    // P3: legs traded in this slot are refused, so move one slot on before pricing the parlay.
+    advance(&mut svm, 0);
     let nonce = 7u64;
     let parlay = Pubkey::find_program_address(&[blocks_predict::PARLAY_SEED, trader.pubkey().as_ref(), &nonce.to_le_bytes()], &blocks_predict::ID).0;
     let mut metas = blocks_predict::accounts::CreateParlay { owner: trader.pubkey(), pool, vault: pool_vault, parlay, user_usdc: trader_usdc,
@@ -350,23 +382,23 @@ fn e2e_oracle_perps_predict() {
             let h = blocks_oracle::commitment_hash(481_000_000_000, 666, &sha, &salt, &m.pubkey());
             let sub = Pubkey::find_program_address(&[blocks_oracle::SUB_SEED, feed.as_ref(), &round.to_le_bytes(), m.pubkey().as_ref()], &blocks_oracle::ID).0;
             send(&mut svm, &[Instruction::new_with_bytes(blocks_oracle::ID, &blocks_oracle::instruction::Commit { round, commitment: h }.data(),
-                blocks_oracle::accounts::Commit { member: m.pubkey(), council, feed, submission: sub, system_program: system_program::ID }.to_account_metas(None))], &admin, &[m]).unwrap();
+                blocks_oracle::accounts::Commit { member: m.pubkey(), council, feed, member_state: member_pda(&council, &m.pubkey()), submission: sub, system_program: system_program::ID }.to_account_metas(None))], &admin, &[m]).unwrap();
             subs.push((sub, salt, m));
         }
         advance(&mut svm, 1);
         let (sub, salt, m) = &subs[0];
         send(&mut svm, &[Instruction::new_with_bytes(blocks_oracle::ID,
             &blocks_oracle::instruction::Reveal { round, value: 481_000_000_000, yield_bps: 666, source_sha: sha, salt: *salt }.data(),
-            blocks_oracle::accounts::Reveal { member: m.pubkey(), council, feed, submission: *sub }.to_account_metas(None))], &admin, &[*m]).unwrap();
+            blocks_oracle::accounts::Reveal { member: m.pubkey(), council, feed, member_state: member_pda(&council, &m.pubkey()), submission: *sub }.to_account_metas(None))], &admin, &[*m]).unwrap();
         let late = &members[3];
         let sub4 = Pubkey::find_program_address(&[blocks_oracle::SUB_SEED, feed.as_ref(), &round.to_le_bytes(), late.pubkey().as_ref()], &blocks_oracle::ID).0;
         let r = send(&mut svm, &[Instruction::new_with_bytes(blocks_oracle::ID, &blocks_oracle::instruction::Commit { round, commitment: [0u8; 32] }.data(),
-            blocks_oracle::accounts::Commit { member: late.pubkey(), council, feed, submission: sub4, system_program: system_program::ID }.to_account_metas(None))], &admin, &[late]);
+            blocks_oracle::accounts::Commit { member: late.pubkey(), council, feed, member_state: member_pda(&council, &late.pubkey()), submission: sub4, system_program: system_program::ID }.to_account_metas(None))], &admin, &[late]);
         assert!(r.is_err(), "late commit after a reveal must fail");
         for (sub, salt, m) in subs.iter().skip(1) {
             send(&mut svm, &[Instruction::new_with_bytes(blocks_oracle::ID,
                 &blocks_oracle::instruction::Reveal { round, value: 481_000_000_000, yield_bps: 666, source_sha: sha, salt: *salt }.data(),
-                blocks_oracle::accounts::Reveal { member: m.pubkey(), council, feed, submission: *sub }.to_account_metas(None))], &admin, &[*m]).unwrap();
+                blocks_oracle::accounts::Reveal { member: m.pubkey(), council, feed, member_state: member_pda(&council, &m.pubkey()), submission: *sub }.to_account_metas(None))], &admin, &[*m]).unwrap();
         }
         let mut metas = blocks_oracle::accounts::Finalize { council, feed }.to_account_metas(None);
         for (sub, ..) in &subs { metas.push(AccountMeta::new_readonly(*sub, false)); }
@@ -392,7 +424,7 @@ fn e2e_oracle_perps_predict() {
         for m in members.iter().take(3) {
             let sub = Pubkey::find_program_address(&[blocks_oracle::SUB_SEED, feed.as_ref(), &round.to_le_bytes(), m.pubkey().as_ref()], &blocks_oracle::ID).0;
             send(&mut svm, &[Instruction::new_with_bytes(blocks_oracle::ID, &blocks_oracle::instruction::Commit { round, commitment: [9u8; 32] }.data(),
-                blocks_oracle::accounts::Commit { member: m.pubkey(), council, feed, submission: sub, system_program: system_program::ID }.to_account_metas(None))], &admin, &[m]).unwrap();
+                blocks_oracle::accounts::Commit { member: m.pubkey(), council, feed, member_state: member_pda(&council, &m.pubkey()), submission: sub, system_program: system_program::ID }.to_account_metas(None))], &admin, &[m]).unwrap();
             subs.push(sub);
         }
         // a non-admin cannot abort

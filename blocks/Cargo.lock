@@ -728,20 +728,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "blocks_game"
-version = "0.1.0"
-dependencies = [
- "anchor-lang",
- "anchor-spl",
- "blocks_oracle",
- "blocks_predict",
-]
-
-[[package]]
 name = "blocks_oracle"
 version = "0.1.0"
 dependencies = [
  "anchor-lang",
+ "anchor-spl",
  "solana-sha256-hasher",
 ]
 
@@ -752,6 +743,7 @@ dependencies = [
  "anchor-lang",
  "anchor-spl",
  "blocks_oracle",
+ "solana-sha256-hasher",
 ]
 
 [[package]]
@@ -767,6 +759,7 @@ dependencies = [
  "solana-keypair",
  "solana-message",
  "solana-program-pack",
+ "solana-sha256-hasher",
  "solana-signer",
  "solana-transaction",
  "spl-token-interface",

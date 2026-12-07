@@ -4,8 +4,8 @@
 import { createMint, getAccount, getOrCreateAssociatedTokenAccount, mintTo, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { LAMPORTS_PER_SOL, sendAndConfirmTransaction, SystemProgram as SP, Transaction } from "@solana/web3.js";
 import {
-  admin, BN, CLUSTER, connection, councilKeys, feedId, loadTiles, log, oracle, pda, perps, predict, PERP_TILES,
-  readState, SystemProgram, writeState,
+  admin, BN, CLUSTER, connection, councilKeys, ensureInsurance, feedId, loadTiles, log, MARKET_PARAMS_V2, NO_METHOD_HASH,
+  cashRateBps, maxMoveBps, oracle, pda, perps, predict, PERP_TILES, PublicKey, readState, SystemProgram, writeState,
 } from "./common";
 
 const exists = async (k: any) => (await connection().getAccountInfo(k)) !== null;
@@ -24,24 +24,6 @@ async function main() {
     }
   }
 
-  const council = pda.council();
-  if (!(await exists(council))) {
-    await oracle.methods.initCouncil(members.map((m) => m.publicKey), 3)
-      .accountsPartial({ admin: admin.publicKey, council, systemProgram: SystemProgram.programId }).rpc();
-    log("council created (3 of 5)");
-  }
-
-  const tiles = loadTiles();
-  for (const t of tiles) {
-    const feed = pda.feed(t.id);
-    if (await exists(feed)) continue;
-    // monthly data: allow ±5% per round; snapshots (stays) ±25%; stale after 120 days
-    const maxMove = t.kind === "stay" ? 2500 : 500;
-    await oracle.methods.initFeed(feedId(t.id), new BN(t.value.toString()), t.yield_bps ?? 0, maxMove, new BN(120 * 86400))
-      .accountsPartial({ admin: admin.publicKey, council, feed, systemProgram: SystemProgram.programId }).rpc();
-    log(`feed ${t.id} = ${t.level} ${t.unit}`);
-  }
-
   // demo USDC (devnet/local only). A saved mint that does not exist on this cluster (state file from
   // another cluster or a reset validator) is replaced instead of crashing later.
   if (state.usdcMint && !(await exists(new (await import("@solana/web3.js")).PublicKey(state.usdcMint)))) {
@@ -54,11 +36,32 @@ async function main() {
     writeState(state);
     log(`demo USDC mint ${state.usdcMint}`);
   }
-  const { PublicKey } = await import("@solana/web3.js");
   const usdc = new PublicKey(state.usdcMint);
   const adminAta = await getOrCreateAssociatedTokenAccount(conn, admin, usdc, admin.publicKey);
   // demo USDC for 200+ perp LP vaults + prediction-market liquidity
   if (Number(adminAta.amount) < 40_000_000 * 1e6) await mintTo(conn, admin, usdc, adminAta.address, admin, 60_000_000 * 1e6);
+
+  // the council stakes this mint (demo USDC here; members register and stake before their first commit)
+  const council = pda.council();
+  if (!(await exists(council))) {
+    await oracle.methods.initCouncil(members.map((m) => m.publicKey), 3)
+      .accountsPartial({
+        admin: admin.publicKey, council, stakeMint: usdc, vault: pda.councilVault(),
+        tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
+      }).rpc();
+    log("council created (3 of 5)");
+  }
+
+  const tiles = loadTiles();
+  for (const t of tiles) {
+    const feed = pda.feed(t.id);
+    if (await exists(feed)) continue;
+    // monthly data: allow ±5% per round; snapshots (stays) ±25%; stale after 120 days
+    const maxMove = maxMoveBps(t);
+    await oracle.methods.initFeed(feedId(t.id), new BN(t.value.toString()), t.yield_bps ?? 0, maxMove, new BN(120 * 86400), NO_METHOD_HASH)
+      .accountsPartial({ admin: admin.publicKey, council, feed, systemProgram: SystemProgram.programId }).rpc();
+    log(`feed ${t.id} = ${t.level} ${t.unit}`);
+  }
 
   const interval = Number(process.env.FUNDING_INTERVAL_SECS ?? 8 * 3600);
   for (const t of PERP_TILES(tiles)) {
@@ -66,19 +69,22 @@ async function main() {
     const market = pda.market(feed);
     // Liquidity tiers (Parcl lesson: don't spread LP money evenly thin): top-20 metros + US get $500k, others $100k.
     const rank = (t as any).size_rank;
-    const big = t.id === "US-HOME" || rank == null || rank <= 20;
+    const big = t.kind === "home" && (t.id === "US-HOME" || rank == null || rank <= 20);
     const lpUsd = big ? 500_000 : 100_000;
     // init and LP deposit are checked separately, so a run that died between them is completed on re-run
     // (a market without LP would reject every trade with LpCapacity)
     if (!(await exists(market))) {
       await perps.methods.initMarket({
-        kappaBps: 200, iotaBps: 0, gammaBps: 0, usdcRateBps: 400, skewPremiumBps: 50, // full skew → longs pay ≈11%/yr premium to the pool
+        kappaBps: 200, iotaBps: 0, gammaBps: 0, usdcRateBps: cashRateBps(t), skewPremiumBps: 50, // 3.80% = 12-month avg 3-month T-bill; full skew → longs pay ≈11%/yr premium to the pool
         maxLeverage: 5, oiCapSide: new BN((lpUsd / 2) * 1e6), fundingIntervalSecs: new BN(interval),
+        ...MARKET_PARAMS_V2,
       }).accountsPartial({
         admin: admin.publicKey, feed, usdcMint: usdc, market, vault: pda.vault(market),
         tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
       }).rpc();
     }
+    // insurance fund for liquidations (init_insurance runs once per market; liquidate needs it)
+    await ensureInsurance(market, usdc);
     if (!(await exists(pda.lp(market, admin.publicKey)))) {
       await perps.methods.depositLp(new BN(lpUsd * 1e6)).accountsPartial({
         owner: admin.publicKey, market, feed, vault: pda.vault(market), lp: pda.lp(market, admin.publicKey),

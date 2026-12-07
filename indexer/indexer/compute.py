@@ -26,6 +26,9 @@ import time
 import urllib.request
 from pathlib import Path
 
+from indexer.bundles import build_bundles
+from indexer.simulated import build as build_simulated
+
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "indexer" / "out"
@@ -44,6 +47,40 @@ SOURCES = {
                 "realtor_metro.csv"),
     "fhfa": ("https://www.fhfa.gov/hpi/download/quarterly_datasets/hpi_at_metro.csv", "fhfa_metro.csv"),
 }
+
+# Non-housing perps: monthly US series from FRED (BLS / Census). Optional: a failed download skips the
+# tile instead of stopping the run. (id, name, unit, max monthly move in bps for the oracle guard)
+MACRO = {
+    "CUSR0000SEFV": ("US-EATOUT", "US food away from home (CPI)", "index", 500),
+    "CUSR0000SETA02": ("US-USEDCAR", "US used cars & trucks (CPI)", "index", 1000),
+    "CUSR0000SEHB": ("US-HOTEL", "US hotels & lodging (CPI)", "index", 1000),
+    "CUSR0000SETG01": ("US-AIRFARE", "US airline fares (CPI)", "index", 1500),
+    "APU000074714": ("US-GAS", "US regular gasoline", "USD/gallon", 2000),
+    "APU0000708111": ("US-EGGS", "US eggs, grade A large", "USD/dozen", 4000),
+    "APU000072610": ("US-POWER", "US electricity", "USD/kWh", 1000),
+    "HOUST": ("US-STARTS", "US housing starts", "thousand units/yr", 2500),
+}
+MACRO_ATTRIBUTION = "U.S. Bureau of Labor Statistics / Census Bureau series {sid}, via FRED"
+
+
+def fetch_optional(sid: str) -> dict | None:
+    """Download one FRED series; on failure keep the last good file, or return None if there is none."""
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}"
+    p = RAW / f"fred_{sid}.csv"
+    if not p.exists() or os.environ.get("REFRESH"):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "blocks-indexer/0.1"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = r.read()
+            if len(data) < 256 or not data.startswith(b"observation_date") and not data.startswith(b"DATE"):
+                raise ValueError("not a FRED csv")
+            tmp = p.with_suffix(".part"); tmp.write_bytes(data); tmp.replace(p)
+        except Exception as e:  # noqa: BLE001
+            print(f"WARNING macro {sid}: {e}", file=sys.stderr)
+            if not p.exists():
+                return None
+    return {"url": url, "file": p.name, "sha256": sha256(p), "fetched_at": int(p.stat().st_mtime),
+            "attribution": MACRO_ATTRIBUTION.format(sid=sid)}
 
 # How many housing perps to list: the N largest US metros (Zillow SizeRank) with both ZHVI and ZORI.
 N_PERP_METROS = 200
@@ -341,6 +378,18 @@ def compute(refresh: bool = False) -> list[dict]:
                       unit="USD millions/month"))
     histories["US-DINING"] = [{"d": d, "v": v} for d, v in dn]
 
+    for sid, (tid, name, unit, max_move) in MACRO.items():
+        src = fetch_optional(sid)
+        if src is None:
+            continue
+        series = fred_series(RAW / src["file"])
+        if len(series) < 13:
+            continue
+        manifest[f"fred_{sid}"] = src
+        tiles.append(tile(tid, name, "macro", series, f"fred_{sid}", manifest, unit=unit,
+                          extra={"max_move_bps": max_move}))
+        histories[tid] = [{"d": d, "v": v} for d, v in series]
+
     for key, tid, name, cur in (("lisbon", "LISBON-STAY", "Lisbon Airbnb", "EUR"),
                                 ("austin_stay", "AUSTIN-STAY", "Austin Airbnb", "USD")):
         s = airbnb_snapshot(RAW / SOURCES[key][1])
@@ -351,8 +400,16 @@ def compute(refresh: bool = False) -> list[dict]:
                                  "note": "demand proxy = share of next 365 nights not available (booked OR host-blocked)"}))
         histories[tid] = [{"d": snap_date, "v": s["median_nightly"]}]
 
+    # SIMULATED tiles (no network): seeded random walks, labelled kind="simulated" / label="SIMULATED"
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "history").mkdir(exist_ok=True)
+    tiles += build_simulated(OUT)
+
+    # HOUSE = LAND + STRUCTURE + RENT: HOME vs RENT-implied value per metro (index only, see bundles.py)
+    bundles = build_bundles(tiles)
+    (OUT / "bundles.json").write_text(json.dumps({"generated_at": int(time.time()),
+                                                  "formula": "gap_bps = (home_value / (rent_monthly*12/yield_target) - 1) * 1e4",
+                                                  "bundles": bundles}, indent=2))
     (OUT / "tiles.json").write_text(json.dumps({"generated_at": int(time.time()), "tiles": tiles}, indent=2))
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2))
     for tid, h in histories.items():

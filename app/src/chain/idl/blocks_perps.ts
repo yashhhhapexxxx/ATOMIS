@@ -70,6 +70,85 @@ export type BlocksPerps = {
       "args": []
     },
     {
+      "name": "closePositionPrivate",
+      "docs": [
+        "Private close: the owner reveals (size, entry, salt). The program checks the commitment and that",
+        "the revealed size rounds up to the stored bucket, then settles with the exact size and entry.",
+        "A wrong reveal fails with `CommitMismatch`, so entry cannot be altered after open."
+      ],
+      "discriminator": [
+        18,
+        166,
+        88,
+        237,
+        218,
+        13,
+        238,
+        242
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "position"
+          ]
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "relations": [
+            "position"
+          ]
+        },
+        {
+          "name": "feed",
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "ownerUsdc",
+          "writable": true
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "size",
+          "type": "u64"
+        },
+        {
+          "name": "entry",
+          "type": "u64"
+        },
+        {
+          "name": "salt",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "crankFunding",
       "docs": [
         "Permissionless: applies all whole funding periods since the last crank."
@@ -177,6 +256,193 @@ export type BlocksPerps = {
       ]
     },
     {
+      "name": "fundInsurance",
+      "docs": [
+        "Permissionless top-up of the insurance fund (admin funding, donations, etc.)."
+      ],
+      "discriminator": [
+        58,
+        216,
+        37,
+        162,
+        201,
+        50,
+        20,
+        66
+      ],
+      "accounts": [
+        {
+          "name": "funder",
+          "signer": true
+        },
+        {
+          "name": "market",
+          "relations": [
+            "insurance"
+          ]
+        },
+        {
+          "name": "insurance",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  115,
+                  117,
+                  114,
+                  97,
+                  110,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "insuranceVault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  115,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "funderUsdc",
+          "writable": true
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initInsurance",
+      "docs": [
+        "Admin creates the insurance fund (state PDA + USDC token account owned by the market PDA)."
+      ],
+      "discriminator": [
+        222,
+        13,
+        219,
+        154,
+        154,
+        102,
+        38,
+        25
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "market"
+        },
+        {
+          "name": "usdcMint"
+        },
+        {
+          "name": "insurance",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  115,
+                  117,
+                  114,
+                  97,
+                  110,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "insuranceVault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  115,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "initMarket",
       "discriminator": [
         33,
@@ -266,6 +532,111 @@ export type BlocksPerps = {
       ]
     },
     {
+      "name": "initRoyaltyOut",
+      "docs": [
+        "Owner reclaims the rent of a fully liquidated (size 0) position account.",
+        "Private positions have size 0 by design, so the size_bucket check also has to pass: an open",
+        "private position cannot be reaped (that would drop its collateral from the aggregates).",
+        "Creates the perps-owned USDC account that carries royalty funds to blocks_shield."
+      ],
+      "discriminator": [
+        214,
+        0,
+        124,
+        244,
+        234,
+        17,
+        129,
+        204
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "market"
+        },
+        {
+          "name": "usdcMint",
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "royaltyFunder",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  121,
+                  97,
+                  108,
+                  116,
+                  121,
+                  95,
+                  102,
+                  117,
+                  110,
+                  100,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "royaltyOut",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  121,
+                  97,
+                  108,
+                  116,
+                  121,
+                  95,
+                  111,
+                  117,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "liquidate",
       "docs": [
         "Permissionless partial liquidation."
@@ -289,7 +660,8 @@ export type BlocksPerps = {
           "name": "market",
           "writable": true,
           "relations": [
-            "position"
+            "position",
+            "insurance"
           ]
         },
         {
@@ -316,6 +688,168 @@ export type BlocksPerps = {
         {
           "name": "tokenProgram",
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "insurance",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  115,
+                  117,
+                  114,
+                  97,
+                  110,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "insuranceVault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  115,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "liquidatePrivate",
+      "docs": [
+        "Permissionless liquidation of a PRIVATE position. Full close only (no partial steps: the",
+        "exact size needed for a partial step is hidden). Equity uses bucket accounting, the same units",
+        "as the aggregates, so the keeper never needs the revealed size or entry."
+      ],
+      "discriminator": [
+        187,
+        231,
+        155,
+        35,
+        199,
+        62,
+        220,
+        18
+      ],
+      "accounts": [
+        {
+          "name": "keeper",
+          "signer": true
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "relations": [
+            "position",
+            "insurance"
+          ]
+        },
+        {
+          "name": "feed",
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "keeperUsdc",
+          "writable": true
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "insurance",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  115,
+                  117,
+                  114,
+                  97,
+                  110,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "insuranceVault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  115,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
         }
       ],
       "args": []
@@ -388,10 +922,107 @@ export type BlocksPerps = {
       ]
     },
     {
-      "name": "reapPosition",
+      "name": "openPositionPrivate",
       "docs": [
-        "Owner reclaims the rent of a fully liquidated (size 0) position account."
+        "Private position: size and entry are NOT stored; the position keeps only",
+        "`commit = sha256(size || entry || salt || owner)`, its collateral, its side and a public",
+        "size bucket. Aggregate OI and the side/LP caps use the bucket (size rounded UP to 1000 USDC).",
+        "",
+        "Why this is weaker than it sounds, so nobody relies on more than it gives:",
+        "- Size is `collateral × leverage`, and both are public instruction arguments. The transaction",
+        "log already shows the size. The commitment only hides it from anyone reading account state.",
+        "- The entry price is computed on-chain from public OI, so it is also recomputable by anyone.",
+        "- `salt` is passed in the clear (the program must hash it at open to bind the commitment to the",
+        "on-chain entry, so the trader cannot later claim a different entry). Anyone can recompute the",
+        "commitment from public data. The salt therefore adds no secrecy in this design.",
+        "- The public size bucket is a public aggregate that bounds the true size from above.",
+        "- Liquidation of a private position uses bucket-based equity (same units as the aggregates),",
+        "so keepers can liquidate without learning the exact size. Bucket equity is conservative",
+        "(bucket ≥ size). On close the trader's exact payout is paid, so LP NAV carries a small",
+        "estimation error of at most (bucket − size) × price move per private position until it closes.",
+        "- The arguments `collateral` and `leverage` are public, so the opened position's notional",
+        "is never hidden from the chain itself.",
+        "",
+        "Instruction takes the salt as a plain argument (not `commit_hash`) because the program binds",
+        "the commitment to the entry it computes on-chain; the trader cannot know that entry reliably",
+        "before submitting."
       ],
+      "discriminator": [
+        205,
+        215,
+        250,
+        156,
+        63,
+        136,
+        153,
+        210
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "feed",
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "ownerUsdc",
+          "writable": true
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "salt",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "isLong",
+          "type": "bool"
+        },
+        {
+          "name": "collateral",
+          "type": "u64"
+        },
+        {
+          "name": "leverage",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "reapPosition",
       "discriminator": [
         217,
         96,
@@ -414,6 +1045,150 @@ export type BlocksPerps = {
         {
           "name": "position",
           "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "routeRoyalties",
+      "docs": [
+        "Permissionless: routes ROYALTY_SHARE_BPS of the accrued taker fees into the shield's royalty",
+        "pool for the current epoch. The share moves out of the LP vault, so LP NAV drops by the same",
+        "amount. Accrued fees are reset to zero after routing."
+      ],
+      "discriminator": [
+        27,
+        202,
+        155,
+        184,
+        147,
+        128,
+        245,
+        231
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "docs": [
+            "Pays the rent top-up for the funder PDA. Anyone may route."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          },
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "royaltyFunder",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  121,
+                  97,
+                  108,
+                  116,
+                  121,
+                  95,
+                  102,
+                  117,
+                  110,
+                  100,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "royaltyOut",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  121,
+                  97,
+                  108,
+                  116,
+                  121,
+                  95,
+                  111,
+                  117,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "feed"
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "royaltyVault",
+          "writable": true
+        },
+        {
+          "name": "epochTotals",
+          "writable": true
+        },
+        {
+          "name": "shieldProgram",
+          "address": "2cvz6moMvi3si5mkQ8TfD4hQHaJiBduL7kc9WLXVkeLu"
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
         }
       ],
       "args": []
@@ -453,6 +1228,45 @@ export type BlocksPerps = {
           }
         }
       ]
+    },
+    {
+      "name": "syncLeverageCap",
+      "docs": [
+        "Permissionless: copies the tile's on-chain opacity cap from blocks_shield into the market.",
+        "The enforced cap is min(params.max_leverage, opacity.leverage_cap), so it can only tighten.",
+        "The cap is only as fresh as the last call: anyone must call this after blocks_shield changes",
+        "the Opacity account. Until then the old cap stays in force, including a looser one."
+      ],
+      "discriminator": [
+        221,
+        73,
+        108,
+        186,
+        244,
+        126,
+        63,
+        209
+      ],
+      "accounts": [
+        {
+          "name": "keeper",
+          "docs": [
+            "Permissionless caller. Signs the tx only; no authority is needed."
+          ],
+          "signer": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "opacity",
+          "docs": [
+            "the PDA for [\"opacity\", market.feed], the discriminator matches, and the stored feed equals the market feed."
+          ]
+        }
+      ],
+      "args": []
     },
     {
       "name": "withdrawLp",
@@ -535,6 +1349,19 @@ export type BlocksPerps = {
   ],
   "accounts": [
     {
+      "name": "insuranceFund",
+      "discriminator": [
+        43,
+        134,
+        170,
+        87,
+        102,
+        16,
+        142,
+        147
+      ]
+    },
+    {
       "name": "lpPosition",
       "discriminator": [
         105,
@@ -589,6 +1416,32 @@ export type BlocksPerps = {
       ]
     },
     {
+      "name": "insuranceFunded",
+      "discriminator": [
+        158,
+        72,
+        23,
+        80,
+        138,
+        56,
+        33,
+        206
+      ]
+    },
+    {
+      "name": "leverageCapSynced",
+      "discriminator": [
+        206,
+        218,
+        93,
+        125,
+        188,
+        125,
+        3,
+        160
+      ]
+    },
+    {
       "name": "liquidated",
       "discriminator": [
         231,
@@ -625,6 +1478,58 @@ export type BlocksPerps = {
         117,
         101,
         121
+      ]
+    },
+    {
+      "name": "privateLiquidated",
+      "discriminator": [
+        164,
+        221,
+        57,
+        50,
+        117,
+        42,
+        167,
+        40
+      ]
+    },
+    {
+      "name": "privatePositionClosed",
+      "discriminator": [
+        193,
+        195,
+        11,
+        211,
+        105,
+        235,
+        119,
+        116
+      ]
+    },
+    {
+      "name": "privatePositionOpened",
+      "discriminator": [
+        39,
+        205,
+        13,
+        91,
+        230,
+        245,
+        116,
+        237
+      ]
+    },
+    {
+      "name": "royaltiesRouted",
+      "discriminator": [
+        42,
+        227,
+        80,
+        184,
+        102,
+        136,
+        225,
+        63
       ]
     }
   ],
@@ -698,6 +1603,21 @@ export type BlocksPerps = {
       "code": 6013,
       "name": "lpCooldown",
       "msg": "LP deposits are locked for 7 days"
+    },
+    {
+      "code": 6014,
+      "name": "commitMismatch",
+      "msg": "Revealed size/entry/salt do not match the position commitment"
+    },
+    {
+      "code": 6015,
+      "name": "leverageCapExceeded",
+      "msg": "Leverage above the tile's opacity cap"
+    },
+    {
+      "code": 6016,
+      "name": "badOpacity",
+      "msg": "Opacity account is not the blocks_shield PDA for this market's feed"
     }
   ],
   "types": [
@@ -792,6 +1712,25 @@ export type BlocksPerps = {
                 16
               ]
             }
+          },
+          {
+            "name": "methodHash",
+            "docs": [
+              "Hash of the published methodology document. Changed only by execute_method."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "pausedAt",
+            "docs": [
+              "Unix time the current pause started (0 when not paused). Used by admin_resume."
+            ],
+            "type": "i64"
           }
         ]
       }
@@ -845,7 +1784,103 @@ export type BlocksPerps = {
       }
     },
     {
+      "name": "insuranceFund",
+      "docs": [
+        "Per-market insurance fund. Its tokens sit in a separate USDC token account (`token_account`),",
+        "owned by the market PDA, so they are not counted in LP NAV."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "tokenAccount",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "deposited",
+            "docs": [
+              "Total USDC routed in (liquidation cuts and direct deposits)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "covered",
+            "docs": [
+              "Total bad debt paid out of the fund."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "badDebt",
+            "docs": [
+              "Cumulative bad debt the fund could NOT cover (absorbed by LP NAV)."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "insuranceFunded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "funder",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "balance",
+            "type": "u64"
+          },
+          {
+            "name": "badDebt",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "leverageCapSynced",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "opacityCap",
+            "type": "u8"
+          },
+          {
+            "name": "leverageCap",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
       "name": "liquidated",
+      "docs": [
+        "Fields appended in v2: maintenance used, insurance routing, bad debt, and the resulting fund balance."
+      ],
       "type": {
         "kind": "struct",
         "fields": [
@@ -867,6 +1902,30 @@ export type BlocksPerps = {
           },
           {
             "name": "keeperFee",
+            "type": "u64"
+          },
+          {
+            "name": "maintBps",
+            "type": "u64"
+          },
+          {
+            "name": "insuranceCut",
+            "type": "u64"
+          },
+          {
+            "name": "shortfall",
+            "type": "u64"
+          },
+          {
+            "name": "covered",
+            "type": "u64"
+          },
+          {
+            "name": "badDebt",
+            "type": "u64"
+          },
+          {
+            "name": "insuranceBalance",
             "type": "u64"
           }
         ]
@@ -981,6 +2040,54 @@ export type BlocksPerps = {
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "volObs",
+            "docs": [
+              "Ring buffer of the last VOL_WINDOW feed values (one per round). Index `vol_head` is next to write."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                30
+              ]
+            }
+          },
+          {
+            "name": "volCount",
+            "docs": [
+              "Number of valid entries in `vol_obs`, saturating at VOL_WINDOW."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "volHead",
+            "docs": [
+              "Next write index into `vol_obs`."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "volLastRound",
+            "docs": [
+              "Feed round of the most recent entry, used to detect a round change."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "leverageCap",
+            "docs": [
+              "Leverage cap last synced from blocks_shield's Opacity. Enforced cap = min(params.max_leverage, this).",
+              "Starts at params.max_leverage. Only `sync_leverage_cap` writes it. Use `enforced_leverage_cap` to read."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "feesAccrued",
+            "docs": [
+              "Taker fees collected since the last `route_royalties`. Routing takes ROYALTY_SHARE_BPS of this."
+            ],
+            "type": "u64"
           }
         ]
       }
@@ -1021,6 +2128,41 @@ export type BlocksPerps = {
           {
             "name": "fundingIntervalSecs",
             "type": "i64"
+          },
+          {
+            "name": "insuranceShareBps",
+            "docs": [
+              "Share of every liquidation fee routed into the insurance fund, bps. Rest goes to the keeper."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "volBaseBps",
+            "docs": [
+              "Maintenance margin at σ = 0, bps."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "volK",
+            "docs": [
+              "Maintenance bps added per whole vol point (σ_annual_bps / 100)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "volMinBps",
+            "docs": [
+              "Floor for dynamic maintenance margin, bps."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "volMaxBps",
+            "docs": [
+              "Ceiling for dynamic maintenance margin, bps. Must be ≤ 5000 so initial margin ≤ 100%."
+            ],
+            "type": "u16"
           }
         ]
       }
@@ -1044,10 +2186,16 @@ export type BlocksPerps = {
           },
           {
             "name": "size",
+            "docs": [
+              "Exact notional. Always 0 for private positions (hidden in `commit`)."
+            ],
             "type": "u64"
           },
           {
             "name": "entry",
+            "docs": [
+              "Entry price. Always 0 for private positions (hidden in `commit`)."
+            ],
             "type": "u64"
           },
           {
@@ -1065,6 +2213,36 @@ export type BlocksPerps = {
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "isPrivate",
+            "type": "bool"
+          },
+          {
+            "name": "commit",
+            "docs": [
+              "sha256(size || entry || salt || owner), set at open for private positions."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "sizeBucket",
+            "docs": [
+              "Public notional bucket (size rounded up to 1000 USDC). Used for OI and the caps. 0 when closed."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "units",
+            "docs": [
+              "Σ-units contribution of this private position (bucket × PRICE_SCALE / entry). 0 when closed."
+            ],
+            "type": "u128"
           }
         ]
       }
@@ -1132,6 +2310,124 @@ export type BlocksPerps = {
           },
           {
             "name": "fee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "privateLiquidated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "keeperFee",
+            "type": "u64"
+          },
+          {
+            "name": "maintBps",
+            "type": "u64"
+          },
+          {
+            "name": "insuranceCut",
+            "type": "u64"
+          },
+          {
+            "name": "shortfall",
+            "type": "u64"
+          },
+          {
+            "name": "covered",
+            "type": "u64"
+          },
+          {
+            "name": "badDebt",
+            "type": "u64"
+          },
+          {
+            "name": "insuranceBalance",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "privatePositionClosed",
+      "docs": [
+        "Private close: only the payout, so the trade's pnl and funding stay off the log."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "payout",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "privatePositionOpened",
+      "docs": [
+        "Private open: no size or entry, only the public side, collateral and fee."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "isLong",
+            "type": "bool"
+          },
+          {
+            "name": "collateral",
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "royaltiesRouted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "epoch",
+            "type": "u32"
+          },
+          {
+            "name": "amount",
             "type": "u64"
           }
         ]

@@ -11,9 +11,8 @@ const WalletMultiButton = dynamic(() => import("@solana/wallet-adapter-react-ui"
 
 const LINKS = [
   { href: "/overview", label: "Overview" },
-  { href: "/perps", label: "Perps" },
+  { href: "/markets", label: "Markets" },
   { href: "/events", label: "Predictions" },
-  { href: "/arena", label: "Arena" },
   { href: "/shield", label: "Shield" },
   { href: "/council", label: "Oracle" },
   { href: "/numbers", label: "Research" },

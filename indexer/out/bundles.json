@@ -1,0 +1,84 @@
+{
+  "generated_at": 1796668464,
+  "formula": "gap_bps = (home_value / (rent_monthly*12/yield_target) - 1) * 1e4",
+  "bundles": [
+    {
+      "metro": "MIAMI",
+      "as_of": "2026-10-31",
+      "home_value": 478672.99,
+      "rent_monthly": 2651.76,
+      "yield_target_bps": 665,
+      "implied_value": 478513.38,
+      "gap_bps": 3,
+      "parts": {
+        "HOUSE": "MIAMI-HOME",
+        "RENT": "MIAMI-RENT"
+      }
+    },
+    {
+      "metro": "NYC",
+      "as_of": "2026-10-31",
+      "home_value": 730097.77,
+      "rent_monthly": 3450.35,
+      "yield_target_bps": 567,
+      "implied_value": 730232.56,
+      "gap_bps": -2,
+      "parts": {
+        "HOUSE": "NYC-HOME",
+        "RENT": "NYC-RENT"
+      }
+    },
+    {
+      "metro": "AUSTIN",
+      "as_of": "2026-10-31",
+      "home_value": 408203.09,
+      "rent_monthly": 1584.29,
+      "yield_target_bps": 465,
+      "implied_value": 408848.41,
+      "gap_bps": -16,
+      "parts": {
+        "HOUSE": "AUSTIN-HOME",
+        "RENT": "AUSTIN-RENT"
+      }
+    },
+    {
+      "metro": "SF",
+      "as_of": "2026-10-31",
+      "home_value": 1119834.3,
+      "rent_monthly": 3437.68,
+      "yield_target_bps": 366,
+      "implied_value": 1127107.99,
+      "gap_bps": -65,
+      "parts": {
+        "HOUSE": "SF-HOME",
+        "RENT": "SF-RENT"
+      }
+    },
+    {
+      "metro": "LA",
+      "as_of": "2026-10-31",
+      "home_value": 948169.62,
+      "rent_monthly": 2913.07,
+      "yield_target_bps": 368,
+      "implied_value": 949914.26,
+      "gap_bps": -18,
+      "parts": {
+        "HOUSE": "LA-HOME",
+        "RENT": "LA-RENT"
+      }
+    },
+    {
+      "metro": "PHX",
+      "as_of": "2026-10-31",
+      "home_value": 438867.21,
+      "rent_monthly": 1717.1,
+      "yield_target_bps": 470,
+      "implied_value": 438407.81,
+      "gap_bps": 10,
+      "parts": {
+        "HOUSE": "PHX-HOME",
+        "RENT": "PHX-RENT"
+      }
+    }
+  ]
+}

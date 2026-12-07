@@ -8,23 +8,25 @@
   },
   "instructions": [
     {
-      "name": "commit",
+      "name": "abort_round",
       "docs": [
-        "Phase 1 of a round: post hash(value ‖ yield ‖ salt ‖ member)."
+        "Admin recovery: abandon round `round` when it cannot complete (e.g. a publisher crashed after",
+        "committing and lost its salts). Closes that round's submissions (passed as remaining accounts,",
+        "writable), refunds their rent to the admin and resets the counters so the round can be re-committed."
       ],
       "discriminator": [
-        223,
-        140,
-        142,
+        15,
         165,
-        229,
-        208,
-        156,
-        74
+        47,
+        198,
+        108,
+        207,
+        150,
+        208
       ],
       "accounts": [
         {
-          "name": "member",
+          "name": "admin",
           "writable": true,
           "signer": true
         },
@@ -53,6 +55,249 @@
         {
           "name": "feed",
           "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "round",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "admin_resume",
+      "docs": [
+        "Admin resumes a paused feed WITHOUT changing its value or yield. Refused unless the feed is",
+        "paused and has been paused for at least 24 hours. Use a council round to get a new value."
+      ],
+      "discriminator": [
+        244,
+        246,
+        11,
+        6,
+        188,
+        119,
+        99,
+        59
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "council",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  117,
+                  110,
+                  99,
+                  105,
+                  108
+                ]
+              }
+            ]
+          },
+          "relations": [
+            "feed"
+          ]
+        },
+        {
+          "name": "feed",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_method",
+      "docs": [
+        "Admin cancels a pending method change before it becomes effective."
+      ],
+      "discriminator": [
+        152,
+        21,
+        233,
+        82,
+        59,
+        215,
+        100,
+        73
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "council",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  117,
+                  110,
+                  99,
+                  105,
+                  108
+                ]
+              }
+            ]
+          },
+          "relations": [
+            "feed"
+          ]
+        },
+        {
+          "name": "feed"
+        },
+        {
+          "name": "method_change",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  116,
+                  104,
+                  111,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "feed"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_submission",
+      "docs": [
+        "A council member reclaims the rent of its submission once that round is finalized.",
+        "Without this, every round leaves 3 accounts behind (≈ 1 SOL per round across 210 feeds)."
+      ],
+      "discriminator": [
+        204,
+        237,
+        166,
+        65,
+        57,
+        7,
+        11,
+        105
+      ],
+      "accounts": [
+        {
+          "name": "member",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "submission"
+          ]
+        },
+        {
+          "name": "feed",
+          "relations": [
+            "submission"
+          ]
+        },
+        {
+          "name": "submission",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "commit",
+      "docs": [
+        "Phase 1 of a round: post hash(value ‖ yield ‖ salt ‖ member)."
+      ],
+      "discriminator": [
+        223,
+        140,
+        142,
+        165,
+        229,
+        208,
+        156,
+        74
+      ],
+      "accounts": [
+        {
+          "name": "member",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "member_state"
+          ]
+        },
+        {
+          "name": "council",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  117,
+                  110,
+                  99,
+                  105,
+                  108
+                ]
+              }
+            ]
+          },
+          "relations": [
+            "feed"
+          ]
+        },
+        {
+          "name": "feed",
+          "writable": true
+        },
+        {
+          "name": "member_state",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "council"
+              },
+              {
+                "kind": "account",
+                "path": "member"
+              }
+            ]
+          }
         },
         {
           "name": "submission",
@@ -104,10 +349,82 @@
       ]
     },
     {
+      "name": "execute_method",
+      "docs": [
+        "Admin applies a proposed methodology hash once `effective_ts` has passed."
+      ],
+      "discriminator": [
+        103,
+        233,
+        30,
+        120,
+        174,
+        95,
+        194,
+        235
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "council",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  117,
+                  110,
+                  99,
+                  105,
+                  108
+                ]
+              }
+            ]
+          },
+          "relations": [
+            "feed"
+          ]
+        },
+        {
+          "name": "feed",
+          "writable": true
+        },
+        {
+          "name": "method_change",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  116,
+                  104,
+                  111,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "feed"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "finalize",
       "docs": [
-        "Anyone can finalize once `threshold` reveals exist.",
-        "Pass the round's Submission accounts as remaining_accounts."
+        "Anyone can finalize once both quorums hold: `threshold` reveals (count) and",
+        "`min_weight` total revealed weight. Pass the round's Submission accounts as remaining_accounts."
       ],
       "discriminator": [
         171,
@@ -191,6 +508,31 @@
               }
             ]
           }
+        },
+        {
+          "name": "stake_mint"
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         },
         {
           "name": "system_program",
@@ -298,13 +640,264 @@
         {
           "name": "max_age_secs",
           "type": "i64"
+        },
+        {
+          "name": "method_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "propose_method",
+      "docs": [
+        "Admin proposes a new methodology hash for `feed`. Takes effect no earlier than now + 7 days."
+      ],
+      "discriminator": [
+        99,
+        217,
+        253,
+        168,
+        192,
+        5,
+        66,
+        114
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "council",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  117,
+                  110,
+                  99,
+                  105,
+                  108
+                ]
+              }
+            ]
+          },
+          "relations": [
+            "feed"
+          ]
+        },
+        {
+          "name": "feed"
+        },
+        {
+          "name": "method_change",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  116,
+                  104,
+                  111,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "feed"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "new_method_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "effective_ts",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "register_member",
+      "docs": [
+        "A council member registers its Member account (inactive until it stakes `min_stake`)."
+      ],
+      "discriminator": [
+        44,
+        19,
+        160,
+        59,
+        17,
+        122,
+        38,
+        16
+      ],
+      "accounts": [
+        {
+          "name": "member",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "council",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  117,
+                  110,
+                  99,
+                  105,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "member_state",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "council"
+              },
+              {
+                "kind": "account",
+                "path": "member"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "request_unstake",
+      "docs": [
+        "Start the 7-day cooldown on `amount` of stake. The stake leaves the weight immediately."
+      ],
+      "discriminator": [
+        44,
+        154,
+        110,
+        253,
+        160,
+        202,
+        54,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "member",
+          "signer": true,
+          "relations": [
+            "member_state"
+          ]
+        },
+        {
+          "name": "council",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  117,
+                  110,
+                  99,
+                  105,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "member_state",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "council"
+              },
+              {
+                "kind": "account",
+                "path": "member"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
         }
       ]
     },
     {
       "name": "reveal",
       "docs": [
-        "Phase 2: reveal. Must be at least one slot after the commit."
+        "Phase 2: reveal. Must be at least one slot after the commit.",
+        "A reveal within `outlier_bps` of the last finalized value restores +10 reputation (capped at 1000)."
       ],
       "discriminator": [
         9,
@@ -319,7 +912,10 @@
       "accounts": [
         {
           "name": "member",
-          "signer": true
+          "signer": true,
+          "relations": [
+            "member_state"
+          ]
         },
         {
           "name": "council",
@@ -346,6 +942,33 @@
         {
           "name": "feed",
           "writable": true
+        },
+        {
+          "name": "member_state",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "council"
+              },
+              {
+                "kind": "account",
+                "path": "member"
+              }
+            ]
+          }
         },
         {
           "name": "submission",
@@ -410,19 +1033,19 @@
       ]
     },
     {
-      "name": "unpause",
+      "name": "set_config",
       "docs": [
-        "Admin unpauses after checking a large move is genuine."
+        "Admin sets the reputation/stake parameters."
       ],
       "discriminator": [
-        169,
-        144,
-        4,
-        38,
-        10,
-        141,
-        188,
-        255
+        108,
+        158,
+        154,
+        175,
+        212,
+        98,
+        52,
+        66
       ],
       "accounts": [
         {
@@ -431,6 +1054,126 @@
         },
         {
           "name": "council",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  117,
+                  110,
+                  99,
+                  105,
+                  108
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "outlier_bps",
+          "type": "u16"
+        },
+        {
+          "name": "slash_bps",
+          "type": "u16"
+        },
+        {
+          "name": "min_stake",
+          "type": "u64"
+        },
+        {
+          "name": "min_weight",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "set_members",
+      "docs": [
+        "Admin replaces the council (lost or rotated member keys). Rounds already committed by old",
+        "members can be cleared with abort_round."
+      ],
+      "discriminator": [
+        41,
+        5,
+        198,
+        152,
+        191,
+        143,
+        217,
+        29
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "council",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  117,
+                  110,
+                  99,
+                  105,
+                  108
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "members",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "threshold",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "slash_member",
+      "docs": [
+        "Admin slashes a member for round `round`, only when that round is finalized and:",
+        "- outlier: the member revealed a value further than `outlier_bps` from the finalized median",
+        "(stake slashed by `slash_bps` into the insurance balance, reputation −200 floor 0), or",
+        "- no-show: the member committed but never revealed (reputation −100, no stake slash).",
+        "Each submission can be penalized once. Must run before close_submission."
+      ],
+      "discriminator": [
+        141,
+        55,
+        175,
+        207,
+        197,
+        58,
+        106,
+        186
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "council",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -452,20 +1195,275 @@
           ]
         },
         {
-          "name": "feed",
-          "writable": true
+          "name": "feed"
+        },
+        {
+          "name": "member_state",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "council"
+              },
+              {
+                "kind": "arg",
+                "path": "member"
+              }
+            ]
+          }
+        },
+        {
+          "name": "submission",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  117,
+                  98
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "feed"
+              },
+              {
+                "kind": "arg",
+                "path": "round"
+              },
+              {
+                "kind": "arg",
+                "path": "member"
+              }
+            ]
+          }
         }
       ],
       "args": [
         {
-          "name": "value",
-          "type": "u64"
+          "name": "member",
+          "type": "pubkey"
         },
         {
-          "name": "yield_bps",
-          "type": "u32"
+          "name": "round",
+          "type": "u64"
         }
       ]
+    },
+    {
+      "name": "stake_member",
+      "docs": [
+        "Deposit `amount` stake tokens into the council vault."
+      ],
+      "discriminator": [
+        114,
+        212,
+        111,
+        48,
+        210,
+        253,
+        180,
+        254
+      ],
+      "accounts": [
+        {
+          "name": "member",
+          "signer": true,
+          "relations": [
+            "member_state"
+          ]
+        },
+        {
+          "name": "council",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  117,
+                  110,
+                  99,
+                  105,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "member_state",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "council"
+              },
+              {
+                "kind": "account",
+                "path": "member"
+              }
+            ]
+          }
+        },
+        {
+          "name": "member_token",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "unstake",
+      "docs": [
+        "Withdraw the pending unstake after the cooldown."
+      ],
+      "discriminator": [
+        90,
+        95,
+        107,
+        42,
+        205,
+        124,
+        50,
+        225
+      ],
+      "accounts": [
+        {
+          "name": "member",
+          "signer": true,
+          "relations": [
+            "member_state"
+          ]
+        },
+        {
+          "name": "council",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  117,
+                  110,
+                  99,
+                  105,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "member_state",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "council"
+              },
+              {
+                "kind": "account",
+                "path": "member"
+              }
+            ]
+          }
+        },
+        {
+          "name": "member_token",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
     }
   ],
   "accounts": [
@@ -496,6 +1494,32 @@
       ]
     },
     {
+      "name": "Member",
+      "discriminator": [
+        54,
+        19,
+        162,
+        21,
+        29,
+        166,
+        17,
+        198
+      ]
+    },
+    {
+      "name": "MethodChange",
+      "discriminator": [
+        139,
+        81,
+        200,
+        39,
+        220,
+        151,
+        60,
+        5
+      ]
+    },
+    {
       "name": "Submission",
       "discriminator": [
         58,
@@ -511,6 +1535,32 @@
   ],
   "events": [
     {
+      "name": "AdminResumed",
+      "discriminator": [
+        229,
+        9,
+        159,
+        29,
+        107,
+        228,
+        165,
+        200
+      ]
+    },
+    {
+      "name": "FeedInitialised",
+      "discriminator": [
+        207,
+        161,
+        49,
+        67,
+        52,
+        69,
+        242,
+        31
+      ]
+    },
+    {
       "name": "FeedPaused",
       "discriminator": [
         21,
@@ -524,6 +1574,19 @@
       ]
     },
     {
+      "name": "FeedResumed",
+      "discriminator": [
+        78,
+        101,
+        123,
+        149,
+        15,
+        200,
+        107,
+        44
+      ]
+    },
+    {
       "name": "FeedUpdated",
       "discriminator": [
         200,
@@ -534,6 +1597,71 @@
         9,
         50,
         81
+      ]
+    },
+    {
+      "name": "MethodCancelled",
+      "discriminator": [
+        37,
+        83,
+        76,
+        216,
+        140,
+        167,
+        1,
+        52
+      ]
+    },
+    {
+      "name": "MethodExecuted",
+      "discriminator": [
+        107,
+        178,
+        172,
+        133,
+        4,
+        201,
+        170,
+        4
+      ]
+    },
+    {
+      "name": "MethodProposed",
+      "discriminator": [
+        79,
+        29,
+        136,
+        172,
+        244,
+        195,
+        207,
+        54
+      ]
+    },
+    {
+      "name": "RoundAborted",
+      "discriminator": [
+        90,
+        160,
+        161,
+        65,
+        133,
+        85,
+        69,
+        76
+      ]
+    },
+    {
+      "name": "SlashEvent",
+      "discriminator": [
+        126,
+        150,
+        240,
+        12,
+        183,
+        103,
+        116,
+        71
       ]
     }
   ],
@@ -592,9 +1720,141 @@
       "code": 6010,
       "name": "NotEnoughCommits",
       "msg": "Not enough commits to open reveals"
+    },
+    {
+      "code": 6011,
+      "name": "QuorumNotMet",
+      "msg": "Revealed weight below quorum"
+    },
+    {
+      "code": 6012,
+      "name": "NotStaked",
+      "msg": "Member is not active or below minimum stake"
+    },
+    {
+      "code": 6013,
+      "name": "BadAmount",
+      "msg": "Invalid amount"
+    },
+    {
+      "code": 6014,
+      "name": "UnstakePending",
+      "msg": "An unstake is already pending"
+    },
+    {
+      "code": 6015,
+      "name": "NothingToUnstake",
+      "msg": "Nothing to unstake"
+    },
+    {
+      "code": 6016,
+      "name": "CooldownActive",
+      "msg": "Unstake cooldown still active"
+    },
+    {
+      "code": 6017,
+      "name": "BadConfig",
+      "msg": "Invalid config"
+    },
+    {
+      "code": 6018,
+      "name": "RoundNotFinal",
+      "msg": "Round is not finalized yet"
+    },
+    {
+      "code": 6019,
+      "name": "RoundNotInHistory",
+      "msg": "Round value is not in the history buffer"
+    },
+    {
+      "code": 6020,
+      "name": "AlreadySlashed",
+      "msg": "Submission already penalized"
+    },
+    {
+      "code": 6021,
+      "name": "NotOutlier",
+      "msg": "Revealed value is within the outlier band"
+    },
+    {
+      "code": 6022,
+      "name": "TimelockTooShort",
+      "msg": "Method change timelock must be at least 7 days"
+    },
+    {
+      "code": 6023,
+      "name": "MethodPending",
+      "msg": "A method change is already pending"
+    },
+    {
+      "code": 6024,
+      "name": "NoPendingMethod",
+      "msg": "No pending method change"
+    },
+    {
+      "code": 6025,
+      "name": "TimelockActive",
+      "msg": "Timelock not yet elapsed"
+    },
+    {
+      "code": 6026,
+      "name": "TimelockElapsed",
+      "msg": "Method change already effective; cannot cancel"
+    },
+    {
+      "code": 6027,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6028,
+      "name": "ValueLocked",
+      "msg": "Feed value cannot be set by the admin after initialisation"
+    },
+    {
+      "code": 6029,
+      "name": "FeedNotPaused",
+      "msg": "Feed is not paused"
+    },
+    {
+      "code": 6030,
+      "name": "PauseTimeUnknown",
+      "msg": "Pause time unknown; resume needs a council round"
+    },
+    {
+      "code": 6031,
+      "name": "ResumeTooEarly",
+      "msg": "Feed must stay paused for 24 hours before admin resume"
     }
   ],
   "types": [
+    {
+      "name": "AdminResumed",
+      "docs": [
+        "LOUD: the admin resumed a paused feed without a new value. Value is unchanged."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u64"
+          },
+          {
+            "name": "value",
+            "type": "u64"
+          },
+          {
+            "name": "paused_secs",
+            "type": "i64"
+          }
+        ]
+      }
+    },
     {
       "name": "Council",
       "type": {
@@ -624,6 +1884,48 @@
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "stake_mint",
+            "docs": [
+              "SPL mint staked by members; the vault is the PDA token account [VAULT_SEED]."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "outlier_bps",
+            "docs": [
+              "Deviation from the finalized median beyond which a revealed value is an outlier."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "slash_bps",
+            "docs": [
+              "Fraction of a member's stake slashed for an outlier reveal."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "min_stake",
+            "docs": [
+              "Minimum stake for a member to be active (able to commit)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "min_weight",
+            "docs": [
+              "Minimum total revealed weight (sum of stake × reputation / 1000) required to finalize."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "insurance",
+            "docs": [
+              "Accumulated slashed tokens (held in the vault)."
+            ],
+            "type": "u64"
           }
         ]
       }
@@ -719,6 +2021,45 @@
                 16
               ]
             }
+          },
+          {
+            "name": "method_hash",
+            "docs": [
+              "Hash of the published methodology document. Changed only by execute_method."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "paused_at",
+            "docs": [
+              "Unix time the current pause started (0 when not paused). Used by admin_resume."
+            ],
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FeedInitialised",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          },
+          {
+            "name": "initial_value",
+            "type": "u64"
+          },
+          {
+            "name": "yield_bps",
+            "type": "u32"
           }
         ]
       }
@@ -742,6 +2083,29 @@
           },
           {
             "name": "move_bps",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FeedResumed",
+      "docs": [
+        "A council round within the bound cleared a pause."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u64"
+          },
+          {
+            "name": "value",
             "type": "u64"
           }
         ]
@@ -783,6 +2147,216 @@
           {
             "name": "value",
             "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Member",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "council",
+            "type": "pubkey"
+          },
+          {
+            "name": "member",
+            "type": "pubkey"
+          },
+          {
+            "name": "stake",
+            "type": "u64"
+          },
+          {
+            "name": "pending_unstake",
+            "type": "u64"
+          },
+          {
+            "name": "unstake_ts",
+            "type": "i64"
+          },
+          {
+            "name": "reputation",
+            "docs": [
+              "Base 1000. Penalized by slashing, recovered by in-band reveals, capped at 1000."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "active",
+            "docs": [
+              "Eligible to commit (stake >= council.min_stake)."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MethodCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MethodChange",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_method_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "effective_ts",
+            "type": "i64"
+          },
+          {
+            "name": "pending",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MethodExecuted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_method_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "MethodProposed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_method_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "effective_ts",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoundAborted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u64"
+          },
+          {
+            "name": "closed",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SlashEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          },
+          {
+            "name": "member",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u64"
+          },
+          {
+            "name": "kind",
+            "type": {
+              "defined": {
+                "name": "SlashKind"
+              }
+            }
+          },
+          {
+            "name": "slashed",
+            "docs": [
+              "Tokens moved to the insurance balance (0 for no-show)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "reputation",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SlashKind",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Outlier"
+          },
+          {
+            "name": "NoShow"
           }
         ]
       }
@@ -837,6 +2411,20 @@
           {
             "name": "committed_slot",
             "type": "u64"
+          },
+          {
+            "name": "weight",
+            "docs": [
+              "Weight snapshot taken at commit: stake × reputation / 1000."
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "penalized",
+            "docs": [
+              "Set once slash_member has been applied to this submission."
+            ],
+            "type": "bool"
           }
         ]
       }

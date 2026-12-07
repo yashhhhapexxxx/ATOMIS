@@ -6,9 +6,9 @@ import { fundingRate, markPrice } from "@/chain/math";
 
 export interface Source { url: string; file: string; sha256: string; fetched_at: number; attribution: string }
 export interface Tile {
-  id: string; name: string; kind: "home" | "rent" | "restaurant" | "stay"; unit: string; as_of: string;
+  id: string; name: string; kind: "home" | "rent" | "restaurant" | "stay" | "macro" | "simulated"; unit: string; as_of: string;
   level: number; value: number; mom_pct: number | null; yoy_pct: number | null; yield_bps: number | null;
-  size_rank?: number | null; zillow_level?: number; listings?: number; demand_proxy_pct?: number; note?: string;
+  size_rank?: number | null; max_move_bps?: number; zillow_level?: number; listings?: number; demand_proxy_pct?: number; note?: string;
   source: Record<string, Source>;
   oracle?: {
     values: number[]; sources: string[]; shas: string[]; independent_sources: number; consensus: number;

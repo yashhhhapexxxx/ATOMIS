@@ -1,3 +1,23 @@
+> **Scope update (2026-12-07, after the full build):** the product is **housing perps + prediction markets**, with the Owner Shield attestor kept. The game layer (duels, Guess the Price, XP, Arena, Blinks) and all ZK / zkTLS / Noir work are **removed from scope**. The game program source now lives in `game-archive/blocks_game` (outside the build). Tests: 90 Rust tests pass (oracle 16, perps 29, predict 25, shield 19, end-to-end 1). Keepers and app type-check. Devnet deploy is still pending SOL.
+
+## Current backend status (2026-12-07, supersedes the table below)
+| Area | State |
+|---|---|
+| Oracle (3-of-5, commit-reveal, weighted median, stake, reputation, slashing, 7-day method timelock) | built, tested |
+| Oracle trust | admin cannot write a feed value; only council rounds, `init_feed` at round 0, and `admin_resume` after 24h paused |
+| Perps (rent funding, LP vault, partial liquidation, insurance fund, volatility-based margin, private positions, paused-feed checks, leverage cap read from Opacity) | built, tested |
+| Predict (pm-AMM buy/sell/redeem/void, sealed bets, parlays with reference price and same-slot refusal) | built, tested |
+| Royalty routing: 20% of perps taker fees routed to the shield royalty pool each epoch via a signed CPI (`route_royalties`, keeper job); tested at runtime in `royalty_route.rs` | built, tested |
+| Shield (attestor-signed range commitment, one-click hedge CPI, opacity score, data royalties) | built, tested; attestor service not built |
+| Non-housing index tiles (simulated, labelled SIMULATED) and bundle index | built (indexer) |
+| Arbitrage keeper | built, dry-run by default; cannot execute until RENT perps exist on chain |
+| Keepers | updated for the new layouts (type-checked; not yet run against a validator) |
+| Devnet deploy | pending: admin wallet has 10 SOL, needs more |
+
+**Still open:** devnet deploy; live keeper run against a validator; account migration for existing devnet accounts (layouts changed); Squads multisig; Phoenix LP hedge (roadmap); royalty fee routing from perps; on-chain enforcement of spreads (advisory only).
+
+---
+
 # BLOCKS: Backend, phase by phase
 
 ## ✅ Status update (2026-12-05): 200 housing perps, 3-source oracle, crash recovery, backtest
@@ -163,7 +183,7 @@ Tests (`tests/oracle.ts`): happy path; only 2 reveals → finalize fails; wrong 
 
 ## Phase 3: `blocks_perps` (≈8h, the biggest)
 
-Accounts: `Market`, `Vault` (USDC token account + LP mint), `Position`, `InsuranceFund`.
+Accounts: `Market`, `Vault` (USDC token account + LP mint), `Position`. (`InsuranceFund` is planned, not built.)
 Instructions:
 | Ix | Notes |
 |---|---|
@@ -172,7 +192,7 @@ Instructions:
 | `open_position(side, collateral, lev)` | checks feed fresh, side cap, leverage; stores `commit_hash = sha256(params)` |
 | `close_position` | PnL = size × (mark − entry)/entry ± accrued funding |
 | `crank_funding` | permissionless, every 8h |
-| `liquidate(position)` | permissionless; 25% partial steps; 10% maintenance; 1% fee to liquidator, rest to insurance |
+| `liquidate(position)` | permissionless; 25% partial steps; 10% maintenance; 1% fee to liquidator. No insurance fund yet (planned) |
 
 Math (fixed-point, `i128`, 1e6 scale):
 ```

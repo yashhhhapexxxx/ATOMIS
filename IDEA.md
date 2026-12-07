@@ -1,3 +1,7 @@
+> **Scope update (2026-12-07, after the full build):** the product is **housing perps + prediction markets**, with the Owner Shield attestor kept. The game layer (duels, Guess the Price, XP, Arena, Blinks) and all ZK / zkTLS / Noir work are **removed from scope**. The game program source now lives in `game-archive/blocks_game` (outside the build). Tests: 90 Rust tests pass (oracle 16, perps 29, predict 25, shield 19, end-to-end 1). Keepers and app type-check. Devnet deploy is still pending SOL.
+
+**What we are building now:** Layer 1 housing perps (200 metros + US index, rent funding, LP vault, insurance fund, volatility margin, private positions) and Layer 2 prediction markets (pm-AMM on each print, sealed bets, parlays). Owner Shield stays as an attestor-signed hedge. Non-housing tiles exist as labelled simulated indexes only. Sections below on the game layer and ZK are the original idea and are **not** in scope.
+
 # BLOCKS — "Own the street without buying the building"
 
 A gamified market for property on Solana: housing perps as the base, prediction markets on every index release, private (ZK) positions, and one city map where **every property type** (houses, flats, restaurants, offices, Airbnbs, shops) is a tile you can go long on, short, hedge or bet on.

@@ -5,9 +5,9 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { getOrCreateAssociatedTokenAccount, TOKEN_PROGRAM_ID } from "@solana/spl-token";
-import { sendAndConfirmTransaction, Transaction } from "@solana/web3.js";
-import { admin, BN, connection, councilKeys, feedId, HISTORY_DIR, KEYS_DIR, loadTiles, log, oracle, pda, perps, priorityIx, PRIORITY, PublicKey, readState, sendRetry, sleep, sourceSha, SystemProgram, withFailover, writeState } from "./common";
+import { getOrCreateAssociatedTokenAccount, mintTo, TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { Keypair, sendAndConfirmTransaction, Transaction } from "@solana/web3.js";
+import { admin, BN, connection, councilKeys, ensureInsurance, feedId, HISTORY_DIR, KEYS_DIR, loadTiles, log, MARKET_PARAMS_V2, NO_METHOD_HASH, oracle, pda, perps, priorityIx, PRIORITY, PublicKey, readState, REPLAY_TAG, sendRetry, sleep, sourceSha, SystemProgram, withFailover, writeState } from "./common";
 
 // Salts are written to disk BEFORE committing, so a crash between commit and reveal can resume the round
 // instead of bricking the feed (secret until revealed: kept next to the council keys, git-ignored).
@@ -15,6 +15,37 @@ const SALT_DIR = path.join(KEYS_DIR, "salts");
 const saltFile = (feed: PublicKey, round: number) => path.join(SALT_DIR, `${feed.toBase58()}-${round}.json`);
 
 const THRESHOLD = 3;
+// Demo stake per council member, in the stake mint's raw units (the demo USDC mint, 6 decimals).
+const STAKE_AMOUNT = 1_000_000_000n;
+
+/**
+ * Registers and stakes each council member so its commits are accepted (commit needs an active Member PDA:
+ * register_member, then stake_member >= council.min_stake). Idempotent: members already active are skipped.
+ */
+export async function ensureMembers(members: Keypair[]) {
+  const council: any = await withFailover("fetch council", () => oracle.account.council.fetch(pda.council()));
+  const minStake = BigInt(council.minStake.toString());
+  const amount = STAKE_AMOUNT > minStake ? STAKE_AMOUNT : minStake;
+  const mint = new PublicKey(readState().usdcMint);
+  for (const m of members) {
+    const who = m.publicKey.toBase58().slice(0, 6);
+    const memberState = pda.member(m.publicKey);
+    const st: any = await withFailover("fetch member", () => oracle.account.member.fetch(memberState).catch(() => null));
+    if (st?.active) continue;
+    if (!st) {
+      await withFailover("register_member", () => oracle.methods.registerMember()
+        .accountsPartial({ member: m.publicKey, council: pda.council(), memberState, systemProgram: SystemProgram.programId })
+        .signers([m]).rpc());
+      log(`council ${who} registered`);
+    }
+    const ata = await getOrCreateAssociatedTokenAccount(connection(), admin, mint, m.publicKey);
+    if (ata.amount < amount) await mintTo(connection(), admin, mint, ata.address, admin, amount);
+    await withFailover("stake_member", () => oracle.methods.stakeMember(new BN(amount.toString()))
+      .accountsPartial({ member: m.publicKey, council: pda.council(), memberState, memberToken: ata.address, vault: pda.councilVault(), tokenProgram: TOKEN_PROGRAM_ID })
+      .signers([m]).rpc());
+    log(`council ${who} staked ${Number(amount) / 1e6}`);
+  }
+}
 
 function hashCommit(value: bigint, yieldBps: number, sha: number[], salt: Buffer, member: PublicKey): number[] {
   const v = Buffer.alloc(8); v.writeBigUInt64LE(value);
@@ -63,13 +94,14 @@ export async function publishRound(tile: string, value: bigint | bigint[], yield
   }
 
   if (!resume) {
+    await ensureMembers(members);
     fs.mkdirSync(SALT_DIR, { recursive: true });
     fs.writeFileSync(saltFile(feed, round), JSON.stringify({
       tile, salts: salts.map((x) => x.toString("hex")), vals: vals.map((v) => v.toString()), shas,
     }));
     const commits = await Promise.all(members.map((m, i) => oracle.methods
       .commit(new BN(round), hashCommit(vals[i], yieldBps, shas[i], salts[i], m.publicKey))
-      .accountsPartial({ member: m.publicKey, council, feed, submission: subs[i], systemProgram: SystemProgram.programId })
+      .accountsPartial({ member: m.publicKey, council, feed, memberState: pda.member(m.publicKey), submission: subs[i], systemProgram: SystemProgram.programId })
       .instruction()));
     const commitSig = await send("commit", commits);
     // reveal must land in a later slot than the commit (and be simulated against one): wait for the confirmed slot to pass it
@@ -78,7 +110,7 @@ export async function publishRound(tile: string, value: bigint | bigint[], yield
   }
   const reveals = await Promise.all(members.map((m, i) => oracle.methods
     .reveal(new BN(round), new BN(vals[i].toString()), yieldBps, shas[i], [...salts[i]])
-    .accountsPartial({ member: m.publicKey, council, feed, submission: pda.sub(feed, round, m.publicKey) })
+    .accountsPartial({ member: m.publicKey, council, feed, memberState: pda.member(m.publicKey), submission: pda.sub(feed, round, m.publicKey) })
     .instruction()));
   // a resumed round may already have some reveals on chain: only send the missing ones
   const subData = await oracle.account.submission.fetchMultiple(subs);
@@ -129,7 +161,8 @@ async function live() {
     }
     if (f.paused) {
       // publishing into a paused feed would burn a round per run (markets targeting it could never resolve)
-      log(`${t.id}: PAUSED (>max move) — check the sources, then admin unpause; skipped`);
+      // publish does not force a round into a paused feed; the operator decides (see admin.ts resume)
+      log(`${t.id}: PAUSED (>max move) — check the sources; admin.ts resume after 24h paused; skipped`);
       failed.push(t.id);
       continue;
     }
@@ -169,7 +202,8 @@ async function replay(tile: string, from: string, steps: number, everySec: numbe
   const start = hist.findIndex((h) => h.d >= from);
   if (start < 0) throw new Error(`no history for ${tile} from ${from}`);
   // REPLAY runs on its own feed "R:<tile>" so live feeds keep their real latest value.
-  const rid = `R:${tile}`.slice(0, 16);
+  // A re-run reuses the feed; set REPLAY_TAG (e.g. "2") to get a fresh one (see ensureReplayFeed).
+  const rid = `R${REPLAY_TAG}:${tile}`.slice(0, 16);
   await ensureReplayFeed(rid, hist[start]);
   log(`REPLAY ${rid}: ${hist[start].d} → ${hist[Math.min(start + steps - 1, hist.length - 1)].d} (real data)`);
   for (let i = start + 1; i < Math.min(start + steps, hist.length); i++) {
@@ -185,15 +219,13 @@ async function ensureReplayFeed(rid: string, first: { d: string; v: number; yiel
   const feed = pda.feed(rid);
   const conn = connection();
   if (!(await conn.getAccountInfo(feed))) {
-    await oracle.methods.initFeed(feedId(rid), new BN(Math.round(first.v * 1e6).toString()), first.yield_bps ?? 0, 500, new BN(120 * 86400))
+    await oracle.methods.initFeed(feedId(rid), new BN(Math.round(first.v * 1e6).toString()), first.yield_bps ?? 0, 500, new BN(120 * 86400), NO_METHOD_HASH)
       .accountsPartial({ admin: admin.publicKey, council: pda.council(), feed, systemProgram: SystemProgram.programId }).rpc();
     log(`replay feed ${rid} starts at ${first.d} = ${first.v}`);
   } else {
-    // re-run (rehearsal, then the live demo): reset the baseline to the start month, otherwise the first
-    // step jumps from the last run's end value, trips the 5% max-move and pauses the replay feed
-    await oracle.methods.unpause(new BN(Math.round(first.v * 1e6).toString()), first.yield_bps ?? 0)
-      .accountsPartial({ admin: admin.publicKey, council: pda.council(), feed }).rpc();
-    log(`replay feed ${rid} reset to ${first.d} = ${first.v}`);
+    // An existing feed keeps its last value: the first step may trip the 5% max move and pause it (no unpause
+    // instruction any more). For a clean re-run use a new REPLAY_TAG.
+    log(`replay feed ${rid} exists: continuing from its last value (set REPLAY_TAG for a fresh feed)`);
   }
   const market = pda.market(feed);
   const st = readState();
@@ -201,8 +233,9 @@ async function ensureReplayFeed(rid: string, first: { d: string; v: number; yiel
     const usdc = new PublicKey(st.usdcMint);
     const ata = (await getOrCreateAssociatedTokenAccount(conn, admin, usdc, admin.publicKey)).address;
     await perps.methods.initMarket({
-      kappaBps: 200, iotaBps: 0, gammaBps: 0, usdcRateBps: 400, skewPremiumBps: 50,
+      kappaBps: 200, iotaBps: 0, gammaBps: 0, usdcRateBps: 380, skewPremiumBps: 50,
       maxLeverage: 5, oiCapSide: new BN(250_000 * 1e6), fundingIntervalSecs: new BN(Number(process.env.REPLAY_FUNDING_SECS ?? 60)),
+      ...MARKET_PARAMS_V2,
     }).accountsPartial({ admin: admin.publicKey, feed, usdcMint: usdc, market, vault: pda.vault(market), tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId }).rpc();
     await perps.methods.depositLp(new BN(100_000 * 1e6)).accountsPartial({
       owner: admin.publicKey, market, feed, vault: pda.vault(market), lp: pda.lp(market, admin.publicKey), userUsdc: ata,
@@ -210,6 +243,8 @@ async function ensureReplayFeed(rid: string, first: { d: string; v: number; yiel
     }).rpc();
     log(`replay perp market for ${rid} (funding every ${process.env.REPLAY_FUNDING_SECS ?? 60}s)`);
   }
+  // liquidations need the market's insurance fund (once per market; also for markets created before this)
+  if (st.usdcMint && (await conn.getAccountInfo(market))) await ensureInsurance(market, new PublicKey(st.usdcMint));
 }
 
 if (require.main === module) {

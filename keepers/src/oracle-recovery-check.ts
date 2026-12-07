@@ -6,8 +6,8 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { admin, BN, connection, councilKeys, feedId, KEYS_DIR, log, oracle, pda, SystemProgram } from "./common";
-import { publishRound } from "./publish";
+import { admin, BN, connection, councilKeys, feedId, KEYS_DIR, log, NO_METHOD_HASH, oracle, pda, SystemProgram } from "./common";
+import { ensureMembers, publishRound } from "./publish";
 
 const TILE = "T:RECOVERY";
 const fail = (m: string) => { throw new Error(`❌ ${m}`); };
@@ -15,6 +15,7 @@ const fail = (m: string) => { throw new Error(`❌ ${m}`); };
 async function commitOnly(round: number, value: bigint, saveSalts: boolean) {
   const feed = pda.feed(TILE);
   const members = councilKeys().slice(0, 3);
+  await ensureMembers(members);
   const sha = [...Buffer.alloc(32, 7)];
   const salts = members.map(() => crypto.randomBytes(32));
   for (let i = 0; i < 3; i++) {
@@ -23,7 +24,7 @@ async function commitOnly(round: number, value: bigint, saveSalts: boolean) {
     const y = Buffer.alloc(4); y.writeUInt32LE(500);
     const h = [...crypto.createHash("sha256").update(Buffer.concat([v, y, Buffer.from(sha), salts[i], m.publicKey.toBuffer()])).digest()];
     await oracle.methods.commit(new BN(round), h)
-      .accountsPartial({ member: m.publicKey, council: pda.council(), feed, submission: pda.sub(feed, round, m.publicKey), systemProgram: SystemProgram.programId })
+      .accountsPartial({ member: m.publicKey, council: pda.council(), feed, memberState: pda.member(m.publicKey), submission: pda.sub(feed, round, m.publicKey), systemProgram: SystemProgram.programId })
       .signers([m]).rpc();
   }
   if (saveSalts) {
@@ -38,7 +39,7 @@ async function commitOnly(round: number, value: bigint, saveSalts: boolean) {
 async function main() {
   const feed = pda.feed(TILE);
   if (!(await connection().getAccountInfo(feed))) {
-    await oracle.methods.initFeed(feedId(TILE), new BN(100_000_000), 500, 500, new BN(120 * 86400))
+    await oracle.methods.initFeed(feedId(TILE), new BN(100_000_000), 500, 500, new BN(120 * 86400), NO_METHOD_HASH)
       .accountsPartial({ admin: admin.publicKey, council: pda.council(), feed, systemProgram: SystemProgram.programId }).rpc();
   }
   let f: any = await oracle.account.feed.fetch(feed);

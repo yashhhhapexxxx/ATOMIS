@@ -1,0 +1,35 @@
+{
+  "_note": "SIMULATED tiles. Seeded random walks with seasonality. NOT market data. Change the seed to get a different (still deterministic) path.",
+  "seed": "blocks-simulated-v1",
+  "start": "2016-01",
+  "end": "2026-10",
+  "tiles": {
+    "LISBON-RESTAURANT": {
+      "name": "Lisbon restaurant foot-traffic index (SIMULATED)",
+      "sector": "restaurant",
+      "unit": "index (2016-01 = 100)",
+      "base": 100,
+      "drift_pct_yr": 3.0,
+      "vol_pct_mo": 2.2,
+      "season_amp_pct": 10,
+      "peak_month": 7
+    },
+    "NYC-OFFICE": {
+      "name": "New York office occupancy index (SIMULATED)",
+      "sector": "office",
+      "unit": "index (2016-01 = 100)",
+      "base": 100,
+      "drift_pct_yr": -0.5,
+      "vol_pct_mo": 1.2,
+      "season_amp_pct": 2,
+      "peak_month": 10
+    },
+    "LISBON-AIRBNB": {
+      "name": "Lisbon Airbnb occupancy x nightly rate index (SIMULATED)",
+      "sector": "airbnb",
+      "unit": "EUR per available night (index level, SIMULATED)",
+      "occupancy": {"base": 0.62, "vol_pct_mo": 3.0, "season_amp_pct": 25, "peak_month": 8, "min": 0.05, "max": 0.98},
+      "rate": {"base": 110, "drift_pct_yr": 4.0, "vol_pct_mo": 2.0, "season_amp_pct": 15, "peak_month": 7}
+    }
+  }
+}

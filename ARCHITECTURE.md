@@ -1,3 +1,7 @@
+> **Scope update (2026-12-07, after the full build):** the product is **housing perps + prediction markets**, with the Owner Shield attestor kept. The game layer (duels, Guess the Price, XP, Arena, Blinks) and all ZK / zkTLS / Noir work are **removed from scope**. The game program source now lives in `game-archive/blocks_game` (outside the build). Tests: 90 Rust tests pass (oracle 16, perps 29, predict 25, shield 19, end-to-end 1). Keepers and app type-check. Devnet deploy is still pending SOL.
+
+Sections 3.4 (`blocks_game`), the ZK prover rows, and the Noir/Groth16 parts of the diagram describe removed scope. The trust table in section 6 was corrected on 2026-12-07: the admin cannot write feed values.
+
 # BLOCKS: Architecture
 
 Product idea: see `IDEA.md`. This file says **how the system is built**: every component, the data it uses, and how the parts connect.
@@ -75,7 +79,7 @@ Core principle: **every number on screen comes from a real public dataset**, rep
 - **Funding every 8h** (papers 02, 03):
   `f = clamp-adjusted[ κ·(mark − index)/index ] − (rental_yield − usdc_rate)/1095`
   Longs **receive** the rental yield; the premium term pulls the mark back to the index.
-- Liquidation: partial (25% steps), 10% maintenance margin, insurance fund from fees.
+- Liquidation: partial (25% steps), 10% maintenance margin. No insurance fund is built yet; losses beyond collateral are absorbed by LP NAV.
 - Side OI caps, plus a fee rebate ("contrarian bonus") for the less popular side.
 
 ### 3.3 `blocks_predict` (pm-AMM)
@@ -114,7 +118,7 @@ Next.js + Tailwind + Pixi.js (isometric map). Wallet: Solflare via wallet-adapte
 ## 6. Trust table (shown in-app, paper 13)
 | Party | Trusted for | Can't |
 |---|---|---|
-| Council (3 of 5) | index value | move funds, change LP accounting |
+| Council (3 of 5) | index value. A bad value can liquidate positions and move LP NAV | move funds directly |
+| Admin key (devnet: one key, not a multisig yet) | parameters, pause/unpause, and unpause with any value it sets, which can liquidate anyone | move user funds directly. Squads multisig and timelock are planned, not built |
 | Keepers | liveness only | liquidate a healthy position |
-| Prover/client | nothing, proofs are verified on-chain | fake a range |
-| Admin multisig (Squads) | parameters, with a timelock | touch user funds |
+| Owner range proof | nothing on-chain yet. An attestor checks the range off-chain; an on-chain ZK verifier is planned | fake a range (only if the attestor is honest) |

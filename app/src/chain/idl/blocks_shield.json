@@ -8,6 +8,373 @@
   },
   "instructions": [
     {
+      "name": "apply_opacity",
+      "docs": [
+        "Permissionless: re-derives score, leverage cap and spread for a feed and emits OpacityUpdated.",
+        "",
+        "The leverage cap is only STORED on the Opacity account. Enforcing it in blocks_perps would",
+        "need either (a) `set_params` to accept a CPI signer that shield can control (e.g. make the",
+        "market admin a shield PDA, or add an `apply_leverage_cap` ix that takes a signed",
+        "`Opacity` account and writes `max_leverage`), or (b) a `max_leverage` check in",
+        "`open_position` that reads the Opacity PDA. Neither is done here (perps is out of scope)."
+      ],
+      "discriminator": [
+        218,
+        148,
+        99,
+        11,
+        125,
+        80,
+        17,
+        253
+      ],
+      "accounts": [
+        {
+          "name": "feed"
+        },
+        {
+          "name": "opacity",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  112,
+                  97,
+                  99,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "feed"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim_royalties",
+      "docs": [
+        "Permissionless to call, but the owner must sign. Pays the owner's share of a closed epoch:",
+        "floor(epoch funded × owner count / epoch total submissions). Once per owner per epoch."
+      ],
+      "discriminator": [
+        238,
+        21,
+        168,
+        30,
+        248,
+        242,
+        60,
+        166
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "contributor"
+          ]
+        },
+        {
+          "name": "feed",
+          "relations": [
+            "contributor"
+          ]
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  121,
+                  97,
+                  108,
+                  116,
+                  121,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "feed"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  121,
+                  97,
+                  108,
+                  116,
+                  121,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "feed"
+              }
+            ]
+          }
+        },
+        {
+          "name": "contributor",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  116,
+                  114,
+                  105,
+                  98,
+                  117,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "feed"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "arg",
+                "path": "epoch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "epoch_totals",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  112,
+                  111,
+                  99,
+                  104,
+                  95,
+                  116,
+                  111,
+                  116,
+                  97,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "feed"
+              },
+              {
+                "kind": "arg",
+                "path": "epoch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "epoch",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "fund_royalties",
+      "docs": [
+        "Permissionless: any signer adds USDC to a feed's royalty vault. Funds go into the",
+        "current epoch's bucket (`epoch` must be the current epoch), so they are only claimable",
+        "once that epoch has closed. Routing perps fees here is a later integration (not done)."
+      ],
+      "discriminator": [
+        67,
+        83,
+        117,
+        105,
+        193,
+        62,
+        179,
+        109
+      ],
+      "accounts": [
+        {
+          "name": "funder",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "feed"
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  121,
+                  97,
+                  108,
+                  116,
+                  121,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "feed"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  121,
+                  97,
+                  108,
+                  116,
+                  121,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "feed"
+              }
+            ]
+          }
+        },
+        {
+          "name": "funder_usdc",
+          "writable": true
+        },
+        {
+          "name": "epoch_totals",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  112,
+                  111,
+                  99,
+                  104,
+                  95,
+                  116,
+                  111,
+                  116,
+                  97,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "feed"
+              },
+              {
+                "kind": "arg",
+                "path": "epoch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "epoch",
+          "type": "u32"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "init_config",
       "discriminator": [
         23,
@@ -62,6 +429,169 @@
           "type": "pubkey"
         }
       ]
+    },
+    {
+      "name": "init_opacity",
+      "docs": [
+        "Permissionless: creates the Opacity account for a feed at the fully opaque default",
+        "(0 proven submissions, score 10000). Fails if it already exists."
+      ],
+      "discriminator": [
+        209,
+        214,
+        119,
+        73,
+        67,
+        117,
+        32,
+        127
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "feed"
+        },
+        {
+          "name": "opacity",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  112,
+                  97,
+                  99,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "feed"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "init_royalty_pool",
+      "docs": [
+        "Permissionless: creates the royalty pool for a feed and its USDC vault. The USDC mint is",
+        "taken from the feed's perps Market, so the pool can only hold the market's collateral mint."
+      ],
+      "discriminator": [
+        163,
+        84,
+        219,
+        193,
+        109,
+        119,
+        4,
+        152
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "feed",
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "market",
+          "docs": [
+            "The feed's perps market; supplies the USDC mint for the vault."
+          ]
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  121,
+                  97,
+                  108,
+                  116,
+                  121,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "feed"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  121,
+                  97,
+                  108,
+                  116,
+                  121,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "feed"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
     },
     {
       "name": "open_shield",
@@ -337,7 +867,10 @@
     {
       "name": "submit_data",
       "docs": [
-        "A proven owner adds one attested data point (e.g. monthly rent) for this tile."
+        "A proven owner adds one attested data point (e.g. monthly rent) for this tile.",
+        "Also counts it as a proven submission on the tile's Opacity account (created on first use).",
+        "`epoch` must be the current royalty epoch (see `epoch_of`); it selects the Contributor and",
+        "EpochTotals accounts that this submission counts toward."
       ],
       "discriminator": [
         20,
@@ -445,6 +978,102 @@
           }
         },
         {
+          "name": "contributor",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  116,
+                  114,
+                  105,
+                  98,
+                  117,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "proof.feed",
+                "account": "OwnerProof"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "arg",
+                "path": "epoch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "epoch_totals",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  112,
+                  111,
+                  99,
+                  104,
+                  95,
+                  116,
+                  111,
+                  116,
+                  97,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "proof.feed",
+                "account": "OwnerProof"
+              },
+              {
+                "kind": "arg",
+                "path": "epoch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "opacity",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  112,
+                  97,
+                  99,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "proof.feed",
+                "account": "OwnerProof"
+              }
+            ]
+          }
+        },
+        {
           "name": "system_program",
           "address": "11111111111111111111111111111111"
         }
@@ -462,11 +1091,28 @@
               32
             ]
           }
+        },
+        {
+          "name": "epoch",
+          "type": "u32"
         }
       ]
     }
   ],
   "accounts": [
+    {
+      "name": "Contributor",
+      "discriminator": [
+        222,
+        222,
+        255,
+        212,
+        133,
+        49,
+        27,
+        93
+      ]
+    },
     {
       "name": "DataPoint",
       "discriminator": [
@@ -478,6 +1124,19 @@
         209,
         185,
         166
+      ]
+    },
+    {
+      "name": "EpochTotals",
+      "discriminator": [
+        204,
+        208,
+        136,
+        126,
+        55,
+        132,
+        217,
+        156
       ]
     },
     {
@@ -494,6 +1153,19 @@
       ]
     },
     {
+      "name": "Opacity",
+      "discriminator": [
+        211,
+        173,
+        196,
+        88,
+        20,
+        71,
+        49,
+        112
+      ]
+    },
+    {
       "name": "OwnerProof",
       "discriminator": [
         34,
@@ -504,6 +1176,19 @@
         211,
         49,
         139
+      ]
+    },
+    {
+      "name": "RoyaltyPool",
+      "discriminator": [
+        234,
+        117,
+        52,
+        89,
+        22,
+        106,
+        183,
+        13
       ]
     },
     {
@@ -522,6 +1207,19 @@
   ],
   "events": [
     {
+      "name": "OpacityUpdated",
+      "discriminator": [
+        85,
+        38,
+        38,
+        243,
+        44,
+        134,
+        224,
+        126
+      ]
+    },
+    {
       "name": "OwnerProven",
       "discriminator": [
         174,
@@ -532,6 +1230,32 @@
         116,
         244,
         16
+      ]
+    },
+    {
+      "name": "RoyaltyClaimed",
+      "discriminator": [
+        159,
+        50,
+        182,
+        139,
+        127,
+        230,
+        105,
+        189
+      ]
+    },
+    {
+      "name": "RoyaltyFunded",
+      "discriminator": [
+        1,
+        97,
+        27,
+        231,
+        56,
+        138,
+        53,
+        245
       ]
     },
     {
@@ -558,9 +1282,90 @@
       "code": 6001,
       "name": "BadRange",
       "msg": "Bad range or ratio"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidFeed",
+      "msg": "Opacity account does not belong to this feed"
+    },
+    {
+      "code": 6003,
+      "name": "Overflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6004,
+      "name": "WrongEpoch",
+      "msg": "Epoch argument is not the current epoch"
+    },
+    {
+      "code": 6005,
+      "name": "EpochNotClosed",
+      "msg": "Epoch is not closed yet"
+    },
+    {
+      "code": 6006,
+      "name": "AlreadyClaimed",
+      "msg": "Royalties for this epoch were already claimed"
+    },
+    {
+      "code": 6007,
+      "name": "NothingToClaim",
+      "msg": "Nothing to claim"
+    },
+    {
+      "code": 6008,
+      "name": "ZeroAmount",
+      "msg": "Amount must be greater than zero"
+    },
+    {
+      "code": 6009,
+      "name": "InvalidTotals",
+      "msg": "Epoch totals are inconsistent"
     }
   ],
   "types": [
+    {
+      "name": "Contributor",
+      "docs": [
+        "One owner's submissions for one feed in one epoch, PDA [\"contributor\", feed, owner, epoch_le]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "epoch",
+            "type": "u32"
+          },
+          {
+            "name": "count",
+            "docs": [
+              "Accepted submissions by this owner in this epoch."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "claimed",
+            "docs": [
+              "Set once the owner has claimed this epoch's royalties."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
     {
       "name": "DataPoint",
       "type": {
@@ -586,6 +1391,43 @@
                 32
               ]
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "EpochTotals",
+      "docs": [
+        "Per-feed, per-epoch totals, PDA [\"epoch_totals\", feed, epoch_le]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          },
+          {
+            "name": "epoch",
+            "type": "u32"
+          },
+          {
+            "name": "total_submissions",
+            "docs": [
+              "Sum of all Contributor counts for this epoch."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "funded",
+            "docs": [
+              "USDC funded during this epoch (fixed once the epoch closes)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
           }
         ]
       }
@@ -681,6 +1523,25 @@
                 16
               ]
             }
+          },
+          {
+            "name": "method_hash",
+            "docs": [
+              "Hash of the published methodology document. Changed only by execute_method."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "paused_at",
+            "docs": [
+              "Unix time the current pause started (0 when not paused). Used by admin_resume."
+            ],
+            "type": "i64"
           }
         ]
       }
@@ -813,6 +1674,54 @@
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "vol_obs",
+            "docs": [
+              "Ring buffer of the last VOL_WINDOW feed values (one per round). Index `vol_head` is next to write."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                30
+              ]
+            }
+          },
+          {
+            "name": "vol_count",
+            "docs": [
+              "Number of valid entries in `vol_obs`, saturating at VOL_WINDOW."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "vol_head",
+            "docs": [
+              "Next write index into `vol_obs`."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "vol_last_round",
+            "docs": [
+              "Feed round of the most recent entry, used to detect a round change."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "leverage_cap",
+            "docs": [
+              "Leverage cap last synced from blocks_shield's Opacity. Enforced cap = min(params.max_leverage, this).",
+              "Starts at params.max_leverage. Only `sync_leverage_cap` writes it. Use `enforced_leverage_cap` to read."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "fees_accrued",
+            "docs": [
+              "Taker fees collected since the last `route_royalties`. Routing takes ROYALTY_SHARE_BPS of this."
+            ],
+            "type": "u64"
           }
         ]
       }
@@ -853,6 +1762,120 @@
           {
             "name": "funding_interval_secs",
             "type": "i64"
+          },
+          {
+            "name": "insurance_share_bps",
+            "docs": [
+              "Share of every liquidation fee routed into the insurance fund, bps. Rest goes to the keeper."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "vol_base_bps",
+            "docs": [
+              "Maintenance margin at σ = 0, bps."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "vol_k",
+            "docs": [
+              "Maintenance bps added per whole vol point (σ_annual_bps / 100)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "vol_min_bps",
+            "docs": [
+              "Floor for dynamic maintenance margin, bps."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "vol_max_bps",
+            "docs": [
+              "Ceiling for dynamic maintenance margin, bps. Must be ≤ 5000 so initial margin ≤ 100%."
+            ],
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Opacity",
+      "docs": [
+        "Per-tile opacity state, PDA [\"opacity\", feed]. Score rule: see module docs."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          },
+          {
+            "name": "proven_submissions",
+            "docs": [
+              "Accepted owner submissions for this tile (incremented by submit_data)."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "score_bps",
+            "docs": [
+              "0–10000, higher = more opaque (worse)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "leverage_cap",
+            "docs": [
+              "Max leverage allowed on this tile (stored; not yet enforced on-chain)."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "spread_bps",
+            "docs": [
+              "Advisory spread, score_bps / 100 (0–100 bps)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "last_update_ts",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OpacityUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          },
+          {
+            "name": "proven_submissions",
+            "type": "u32"
+          },
+          {
+            "name": "score_bps",
+            "type": "u16"
+          },
+          {
+            "name": "leverage_cap",
+            "type": "u8"
+          },
+          {
+            "name": "spread_bps",
+            "type": "u16"
           }
         ]
       }
@@ -936,6 +1959,99 @@
           {
             "name": "hi",
             "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoyaltyClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "epoch",
+            "type": "u32"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoyaltyFunded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          },
+          {
+            "name": "funder",
+            "type": "pubkey"
+          },
+          {
+            "name": "epoch",
+            "type": "u32"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "total_funded",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoyaltyPool",
+      "docs": [
+        "Per-feed royalty pool, PDA [\"royalty_pool\", feed]. Its vault is PDA [\"royalty_vault\", feed]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed",
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "docs": [
+              "USDC mint of the feed's perps market (vault mint)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "total_funded",
+            "type": "u64"
+          },
+          {
+            "name": "total_claimed",
+            "type": "u64"
+          },
+          {
+            "name": "epoch",
+            "docs": [
+              "Last epoch the pool was funded or claimed in."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
           }
         ]
       }

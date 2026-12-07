@@ -6,7 +6,7 @@ import { leff, priceYes } from "@/chain/math";
 export interface PmView {
   key: string; feed: string; vault: string; roundTarget: number; strikeBps: number; expiryTs: number; refValue: number;
   l: number; d: number; pYes: number; yesOut: number; noOut: number; volume: number;
-  resolved: boolean; outcomeYes: boolean; resolvedValue: number;
+  resolved: boolean; outcomeYes: boolean; resolvedValue: number; voided: boolean;
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -24,7 +24,7 @@ export const usePmMarkets = () => useQuery({
         strikeBps: num(m.strikeBps), expiryTs: num(m.expiryTs), refValue: fx(m.refValue), l, d,
         pYes: m.resolved ? (m.outcomeYes ? 1 : 0) : priceYes(d, leff(l, num(m.expiryTs) - now)),
         yesOut: fx(m.yesOut), noOut: fx(m.noOut), volume: fx(m.volume),
-        resolved: m.resolved, outcomeYes: m.outcomeYes, resolvedValue: fx(m.resolvedValue),
+        resolved: m.resolved, outcomeYes: m.outcomeYes, resolvedValue: fx(m.resolvedValue), voided: !!m.voided,
       };
     });
   },

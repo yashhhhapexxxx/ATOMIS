@@ -1,3 +1,7 @@
+> **Scope update (2026-12-07, after the full build):** the product is **housing perps + prediction markets**, with the Owner Shield attestor kept. The game layer (duels, Guess the Price, XP, Arena, Blinks) and all ZK / zkTLS / Noir work are **removed from scope**. The game program source now lives in `game-archive/blocks_game` (outside the build). Tests: 90 Rust tests pass (oracle 16, perps 29, predict 25, shield 19, end-to-end 1). Keepers and app type-check. Devnet deploy is still pending SOL.
+
+Replace any `unpause` command with `admin.ts resume <TILE>`: it takes no value and only works after a feed has been paused for 24 hours. A feed paused by a large move otherwise resumes when a council round produces an in-bound value.
+
 # Runbook: operating BLOCKS
 
 ## Local: start the chain and run every test (≈18 min)
@@ -45,7 +49,7 @@ npx tsx src/scenario.ts report
 ```bash
 cd ~/LARP/keepers
 npx tsx src/admin.ts status                    # paused feeds, half-finished rounds
-npx tsx src/admin.ts unpause SF-HOME           # a >5% move paused it: check the sources, then accept the value
+npx tsx src/admin.ts resume SF-HOME             # after 24h paused: value unchanged; otherwise wait for a council round
 npx tsx src/admin.ts abort SF-HOME             # stuck round whose salts were lost
 npx tsx src/admin.ts set-members               # council keys lost or rotated
 ```

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTiles } from "@/lib/data";
 import { animate, motion, useInView, useReducedMotion } from "framer-motion";
 import { MIAMI_SERIES } from "./transparency/data";
 
@@ -53,13 +54,15 @@ function CountUp({ to, run, reduce }: { to: number; run: boolean; reduce: boolea
 }
 
 const STATS = [
-  { k: "210", v: "feeds" },
+  { k: "FEEDS", v: "feeds" },
   { k: "3-of-5", v: "council commit–reveal" },
   { k: "sha256", v: "of every source file on-chain" },
-  { k: "ZK", v: "owner home values stay private: range proof only" },
+  { k: "Attested", v: "owner home values stay off-chain: value range only" },
 ];
 
 export default function Transparency() {
+  // live count from the indexer data, so the number never goes stale
+  const feedCount = useTiles().data?.tiles.length;
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.35 });
   const reduce = !!useReducedMotion();
@@ -105,8 +108,8 @@ export default function Transparency() {
           </a>
           <ul className="mt-10 grid w-full max-w-[640px] grid-cols-2 sm:grid-cols-4 gap-4 border-t border-white/25 pt-6 text-white">
             {STATS.map((s) => (
-              <li key={s.k} className="flex flex-col items-center gap-1">
-                <span className="text-[22px] font-light leading-none">{s.k}</span>
+              <li key={s.v} className="flex flex-col items-center gap-1">
+                <span className="text-[22px] font-light leading-none">{s.k === "FEEDS" ? (feedCount ? String(feedCount) : "200+") : s.k}</span>
                 <span className="text-[11px] uppercase leading-snug tracking-[1.2px] text-white/75">{s.v}</span>
               </li>
             ))}

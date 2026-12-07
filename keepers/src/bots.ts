@@ -13,7 +13,7 @@ import path from "node:path";
 import fs from "node:fs";
 import {
   admin, BN, connection, cu, Keypair, KEYS_DIR, loadKeypair, loadTiles, log, pda, perps, predict, PERP_TILES,
-  PublicKey, readState, sleep, SystemProgram, writeState,
+  PublicKey, readState, sleep, SystemProgram, writeState, openWithin,
 } from "./common";
 
 const STRATS = ["momentum", "contrarian", "hedger"] as const;
@@ -45,8 +45,8 @@ async function tradePerp(bot: Keypair, ata: PublicKey, tileId: string, isLong: b
     await perps.methods.closePosition().accountsPartial(accts).signers([bot]).rpc();
     log(`[bot] close ${isLong ? "long" : "short"} ${tileId}`);
   } else {
-    await perps.methods.openPosition(isLong, new BN(collateral * 1e6), lev).accountsPartial(accts).signers([bot]).rpc();
-    log(`[bot] open ${isLong ? "LONG" : "SHORT"} ${tileId} $${collateral} × ${lev}`);
+    const used = await openWithin(lev, (l) => perps.methods.openPosition(isLong, new BN(collateral * 1e6), l).accountsPartial(accts).signers([bot]).rpc());
+    log(`[bot] open ${isLong ? "LONG" : "SHORT"} ${tileId} $${collateral} × ${used}${used < lev ? ` (capped from ${lev} by volatility margin)` : ""}`);
   }
 }
 

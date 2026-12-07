@@ -576,10 +576,6 @@ export type BlocksGame = {
       ],
       "args": [
         {
-          "name": "worldAuthority",
-          "type": "pubkey"
-        },
-        {
           "name": "season",
           "type": "u16"
         }
@@ -707,7 +703,9 @@ export type BlocksGame = {
     {
       "name": "scoreGuess",
       "docs": [
-        "Permissionless once the oracle reaches the round. XP = 200 at 0% error, 0 at ≥ 2% error."
+        "Permissionless once the oracle reaches the round.",
+        "XP only for beating the naive baseline (last month's value): 1 XP per bp of improvement, max 200.",
+        "Guessing \"same as last month\" earns 0 XP."
       ],
       "discriminator": [
         128,
@@ -743,96 +741,6 @@ export type BlocksGame = {
         }
       ],
       "args": []
-    },
-    {
-      "name": "setWorldId",
-      "docs": [
-        "Called by the backend after it verified a World ID proof with World's API.",
-        "One nullifier per player; the nullifier PDA makes reuse across wallets impossible."
-      ],
-      "discriminator": [
-        247,
-        5,
-        211,
-        217,
-        250,
-        73,
-        160,
-        109
-      ],
-      "accounts": [
-        {
-          "name": "worldAuthority",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "player",
-          "writable": true
-        },
-        {
-          "name": "nullifierLock",
-          "docs": [
-            "Exists once per nullifier → the same human can't verify a second wallet."
-          ],
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  110,
-                  117,
-                  108,
-                  108,
-                  105,
-                  102,
-                  105,
-                  101,
-                  114
-                ]
-              },
-              {
-                "kind": "arg",
-                "path": "nullifier"
-              }
-            ]
-          }
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "nullifier",
-          "type": {
-            "array": [
-              "u8",
-              32
-            ]
-          }
-        }
-      ]
     },
     {
       "name": "settleDuel",
@@ -971,19 +879,6 @@ export type BlocksGame = {
       ]
     },
     {
-      "name": "nullifierLock",
-      "discriminator": [
-        64,
-        82,
-        110,
-        116,
-        60,
-        77,
-        142,
-        186
-      ]
-    },
-    {
       "name": "player",
       "discriminator": [
         205,
@@ -1046,21 +941,16 @@ export type BlocksGame = {
     },
     {
       "code": 6001,
-      "name": "alreadyVerified",
-      "msg": "Already World ID verified"
-    },
-    {
-      "code": 6002,
       "name": "badParams",
       "msg": "Bad parameters"
     },
     {
-      "code": 6003,
+      "code": 6002,
       "name": "closed",
       "msg": "Closed"
     },
     {
-      "code": 6004,
+      "code": 6003,
       "name": "notReady",
       "msg": "Not ready yet"
     }
@@ -1073,10 +963,6 @@ export type BlocksGame = {
         "fields": [
           {
             "name": "admin",
-            "type": "pubkey"
-          },
-          {
-            "name": "worldAuthority",
             "type": "pubkey"
           },
           {
@@ -1273,6 +1159,18 @@ export type BlocksGame = {
                 16
               ]
             }
+          },
+          {
+            "name": "methodHash",
+            "docs": [
+              "Hash of the published methodology document. Changed only by execute_method."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
           }
         ]
       }
@@ -1398,18 +1296,6 @@ export type BlocksGame = {
       }
     },
     {
-      "name": "nullifierLock",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "player",
-            "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
       "name": "player",
       "type": {
         "kind": "struct",
@@ -1430,17 +1316,6 @@ export type BlocksGame = {
           {
             "name": "season",
             "type": "u16"
-          },
-          {
-            "name": "worldNullifier",
-            "type": {
-              "option": {
-                "array": [
-                  "u8",
-                  32
-                ]
-              }
-            }
           },
           {
             "name": "isBot",
@@ -1566,6 +1441,27 @@ export type BlocksGame = {
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "voided",
+            "docs": [
+              "set by void_market: every share redeems at $0.50"
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "lastTradeSlot",
+            "docs": [
+              "slot of the last buy/sell. Parlays refuse legs priced in the same slot as a trade (P3)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "sealedDeposits",
+            "docs": [
+              "escrowed deposits of sealed bets not yet revealed or refunded. Liability, not collateral."
+            ],
+            "type": "u64"
           }
         ]
       }

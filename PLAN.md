@@ -1,3 +1,7 @@
+> **Scope update (2026-12-07, after the full build):** the product is **housing perps + prediction markets**, with the Owner Shield attestor kept. The game layer (duels, Guess the Price, XP, Arena, Blinks) and all ZK / zkTLS / Noir work are **removed from scope**. The game program source now lives in `game-archive/blocks_game` (outside the build). Tests: 90 Rust tests pass (oracle 16, perps 29, predict 25, shield 19, end-to-end 1). Keepers and app type-check. Devnet deploy is still pending SOL.
+
+The hackathon-day plan below (D1–D5, game, MagicBlock, Noir) is historical. The current build plan is in `BACKEND.md` (current status) and `WORKFLOW.md`.
+
 # BLOCKS: Build plan and sponsor integrations
 
 **Deadline:** Tue Dec 8, 4:00pm ET = **Wed Dec 9, 2:30am IST**. Today is Thu Dec 4.

@@ -105,7 +105,7 @@ export default function ClosingCta() {
             </Link>
           </div>
           <p className="mt-5 text-xs uppercase tracking-[1.4px] text-white/60">
-            Private by design · owners prove a value range with a ZK range proof · the home&apos;s price never goes on-chain
+            Private by design · owners are verified by an attestor · only a value range goes on-chain, never the home&apos;s price
           </p>
         </div>
       </div>

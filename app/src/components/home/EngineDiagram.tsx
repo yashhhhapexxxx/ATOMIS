@@ -52,7 +52,7 @@ function HexStrip() {
 }
 
 const ENGINES = [
-  { n: "01", title: "Rent carry", Strip: RentStrip, cap: "Funding pays longs the city's rent yield minus the cash rate · Miami +2.65%/yr net" },
+  { n: "01", title: "Rent carry", Strip: RentStrip, cap: "Funding pays longs the city's rent yield minus the cash rate · Miami +2.85%/yr net" },
   { n: "02", title: "Contrarian premium", Strip: SkewStrip, cap: "Crowded side pays up to ~11%/yr · smaller side trades fee-free" },
   { n: "03", title: "Print markets (pm-AMM)", Strip: HexStrip, cap: "2 prediction markets per city on every data release · 416 per cycle" },
 ];

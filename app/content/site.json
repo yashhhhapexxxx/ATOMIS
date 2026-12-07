@@ -9,8 +9,8 @@
       "href": "/overview"
     },
     {
-      "label": "Perps",
-      "href": "/perps"
+      "label": "Markets",
+      "href": "/markets"
     },
     {
       "label": "Predictions",
@@ -23,15 +23,15 @@
   ],
   "navCta": {
     "label": "Launch app",
-    "href": "/perps"
+    "href": "/markets"
   },
   "hero": {
     "headline": "Explainable Returns",
     "headlineAccent": "in Real-time",
-    "subtitle": "At Atomis, we build institutional-grade housing-market tooling for onchain assets, bringing accessibility to a new generation of yield. We help you understand what you're investing in, why you're making or losing money, and how to get your cash back.",
+    "subtitle": "Trade US home prices, rents and everyday prices as on-chain perpetuals, and earn the rent while you hold. We show you what you own, why you're making or losing money, and how to get your cash back.",
     "primaryCta": {
-      "label": "Request a demo",
-      "href": "/perps"
+      "label": "Start trading",
+      "href": "/markets"
     },
     "secondaryCta": {
       "label": "Explore the market",

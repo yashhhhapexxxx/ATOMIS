@@ -12,7 +12,7 @@ type Row = { name: string; value: number; tag?: string; caption?: string; winner
 
 const ROWS: Row[] = [
   { name: "Atomis housing perps", value: 5.87, tag: "RENT · 200 CITIES", caption: "Median gross rent yield across 200 US metros", winner: true, icon: "blocks" },
-  { name: "US Treasuries", value: 3.3, icon: "bond" },
+  { name: "US Treasuries", value: 3.8, caption: "12-month average 3-month T-bill", icon: "bond" },
   { name: "Bank savings", value: 0.6, icon: "bank" },
   { name: "Price-only housing perps", value: 0, caption: "No rent paid to longs", icon: "chart" },
 ];
@@ -21,7 +21,7 @@ const HIST = [
   { label: "0–4%", n: 12 },
   { label: "4–5%", n: 38 },
   { label: "5–6%", n: 61 },
-  { label: "6–7%", n: 55 },
+  { label: "6–7%", n: 56 },
   { label: "7–8%", n: 26 },
   { label: "8%+", n: 8 },
 ];
@@ -134,9 +134,9 @@ export default function YieldCompare() {
           <div className="rounded-[20px] bg-white p-6">
             <div className={micro}>Beat treasuries</div>
             <div className="num mt-4 text-[2.4rem] font-light leading-none tracking-[-0.03em]">
-              200 <span className="text-muted">/ 201</span>
+              193 <span className="text-muted">/ 201</span>
             </div>
-            <p className="mt-3 text-[13px] text-muted">markets yield more than 3.3%</p>
+            <p className="mt-3 text-[13px] text-muted">markets yield more than 3.80%</p>
           </div>
           <div className="rounded-[20px] bg-white p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">

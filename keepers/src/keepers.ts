@@ -1,23 +1,42 @@
 // Permissionless keeper loop. Anyone can run it.
-//   npx tsx src/keepers.ts            (loops every KEEPER_TICK_SECS, default 15)
+//   npx tsx src/keepers.ts            (loops every KEEPER_TICK_SECS, default 30)
 // Jobs per tick:
 //   1. funding   — crank every perp market whose interval elapsed
-//   2. liquidate — any position with equity < 10% maintenance
-//   3. markets   — for every feed, make sure the next-print markets exist; resolve finished ones, return the
+//   2. liquidate — any public position with equity < maintenance (liquidate, with the market's insurance accounts);
+//                  private positions are attempted with liquidate_private (the program refuses healthy ones)
+//   3. leverage  — every LEVERAGE_SYNC_TICKS ticks: sync_leverage_cap for markets whose blocks_shield Opacity exists
+//   4. markets   — for every feed, make sure the next-print markets exist; resolve finished ones, return the
 //                  unused seed USDC (sweep), void markets whose print can never arrive
-//   4. parlays   — settle parlays whose legs are all resolved (pays winners, frees pool reserve, closes the account)
+//   5. parlays   — settle parlays whose legs are all resolved (pays winners, frees pool reserve, closes the account)
+//   6. arbitrage — HOUSE vs RENT bundle gap over ARB_THRESHOLD_BPS: dry-run log by default, trades only with ARB_EXECUTE=1
 import { getAssociatedTokenAddressSync, getOrCreateAssociatedTokenAccount, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import {
-  admin, BN, connection, cu, loadTiles, log, oracle, pda, perps, predict, PERP_TILES, PublicKey,
-  readState, sleep, SystemProgram, withFailover,
+  admin, BN, connection, cu, ensureInsurance, loadTiles, log, oracle, pda, perps, predict, PERP_TILES, PublicKey, shield,
+  readState, sleep, SHIELD_PROGRAM_ID, SystemProgram, withFailover,
 } from "./common";
+import { arbitrage } from "./arbitrage";
 
 const TICK = Number(process.env.KEEPER_TICK_SECS ?? 30);
+// sync_leverage_cap reads blocks_shield's Opacity PDA per market: not every tick
+const LEVERAGE_SYNC_TICKS = Number(process.env.LEVERAGE_SYNC_TICKS ?? 10);
 const VOID_GRACE = 45 * 86400; // = blocks_predict::VOID_GRACE_SECS
 // PmMarket.resolved byte offset: 8 disc + 4×32 keys + ref_value 8 + strike 4 + round_target 8 + open 8 + expiry 8
 // + l 8 + d 8 + yes_out 8 + no_out 8 + volume 8 = 212 → fetch only unresolved markets ("1" = base58 of 0x00)
 const UNRESOLVED = [{ memcmp: { offset: 212, bytes: "1" } }];
-const MARKET_WINDOW = Number(process.env.MARKET_WINDOW_SECS ?? 25 * 86400); // trading closes before the next print
+// P5: trading must close before the next print is public. Zillow publishes monthly; the release day is
+// configurable (ZILLOW_RELEASE_DAY, default 14 is an ASSUMPTION: confirm on zillow.com/research/data) and
+// trading closes RELEASE_BUFFER_DAYS before it. Markets whose window has already closed are not created.
+const RELEASE_DAY = Number(process.env.ZILLOW_RELEASE_DAY ?? 14);
+const RELEASE_BUFFER_DAYS = Number(process.env.RELEASE_BUFFER_DAYS ?? 2);
+/** Trading close for the next print: RELEASE_DAY − buffer of the next month strictly after `nowSecs`. */
+export function nextCloseTs(nowSecs: number): number {
+  const d = new Date(nowSecs * 1000);
+  for (let add = 0; add < 3; add++) {
+    const close = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + add, RELEASE_DAY - RELEASE_BUFFER_DAYS) / 1000;
+    if (close > nowSecs + 86400) return close; // at least one day of trading left
+  }
+  return nowSecs; // unreachable in practice
+}
 const STRIKES = [0, 30]; // "up at all?" and "up ≥ 0.3%?"
 const RATE = 1_000_000_000n;
 const PRICE = 1_000_000n;
@@ -56,21 +75,61 @@ async function liquidations(keeperUsdc: PublicKey) {
   const markets: any[] = await perps.account.market.all();
   const byKey = new Map(markets.map((x) => [x.publicKey.toBase58(), x.account]));
   const feeds = new Map<string, any>();
+  const insured = new Set<string>();
   for (const { publicKey, account: p } of (await perps.account.position.all()) as any[]) {
-    if (n(p.size) === 0n) continue;
+    const isPrivate = !!p.isPrivate;
+    // a private position hides its size on chain: it is only eligible when it has a size bucket
+    if (!isPrivate && n(p.size) === 0n) continue;
+    if (isPrivate && Number(p.sizeBucket) === 0) continue;
     const m = byKey.get(p.market.toBase58());
     if (!m) continue;
     const fk = m.feed.toBase58();
     if (!feeds.has(fk)) feeds.set(fk, await oracle.account.feed.fetch(m.feed));
+    // liquidate / liquidate_private need the market's insurance fund: create it if this market has none yet
+    const mk = p.market.toBase58();
+    if (!insured.has(mk)) {
+      await ensureInsurance(p.market, m.usdcMint).catch((e: any) => log(`init_insurance skip: ${e.message?.slice(0, 80)}`));
+      insured.add(mk);
+    }
+    const accts = {
+      keeper: admin.publicKey, market: p.market, feed: m.feed, vault: m.vault, position: publicKey,
+      keeperUsdc, tokenProgram: TOKEN_PROGRAM_ID,
+      insurance: pda.insurance(p.market), insuranceVault: pda.insVault(p.market),
+    };
+    if (isPrivate) {
+      // the keeper cannot compute equity for a hidden position: let the program decide
+      try {
+        await perps.methods.liquidatePrivate().accountsPartial(accts).rpc();
+        log(`liquidated (private) ${publicKey.toBase58().slice(0, 6)}`);
+      } catch (e: any) { /* healthy positions are refused by the program: nothing to do */ }
+      continue;
+    }
     const { equity, maint } = positionEquity(p, m, n(feeds.get(fk).value));
     if (equity >= maint) continue;
     try {
-      await perps.methods.liquidate().accountsPartial({
-        keeper: admin.publicKey, market: p.market, feed: m.feed, vault: m.vault, position: publicKey,
-        keeperUsdc, tokenProgram: TOKEN_PROGRAM_ID,
-      }).rpc();
+      await perps.methods.liquidate().accountsPartial(accts).rpc();
       log(`liquidated (partial) ${publicKey.toBase58().slice(0, 6)} equity=${Number(equity) / 1e6}`);
     } catch (e: any) { log(`liquidate skip: ${e.message?.slice(0, 80)}`); }
+  }
+}
+
+/** sync_leverage_cap for every market whose feed has a blocks_shield Opacity account (permissionless). */
+async function leverageCaps() {
+  const markets: any[] = await perps.account.market.all();
+  if (markets.length === 0) return;
+  const opacity = markets.map((x) => pda.opacity(x.account.feed));
+  // getMultipleAccounts takes at most 100 keys per request: read in chunks
+  const infos: any[] = [];
+  try {
+    for (let i = 0; i < opacity.length; i += 100) infos.push(...await connection().getMultipleAccountsInfo(opacity.slice(i, i + 100)));
+  } catch (e: any) { log(`leverage sync: could not read Opacity accounts: ${e.message?.slice(0, 80)}`); return; }
+  for (let i = 0; i < markets.length; i++) {
+    if (!infos[i]) continue; // no blocks_shield Opacity for this feed yet: nothing to sync
+    const { publicKey, account: m } = markets[i];
+    try {
+      await perps.methods.syncLeverageCap().accountsPartial({ keeper: admin.publicKey, market: publicKey, opacity: opacity[i] }).rpc();
+      log(`leverage cap ${publicKey.toBase58().slice(0, 6)} synced (was ${m.leverageCap})`);
+    } catch (e: any) { log(`leverage sync skip: ${e.message?.slice(0, 80)}`); }
   }
 }
 
@@ -123,9 +182,15 @@ async function markets(now: number, usdc: PublicKey) {
     {
       const t = { id };
       if (exists.has(pm.toBase58())) continue;
+      // the snapshot above can be stale: a publish running alongside the keepers may have moved the feed on.
+      // create_market requires round_target > feed.round (BadParams otherwise), so skip and let the next tick
+      // create the market for the current round.
+      const liveRound = Number(((await oracle.account.feed.fetch(feed)) as any).round) + 1;
+      if (liveRound !== round) continue;
+      const close = nextCloseTs(now);
       try {
         await predict.methods
-          .createMarket(new BN(round), strike, new BN(now + MARKET_WINDOW), new BN(2_000), 5_000)
+          .createMarket(new BN(round), strike, new BN(close), new BN(2_000), 5_000)
           .accountsPartial({
             creator: admin.publicKey, feed, usdcMint: usdc, market: pm, vault: pda.pmVault(pm), creatorUsdc: adminAta,
             tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
@@ -159,16 +224,64 @@ async function parlays() {
 // a long-running keeper must survive a stray rejected promise (e.g. a websocket error inside web3.js)
 process.on("unhandledRejection", (e: any) => log(`unhandled: ${String(e?.message ?? e).slice(0, 120)}`));
 
+async function royalties() {
+  // Route each market's accrued taker fees into blocks_shield's royalty pool for the current epoch.
+  const markets: any[] = await perps.account.market.all();
+  const epoch = Math.floor(Date.now() / 1000 / (30 * 86400));
+  for (const { publicKey, account: m } of markets) {
+    if (Number(m.feesAccrued.toString()) < 1_000) continue; // skip dust (routing rounds to 20% anyway)
+    const feed = m.feed as PublicKey;
+    if (!(await connection().getAccountInfo(pda.royaltyOut(publicKey)))) {
+      try {
+        await perps.methods.initRoyaltyOut().accountsPartial({
+          admin: admin.publicKey, market: publicKey, usdcMint: m.usdcMint, royaltyFunder: pda.royaltyFunder(publicKey),
+          royaltyOut: pda.royaltyOut(publicKey), tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
+        }).rpc();
+        log(`royalty account created for ${publicKey.toBase58().slice(0, 6)}`);
+      } catch (e: any) { log(`init royalty skip: ${e.message?.slice(0, 80)}`); continue; }
+    }
+    if (!(await connection().getAccountInfo(pda.royaltyPool(feed)))) {
+      try {
+        await shield.methods.initRoyaltyPool().accountsPartial({
+          payer: admin.publicKey, feed, market: publicKey, usdcMint: m.usdcMint, pool: pda.royaltyPool(feed),
+          vault: pda.royaltyVault(feed), tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
+        }).rpc();
+        log(`royalty pool created for ${feed.toBase58().slice(0, 6)}`);
+      } catch (e: any) { log(`init royalty pool skip: ${e.message?.slice(0, 80)}`); continue; }
+    }
+    const accts = {
+      payer: admin.publicKey, market: publicKey, vault: m.vault, royaltyFunder: pda.royaltyFunder(publicKey),
+      royaltyOut: pda.royaltyOut(publicKey), feed, pool: pda.royaltyPool(feed), royaltyVault: pda.royaltyVault(feed),
+      epochTotals: pda.epochTotals(feed, epoch), shieldProgram: SHIELD_PROGRAM_ID, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
+    };
+    try {
+      await perps.methods.routeRoyalties().accountsPartial(accts).rpc();
+      log(`royalties routed for ${publicKey.toBase58().slice(0, 6)} (epoch ${epoch})`);
+    } catch (e: any) { log(`royalty skip: ${e.message?.slice(0, 80)}`); }
+  }
+}
+
 async function main() {
   const state = readState();
   if (!state.usdcMint) throw new Error("run bootstrap first");
   const usdc = new PublicKey(state.usdcMint);
   const keeperUsdc = (await getOrCreateAssociatedTokenAccount(connection(), admin, usdc, admin.publicKey)).address;
   const once = process.argv.includes("--once");
+  let tick = 0;
   log(`keepers up · tick ${TICK}s · ${PERP_TILES(loadTiles()).length} perp tiles`);
   do {
     const now = Math.floor(Date.now() / 1000);
-    for (const [name, job] of [["funding", () => funding(now)], ["liquidations", () => liquidations(keeperUsdc)], ["markets", () => markets(now, usdc)], ["parlays", () => parlays()]] as const) {
+    const syncLeverage = tick++ % LEVERAGE_SYNC_TICKS === 0;
+    const jobs: [string, () => Promise<unknown>][] = [
+      ["funding", () => funding(now)],
+      ["liquidations", () => liquidations(keeperUsdc)],
+      ["leverage", () => (syncLeverage ? leverageCaps() : Promise.resolve())],
+      ["markets", () => markets(now, usdc)],
+      ["parlays", () => parlays()],
+      ["royalties", () => royalties()],
+      ["arbitrage", () => arbitrage()],
+    ];
+    for (const [name, job] of jobs) {
       try { await job(); } catch (e: any) { log(`${name} error: ${e.message?.slice(0, 120)}`); }
     }
     if (!once) await sleep(TICK * 1000);

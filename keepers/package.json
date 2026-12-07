@@ -9,8 +9,10 @@
     "publish": "tsx src/publish.ts",
     "replay": "tsx src/publish.ts --replay",
     "keepers": "tsx src/keepers.ts",
+    "arb": "tsx src/arbitrage.ts",
     "bots": "tsx src/bots.ts",
     "scenario": "tsx src/scenario.ts",
+    "handover": "tsx src/handover.ts",
     "typecheck": "tsc --noEmit -p ."
   },
   "keywords": [],

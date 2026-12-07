@@ -1,5 +1,5 @@
 {
-  "generated_at": 1796491623,
+  "generated_at": 1796668464,
   "tiles": [
     {
       "id": "MIAMI-HOME",
@@ -14791,6 +14791,182 @@
       }
     },
     {
+      "id": "US-EATOUT",
+      "name": "US food away from home (CPI)",
+      "kind": "macro",
+      "unit": "index",
+      "as_of": "2026-10-01",
+      "level": 400.85,
+      "value": 400850000,
+      "mom_pct": 0.52,
+      "yoy_pct": 4.0,
+      "yield_bps": null,
+      "source": {
+        "fred_CUSR0000SEFV": {
+          "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUSR0000SEFV",
+          "file": "fred_CUSR0000SEFV.csv",
+          "sha256": "f44233d9970dbd7538f36221130daa78ee4e8744d834339eda4828fb25f08095",
+          "fetched_at": 1796667200,
+          "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series CUSR0000SEFV, via FRED"
+        }
+      },
+      "max_move_bps": 500
+    },
+    {
+      "id": "US-USEDCAR",
+      "name": "US used cars & trucks (CPI)",
+      "kind": "macro",
+      "unit": "index",
+      "as_of": "2026-10-01",
+      "level": 179.946,
+      "value": 179946000,
+      "mom_pct": -1.22,
+      "yoy_pct": -3.31,
+      "yield_bps": null,
+      "source": {
+        "fred_CUSR0000SETA02": {
+          "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUSR0000SETA02",
+          "file": "fred_CUSR0000SETA02.csv",
+          "sha256": "d420d0046ca03ae4a4f779271ae73885f99deda031889ce80634d3543756534c",
+          "fetched_at": 1796667201,
+          "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series CUSR0000SETA02, via FRED"
+        }
+      },
+      "max_move_bps": 1000
+    },
+    {
+      "id": "US-HOTEL",
+      "name": "US hotels & lodging (CPI)",
+      "kind": "macro",
+      "unit": "index",
+      "as_of": "2026-10-01",
+      "level": 195.44,
+      "value": 195440000,
+      "mom_pct": 0.64,
+      "yoy_pct": 5.05,
+      "yield_bps": null,
+      "source": {
+        "fred_CUSR0000SEHB": {
+          "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUSR0000SEHB",
+          "file": "fred_CUSR0000SEHB.csv",
+          "sha256": "178f42b37a752899ea3247a09300837a3697c72a19f487ec22176b7c0fde683a",
+          "fetched_at": 1796667202,
+          "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series CUSR0000SEHB, via FRED"
+        }
+      },
+      "max_move_bps": 1000
+    },
+    {
+      "id": "US-AIRFARE",
+      "name": "US airline fares (CPI)",
+      "kind": "macro",
+      "unit": "index",
+      "as_of": "2026-10-01",
+      "level": 328.318,
+      "value": 328318000,
+      "mom_pct": 0.41,
+      "yoy_pct": 22.94,
+      "yield_bps": null,
+      "source": {
+        "fred_CUSR0000SETG01": {
+          "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUSR0000SETG01",
+          "file": "fred_CUSR0000SETG01.csv",
+          "sha256": "9214e0b7f9217209400f527742425903d11bf398a885a6082104b6fe685a96cc",
+          "fetched_at": 1796667203,
+          "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series CUSR0000SETG01, via FRED"
+        }
+      },
+      "max_move_bps": 1500
+    },
+    {
+      "id": "US-GAS",
+      "name": "US regular gasoline",
+      "kind": "macro",
+      "unit": "USD/gallon",
+      "as_of": "2026-10-01",
+      "level": 4.454,
+      "value": 4454000,
+      "mom_pct": -0.62,
+      "yoy_pct": 37.51,
+      "yield_bps": null,
+      "source": {
+        "fred_APU000074714": {
+          "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=APU000074714",
+          "file": "fred_APU000074714.csv",
+          "sha256": "62cbc6749a42c979e9d70c7eac17848ebe282507521f8f5ec862bda3d397f377",
+          "fetched_at": 1796667204,
+          "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series APU000074714, via FRED"
+        }
+      },
+      "max_move_bps": 2000
+    },
+    {
+      "id": "US-EGGS",
+      "name": "US eggs, grade A large",
+      "kind": "macro",
+      "unit": "USD/dozen",
+      "as_of": "2026-10-01",
+      "level": 2.32,
+      "value": 2320000,
+      "mom_pct": 2.11,
+      "yoy_pct": -33.49,
+      "yield_bps": null,
+      "source": {
+        "fred_APU0000708111": {
+          "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=APU0000708111",
+          "file": "fred_APU0000708111.csv",
+          "sha256": "7959edf71f2598111ee1a03d2a2f7a9419e9f53f2e66563b688f00b23dadfb02",
+          "fetched_at": 1796667205,
+          "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series APU0000708111, via FRED"
+        }
+      },
+      "max_move_bps": 4000
+    },
+    {
+      "id": "US-POWER",
+      "name": "US electricity",
+      "kind": "macro",
+      "unit": "USD/kWh",
+      "as_of": "2026-10-01",
+      "level": 0.19,
+      "value": 190000,
+      "mom_pct": -3.06,
+      "yoy_pct": 1.06,
+      "yield_bps": null,
+      "source": {
+        "fred_APU000072610": {
+          "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=APU000072610",
+          "file": "fred_APU000072610.csv",
+          "sha256": "bb8f51ffa530c18e2e663c0a9fe4685ebefea83b4d098b6b209503b5a32efcf9",
+          "fetched_at": 1796667206,
+          "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series APU000072610, via FRED"
+        }
+      },
+      "max_move_bps": 1000
+    },
+    {
+      "id": "US-STARTS",
+      "name": "US housing starts",
+      "kind": "macro",
+      "unit": "thousand units/yr",
+      "as_of": "2026-10-01",
+      "level": 1309.0,
+      "value": 1309000000,
+      "mom_pct": 9.91,
+      "yoy_pct": 2.83,
+      "yield_bps": null,
+      "source": {
+        "fred_HOUST": {
+          "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=HOUST",
+          "file": "fred_HOUST.csv",
+          "sha256": "25cddb53a96d534c100693789b58842e29ac58da83520380e8aa346458b67457",
+          "fetched_at": 1796667207,
+          "attribution": "U.S. Bureau of Labor Statistics / Census Bureau series HOUST, via FRED"
+        }
+      },
+      "max_move_bps": 2500
+    },
+    {
       "id": "LISBON-STAY",
       "name": "Lisbon Airbnb",
       "kind": "stay",
@@ -14837,6 +15013,78 @@
       "listings": 10005,
       "demand_proxy_pct": 37.9,
       "note": "demand proxy = share of next 365 nights not available (booked OR host-blocked)"
+    },
+    {
+      "id": "LISBON-RESTAURANT",
+      "name": "Lisbon restaurant foot-traffic index (SIMULATED)",
+      "kind": "simulated",
+      "label": "SIMULATED",
+      "sector": "restaurant",
+      "unit": "index (2016-01 = 100)",
+      "as_of": "2026-10-31",
+      "level": 122.5463,
+      "value": 122546300,
+      "mom_pct": -4.24,
+      "yoy_pct": -0.54,
+      "yield_bps": null,
+      "source": {
+        "simulated": {
+          "url": null,
+          "file": "history/LISBON-RESTAURANT.json",
+          "sha256": "7633645366f7841365c6fba21bbb825ca62e9d58374d4ddb43db3fe96a880cb1",
+          "attribution": "SIMULATED: seeded random walk, not market data",
+          "config": "indexer/simulated.json",
+          "seed": "blocks-simulated-v1"
+        }
+      }
+    },
+    {
+      "id": "NYC-OFFICE",
+      "name": "New York office occupancy index (SIMULATED)",
+      "kind": "simulated",
+      "label": "SIMULATED",
+      "sector": "office",
+      "unit": "index (2016-01 = 100)",
+      "as_of": "2026-10-31",
+      "level": 102.6933,
+      "value": 102693300,
+      "mom_pct": -0.46,
+      "yoy_pct": 3.48,
+      "yield_bps": null,
+      "source": {
+        "simulated": {
+          "url": null,
+          "file": "history/NYC-OFFICE.json",
+          "sha256": "7269d777941021e6cd8c88e3a5eaf0b2c1e5782255652769a5f552b4d47ae2b4",
+          "attribution": "SIMULATED: seeded random walk, not market data",
+          "config": "indexer/simulated.json",
+          "seed": "blocks-simulated-v1"
+        }
+      }
+    },
+    {
+      "id": "LISBON-AIRBNB",
+      "name": "Lisbon Airbnb occupancy x nightly rate index (SIMULATED)",
+      "kind": "simulated",
+      "label": "SIMULATED",
+      "sector": "airbnb",
+      "unit": "EUR per available night (index level, SIMULATED)",
+      "as_of": "2026-10-31",
+      "level": 118.9392,
+      "value": 118939200,
+      "mom_pct": -11.08,
+      "yoy_pct": 20.99,
+      "yield_bps": null,
+      "source": {
+        "simulated": {
+          "url": null,
+          "file": "history/LISBON-AIRBNB.json",
+          "sha256": "e53b5709f76b0a821d19999e763a8cf1a1225cf1a60ce2f428a9b2d717986fae",
+          "attribution": "SIMULATED: seeded random walk, not market data",
+          "config": "indexer/simulated.json",
+          "seed": "blocks-simulated-v1"
+        }
+      }
     }
   ]
 }

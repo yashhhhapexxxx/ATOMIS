@@ -10,6 +10,8 @@ const last = new Map<string, number>();
 
 export async function POST(req: Request) {
   if ((process.env.NEXT_PUBLIC_CLUSTER ?? "localnet") === "mainnet") return Response.json({ error: "faucet disabled on mainnet" }, { status: 403 });
+  // P7: the admin key never lives on Vercel. Run the faucet on the keeper box and point the app at it.
+  if (process.env.VERCEL) return Response.json({ error: "faucet runs on the keeper host, not on Vercel" }, { status: 503 });
   const keyPath = process.env.FAUCET_KEYPAIR_PATH;
   if (!keyPath) return Response.json({ error: "faucet not configured (FAUCET_KEYPAIR_PATH)" }, { status: 503 });
 

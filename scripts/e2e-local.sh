@@ -12,7 +12,6 @@ npx tsx src/oracle-recovery-check.ts                                  # crash re
 npm run publish | tail -3                                             # second pass: every tile skipped as unchanged
 MARKET_WINDOW_SECS=3600 npx tsx src/keepers.ts --once                 # print markets
 npx tsx src/bots.ts --once                                            # labelled bot trades + parlay
-npx tsx src/game-shield-check.ts                                      # game + shield (8 checks)
 npx tsx src/publish.ts --replay AUSTIN-HOME --from 2022-06 --steps 1
 MARKET_WINDOW_SECS=600 npx tsx src/keepers.ts --once
 npx tsx src/scenario.ts open

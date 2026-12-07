@@ -107,6 +107,108 @@ export type BlocksPredict = {
       ]
     },
     {
+      "name": "commitBet",
+      "docs": [
+        "Commit `commit_hash = sha256(yes || amount || min_shares || salt || owner)` and escrow `deposit`."
+      ],
+      "discriminator": [
+        111,
+        3,
+        143,
+        39,
+        141,
+        158,
+        225,
+        91
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "feed",
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "sealed",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  108,
+                  101,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "arg",
+                "path": "nonce"
+              }
+            ]
+          }
+        },
+        {
+          "name": "userUsdc",
+          "writable": true
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "nonce",
+          "type": "u64"
+        },
+        {
+          "name": "commitHash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "deposit",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "createMarket",
       "docs": [
         "Create a market and seed the pm-AMM at probability `p0_bps`."
@@ -402,7 +504,7 @@ export type BlocksPredict = {
     {
       "name": "redeem",
       "docs": [
-        "Winning shares pay 1 USDC each."
+        "Winning shares pay 1 USDC each (a voided market pays $0.50 per YES or NO share)."
       ],
       "discriminator": [
         184,
@@ -475,6 +577,94 @@ export type BlocksPredict = {
       "args": []
     },
     {
+      "name": "refundSealed",
+      "docs": [
+        "After expiry, an owner who never revealed reclaims the full escrowed deposit."
+      ],
+      "discriminator": [
+        186,
+        136,
+        94,
+        2,
+        128,
+        43,
+        28,
+        211
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "sealed"
+          ]
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "relations": [
+            "sealed"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "sealed",
+          "docs": [
+            "closed after refund: rent goes back to the owner"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  108,
+                  101,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "arg",
+                "path": "nonce"
+              }
+            ]
+          }
+        },
+        {
+          "name": "userUsdc",
+          "writable": true
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "nonce",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "resolve",
       "docs": [
         "Permissionless: once the oracle has reached the target round."
@@ -502,6 +692,150 @@ export type BlocksPredict = {
         }
       ],
       "args": []
+    },
+    {
+      "name": "revealBet",
+      "docs": [
+        "Reveal a sealed bet while the market is open (before expiry and before the print).",
+        "Runs the same pm-AMM buy as `buy`; the unused part of the deposit is refunded."
+      ],
+      "discriminator": [
+        220,
+        196,
+        238,
+        74,
+        251,
+        173,
+        124,
+        42
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "sealed"
+          ]
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "relations": [
+            "sealed"
+          ]
+        },
+        {
+          "name": "feed",
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "shares",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  97,
+                  114,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "sealed",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  108,
+                  101,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "arg",
+                "path": "nonce"
+              }
+            ]
+          }
+        },
+        {
+          "name": "userUsdc",
+          "writable": true
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "nonce",
+          "type": "u64"
+        },
+        {
+          "name": "yes",
+          "type": "bool"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "minShares",
+          "type": "u64"
+        },
+        {
+          "name": "salt",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "sell",
@@ -622,7 +956,17 @@ export type BlocksPredict = {
         },
         {
           "name": "parlay",
+          "docs": [
+            "closed after settling: rent goes back to the bettor"
+          ],
           "writable": true
+        },
+        {
+          "name": "owner",
+          "writable": true,
+          "relations": [
+            "parlay"
+          ]
         },
         {
           "name": "ownerUsdc",
@@ -679,6 +1023,38 @@ export type BlocksPredict = {
         }
       ],
       "args": []
+    },
+    {
+      "name": "voidMarket",
+      "docs": [
+        "Permissionless safety valve: the print this market waits for can no longer arrive",
+        "(target value fell out of the feed history, or the feed stalled/was delisted for 45 days",
+        "past expiry). Every YES and NO share then redeems at $0.50 — solvent because the vault",
+        "always holds ≥ max(yes_out, no_out) ≥ (yes_out + no_out) / 2."
+      ],
+      "discriminator": [
+        243,
+        175,
+        46,
+        124,
+        95,
+        101,
+        39,
+        69
+      ],
+      "accounts": [
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "feed",
+          "relations": [
+            "market"
+          ]
+        }
+      ],
+      "args": []
     }
   ],
   "accounts": [
@@ -719,6 +1095,19 @@ export type BlocksPredict = {
         130,
         175,
         10
+      ]
+    },
+    {
+      "name": "sealedBet",
+      "discriminator": [
+        4,
+        121,
+        86,
+        59,
+        189,
+        100,
+        36,
+        220
       ]
     },
     {
@@ -789,6 +1178,45 @@ export type BlocksPredict = {
       ]
     },
     {
+      "name": "sealedCommitted",
+      "discriminator": [
+        46,
+        130,
+        7,
+        29,
+        79,
+        252,
+        138,
+        138
+      ]
+    },
+    {
+      "name": "sealedRefunded",
+      "discriminator": [
+        39,
+        9,
+        180,
+        18,
+        2,
+        234,
+        121,
+        19
+      ]
+    },
+    {
+      "name": "sealedRevealed",
+      "discriminator": [
+        193,
+        150,
+        66,
+        200,
+        243,
+        116,
+        131,
+        240
+      ]
+    },
+    {
       "name": "traded",
       "discriminator": [
         225,
@@ -799,6 +1227,19 @@ export type BlocksPredict = {
         43,
         160,
         150
+      ]
+    },
+    {
+      "name": "voided",
+      "discriminator": [
+        32,
+        48,
+        163,
+        95,
+        71,
+        91,
+        86,
+        179
       ]
     }
   ],
@@ -842,6 +1283,26 @@ export type BlocksPredict = {
       "code": 6007,
       "name": "correlatedLegs",
       "msg": "Parlay legs must be on different tiles"
+    },
+    {
+      "code": 6008,
+      "name": "notVoidable",
+      "msg": "Market can still resolve: not voidable yet"
+    },
+    {
+      "code": 6009,
+      "name": "alreadyRevealed",
+      "msg": "Sealed bet already revealed"
+    },
+    {
+      "code": 6010,
+      "name": "badReveal",
+      "msg": "Reveal does not match the commitment"
+    },
+    {
+      "code": 6011,
+      "name": "refundNotYet",
+      "msg": "Sealed bet can only be refunded after expiry and if never revealed"
     }
   ],
   "types": [
@@ -936,6 +1397,25 @@ export type BlocksPredict = {
                 16
               ]
             }
+          },
+          {
+            "name": "methodHash",
+            "docs": [
+              "Hash of the published methodology document. Changed only by execute_method."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "pausedAt",
+            "docs": [
+              "Unix time the current pause started (0 when not paused). Used by admin_resume."
+            ],
+            "type": "i64"
           }
         ]
       }
@@ -1200,6 +1680,42 @@ export type BlocksPredict = {
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "voided",
+            "docs": [
+              "set by void_market: every share redeems at $0.50"
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "lastTradeSlot",
+            "docs": [
+              "slot of the last buy/sell. Parlays refuse legs priced in the same slot as a trade (P3)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "sealedDeposits",
+            "docs": [
+              "escrowed deposits of sealed bets not yet revealed or refunded. Liability, not collateral."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "refP",
+            "docs": [
+              "Parlay reference price: YES price snapshot taken from the pre-trade state. Refreshed by a",
+              "buy/sell/reveal only when `REF_INTERVAL_SECS` has passed since `ref_ts`. Parlays price legs from this."
+            ],
+            "type": "f64"
+          },
+          {
+            "name": "refTs",
+            "docs": [
+              "unix time of the last reference snapshot"
+            ],
+            "type": "i64"
           }
         ]
       }
@@ -1223,6 +1739,137 @@ export type BlocksPredict = {
           },
           {
             "name": "threshold",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "sealedBet",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "commitHash",
+            "docs": [
+              "sha256(yes || amount || min_shares || salt || owner)"
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "deposit",
+            "docs": [
+              "full USDC escrowed in the market vault at commit"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "revealed",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "sealedCommitted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "deposit",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "sealedRefunded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "deposit",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "sealedRevealed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "yes",
+            "type": "bool"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "refund",
             "type": "u64"
           }
         ]
@@ -1283,6 +1930,26 @@ export type BlocksPredict = {
           },
           {
             "name": "no",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "voided",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "feedRound",
+            "type": "u64"
+          },
+          {
+            "name": "roundTarget",
             "type": "u64"
           }
         ]

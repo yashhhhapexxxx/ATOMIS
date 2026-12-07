@@ -1,3 +1,7 @@
+> **Scope update (2026-12-07, after the full build):** the product is **housing perps + prediction markets**, with the Owner Shield attestor kept. The game layer (duels, Guess the Price, XP, Arena, Blinks) and all ZK / zkTLS / Noir work are **removed from scope**. The game program source now lives in `game-archive/blocks_game` (outside the build). Tests: 90 Rust tests pass (oracle 16, perps 29, predict 25, shield 19, end-to-end 1). Keepers and app type-check. Devnet deploy is still pending SOL.
+
+Round 4 (2026-12-07) fixed the review findings: paused-feed checks on close and LP ops, paused rounds are not voidable, parlay same-slot and reference-price rules, Redeem button, release-day expiry, the admin no longer writes feed values (`unpause` removed), faucet and content writes disabled on Vercel. Game findings (G1–G3, T1 for game-shield-check) are archived with the game code. The replay reset (E2) no longer works, because `unpause` with a value was removed; use a fresh `REPLAY_TAG` feed id.
+
 # BLOCKS: self-audit (2026-12-04)
 
 Scope: `blocks/programs/*` (oracle, perps, predict, game, shield), `keepers/src/*`, `indexer/`.

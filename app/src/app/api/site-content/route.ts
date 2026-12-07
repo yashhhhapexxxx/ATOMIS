@@ -19,6 +19,10 @@ export async function GET() {
  * refused in production. The page is revalidated by the `site-content` tag.
  */
 export async function PUT(request: Request) {
+  // P7: Vercel's filesystem is read-only and not persistent. Edit content/site.json and commit instead.
+  if (process.env.VERCEL) {
+    return Response.json({ error: "content edits are commits on Vercel: change content/site.json and push" }, { status: 405 });
+  }
   const token = process.env.CONTENT_ADMIN_TOKEN;
   if (token) {
     const auth = request.headers.get("authorization");
