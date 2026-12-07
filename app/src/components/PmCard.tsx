@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
 import { BN, humanError, pda, PublicKey } from "@/chain";
-import { leff, quoteBuy } from "@/chain/math";
+import { leff, priceYes, quoteBuy } from "@/chain/math";
 import { question, type PmView } from "@/lib/pm";
 import { usd } from "@/lib/data";
 import { cuIx, SYS, TOKEN, useRefresh, useSigner } from "@/lib/wallet";
 
 /** One "next print" market: pm-AMM odds, volume, countdown, and a buy YES / NO box with a live quote. */
-export default function PmCard({ m, city, onPick, picked }: { m: PmView; city: string; onPick?: (yes: boolean) => void; picked?: boolean | null }) {
+export default function PmCard({ m, city, unit = "USD", onPick, picked }: { m: PmView; city: string; unit?: string; onPick?: (yes: boolean) => void; picked?: boolean | null }) {
   const s = useSigner();
   const refresh = useRefresh();
   const [amt, setAmt] = useState(10);
@@ -16,8 +16,11 @@ export default function PmCard({ m, city, onPick, picked }: { m: PmView; city: s
   const now = Date.now() / 1000;
   const le = leff(m.l, m.expiryTs - now);
   const qYes = quoteBuy(true, m.d, le, amt * 0.998), qNo = quoteBuy(false, m.d, le, amt * 0.998);
+  const curve = Array.from({ length: 9 }, (_, i) => priceYes(m.d + (i - 4) * m.l * 0.45, le));
+  const curvePoints = curve.map((p, i) => `${(i / (curve.length - 1)) * 100},${30 - p * 26}`).join(" ");
   const daysLeft = Math.max(0, (m.expiryTs - now) / 86400);
   const closed = m.resolved || daysLeft <= 0;
+  const reference = unit === "USD" ? usd(m.refValue) : `${m.refValue.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${unit}`;
 
   const buy = async (yes: boolean) => {
     if (!s?.usdcAta) return;
@@ -39,7 +42,7 @@ export default function PmCard({ m, city, onPick, picked }: { m: PmView; city: s
         <div className="flex-1">
           <div className="font-semibold">{question(m, city)}</div>
           <div className="text-xs text-muted num mt-0.5">
-            vs {usd(m.refValue)} · print round {m.roundTarget} · {m.resolved ? "resolved" : `${daysLeft.toFixed(1)} days left`} · volume {usd(m.volume)}
+            vs {reference} · print round {m.roundTarget} · {m.resolved ? "resolved" : daysLeft <= 0 ? "expired · awaiting keeper" : `${daysLeft.toFixed(1)} days left`} · volume {usd(m.volume)}
           </div>
         </div>
         <div className="text-right">
@@ -48,14 +51,15 @@ export default function PmCard({ m, city, onPick, picked }: { m: PmView; city: s
         </div>
       </div>
       <div className="h-1.5 rounded bg-down/40 overflow-hidden"><div className="h-full bg-up" style={{ width: `${m.pYes * 100}%` }} /></div>
+      {!m.resolved && <div className="rounded-lg bg-panel-2/55 px-3 py-2"><div className="flex justify-between text-[10px] uppercase tracking-wide text-muted"><span>pm-AMM probability curve</span><span>indicative depth · current {Math.round(m.pYes * 100)}%</span></div><svg viewBox="0 0 100 34" preserveAspectRatio="none" className="w-full h-9 mt-1" role="img" aria-label={`Indicative pm-AMM probability curve; current YES probability ${Math.round(m.pYes * 100)} percent`}><line x1="0" y1="17" x2="100" y2="17" stroke="var(--line)" strokeDasharray="2 3"/><polyline points={curvePoints} fill="none" stroke="var(--accent)" strokeWidth="1.7" vectorEffect="non-scaling-stroke"/><circle cx="50" cy={30 - m.pYes * 26} r="2.2" fill="var(--accent)" vectorEffect="non-scaling-stroke"/></svg></div>}
       {m.resolved ? (
         <p className={`text-sm font-semibold ${m.outcomeYes ? "text-up" : "text-down"}`}>Resolved {m.outcomeYes ? "YES" : "NO"} at {usd(m.resolvedValue)}</p>
-      ) : onPick ? (
+      ) : onPick && !closed ? (
         <div className="flex gap-2">
           <button className={`btn flex-1 ${picked === true ? "bg-up text-bg" : "bg-panel-2"}`} onClick={() => onPick(true)}>Pick YES</button>
           <button className={`btn flex-1 ${picked === false ? "bg-down text-bg" : "bg-panel-2"}`} onClick={() => onPick(false)}>Pick NO</button>
         </div>
-      ) : (
+      ) : closed ? <p className="text-sm text-muted">Trading is closed. This market remains listed until its oracle result is resolved or voided.</p> : (
         <>
           <div className="flex items-center gap-2 text-sm">
             <span className="text-muted">Stake</span>

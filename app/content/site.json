@@ -1,0 +1,48 @@
+{
+  "brand": {
+    "name": "Atomis Markets",
+    "href": "/"
+  },
+  "nav": [
+    {
+      "label": "Products",
+      "href": "/overview"
+    },
+    {
+      "label": "Perps",
+      "href": "/perps"
+    },
+    {
+      "label": "Predictions",
+      "href": "/events"
+    },
+    {
+      "label": "Research",
+      "href": "/numbers"
+    }
+  ],
+  "navCta": {
+    "label": "Launch app",
+    "href": "/perps"
+  },
+  "hero": {
+    "headline": "Explainable Returns",
+    "headlineAccent": "in Real-time",
+    "subtitle": "At Atomis, we build institutional-grade housing-market tooling for onchain assets, bringing accessibility to a new generation of yield. We help you understand what you're investing in, why you're making or losing money, and how to get your cash back.",
+    "primaryCta": {
+      "label": "Request a demo",
+      "href": "/perps"
+    },
+    "secondaryCta": {
+      "label": "Explore the market",
+      "href": "/overview"
+    },
+    "brandMark": "ATOMIS",
+    "scrollHint": "SCROLL",
+    "videoSrc": "/hero/skyline-scrub.mp4",
+    "skylineSrc": "/hero/skyline-cutout.webp",
+    "videoStart": 0,
+    "scrubDistance": 3200
+  },
+  "updatedAt": "2026-12-07T05:50:48.832Z"
+}

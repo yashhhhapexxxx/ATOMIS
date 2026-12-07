@@ -20,6 +20,19 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Homepage content
+
+The landing page is at `/`. Its hero headline, subcopy, calls to action and
+scroll sequence are **served from the backend**, not hardcoded in the component.
+The source of truth is `content/site.json`. Two ways to change it:
+
+- Open `/admin/content` for the form editor.
+- Read or write the API directly: `GET`/`PUT /api/site-content`. In production,
+  set `CONTENT_ADMIN_TOKEN` and send `Authorization: Bearer <token>`.
+
+The page is tagged `site-content` and is revalidated after a successful write.
+The old city-map overview now lives at `/overview`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

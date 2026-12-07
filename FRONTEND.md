@@ -103,3 +103,12 @@ BACKEND_AUTHORITY_KEYPAIR=      # server only, never NEXT_PUBLIC
 ## 6. Done means
 - Fresh browser → connect Solflare → see 9 real tiles → long Miami → rent coins arrive → bet on a print → share a Blink → it opens and trades inside Solflare.
 - Every number has a source chip. Bots and REPLAY are labelled.
+
+---
+
+## 7. Progress log (homepage, Dec 2026)
+- **Rebrand (frontend only):** BLOCKS → **Atomis Markets** in titles, nav, copy, wordmark. On-chain/program names unchanged.
+- **Homepage flow (`app/src/app/page.tsx`):** Skyline hero (Impact font) → gold 3D coin-ring scroll section (Three.js, 3 taglines) → yield bars (5.87% vs Treasuries 3.3% vs savings 0.6%) → engine diagram (+7.7%/yr backtest) → full-bleed gold NeuroNoise band → mechanics stats + pm-AMM credit → how it works → transparency (oracle chart, devnet link) → golden skyline CTA → footer → giant ATOMIS wordmark.
+- **Theme:** gold / peach, no blue. All numbers come from our backend, backtest and cited research; simulated data is labelled.
+- **ZK:** highlighted in How it works, Transparency and the CTA as "private by design · ZK range proof". Today an attestor checks the proof; an on-chain verifier is next (see /shield).
+- **Verification:** tsc + eslint on new components (no Playwright).

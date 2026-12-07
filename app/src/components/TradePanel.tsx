@@ -21,6 +21,8 @@ export default function TradePanel({ m, city }: { m: LiveMarket; city: string })
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const size = coll * lev;
+  const balance = bal.data ?? 0;
+  const insufficient = !!s && bal.data != null && coll > balance;
   const side = isLong ? m.oiLong : m.oiShort, other = isLong ? m.oiShort : m.oiLong;
   const feeWaived = side + size <= other; // contrarian bonus: still the smaller side after the trade
   const fee = feeWaived ? 0 : size * FEE;
@@ -49,9 +51,9 @@ export default function TradePanel({ m, city }: { m: LiveMarket; city: string })
       </div>
       <label className="block text-sm">
         <div className="flex justify-between text-muted"><span>Collateral (USDC)</span><span className="num">wallet {bal.data != null ? usd(bal.data) : "–"}</span></div>
-        <input type="number" min={1} max={10000} value={coll} onChange={(e) => setColl(Math.max(1, Number(e.target.value)))}
+        <input type="number" min={1} max={Math.max(1, Math.min(10000, balance))} value={coll} onChange={(e) => setColl(Math.max(1, Number(e.target.value)))}
           className="mt-1 w-full bg-bg border border-line rounded-lg px-3 py-2 num" />
-        <div className="flex gap-1 mt-1">{[10, 100, 500, 1000].map((v) => <button key={v} onClick={() => setColl(v)} className="chip hover:text-text">${v}</button>)}</div>
+        <div className="flex gap-1 mt-1">{[10, 100, 500, 1000].map((v) => <button key={v} onClick={() => setColl(Math.min(v, Math.max(1, balance)))} className="chip hover:text-text">${v}</button>)}<button onClick={() => setColl(Math.max(1, Math.min(10000, balance)))} className="chip hover:text-text">Max</button></div>
       </label>
       <label className="block text-sm">
         <div className="flex justify-between text-muted"><span>Leverage</span><span className="num text-text">{lev}×</span></div>
@@ -59,17 +61,18 @@ export default function TradePanel({ m, city }: { m: LiveMarket; city: string })
       </label>
       <dl className="text-sm grid grid-cols-2 gap-y-1.5 num">
         <dt className="text-muted">Position size</dt><dd className="text-right">{usd(size)}</dd>
+        <dt className="text-muted">USDC collateral</dt><dd className="text-right">{usd(coll, 2)}</dd>
         <dt className="text-muted">Entry (mark)</dt><dd className="text-right">{usd(m.mark)}</dd>
         <dt className="text-muted">Liquidation ≈</dt><dd className="text-right text-down">{usd(Math.max(0, liq))}</dd>
         <dt className="text-muted">Fee</dt><dd className="text-right">{feeWaived ? <span className="text-up">waived (contrarian)</span> : usd(fee, 2)}</dd>
         <dt className="text-muted">Rent carry / yr</dt><dd className={`text-right ${carryYr >= 0 ? "text-up" : "text-down"}`}>{carryYr >= 0 ? "+" : ""}{usd(carryYr, 2)}</dd>
       </dl>
       {!s ? <WalletMultiButton /> :
-        <button className={`btn w-full ${isLong ? "bg-up" : "bg-down"} text-bg`} disabled={busy || m.paused || !s.usdcAta} onClick={submit}>
-          {m.paused ? "Feed paused" : busy ? "Confirm in wallet…" : `${isLong ? "Long" : "Short"} ${city} · ${usd(size)}`}
+        <button className={`btn w-full ${isLong ? "bg-up" : "bg-down"} text-bg`} disabled={busy || m.paused || !s.usdcAta || insufficient || !bal.isSuccess} onClick={submit}>
+          {m.paused ? "Feed paused" : busy ? "Confirm in wallet…" : insufficient ? "Insufficient USDC balance" : !bal.isSuccess ? "Loading wallet balance…" : `${isLong ? "Long" : "Short"} ${city} · ${usd(size)}`}
         </button>}
       {msg && <p className={`text-sm ${msg.ok ? "text-up" : "text-down"}`} role="status">{msg.text}</p>}
-      <p className="text-[11px] text-muted">Partial liquidation in 25% steps below 10% margin. Side cap {usd(m.cap)}; open interest is also capped at 2× the LP capital behind this market.</p>
+      <p className="text-[11px] text-muted">Review collateral, leverage, entry, fee, and liquidation estimate before signing. The Solana transaction transfers USDC from your wallet; it does not use a standing token allowance. Partial liquidation starts below 10% maintenance margin.</p>
     </div>
   );
 }

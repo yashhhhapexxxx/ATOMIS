@@ -84,7 +84,7 @@ export default function Numbers() {
             <Stat label="Austin home index" value={pct(s.austin.change_pct)} tone="down" sub={`${usd(s.austin.from_v)} → ${usd(s.austin.to_v)}`} />
             <Stat label="Typical owner lost" value={usd(s.austin.homeowner_loss_on_home)} tone="down" sub="on the home's value" />
             <Stat label="Owner Shield 1× short" value={pct(s.austin.short1x_hedge_gain_pct)} tone="up" sub="offsets the loss, no sale needed" />
-            <Stat label="Unhedged 5× long" value={pct(s.austin.long5x_return_pct, 1)} tone="down" sub="BLOCKS liquidates in 25% steps" />
+            <Stat label="Unhedged 5× long" value={pct(s.austin.long5x_return_pct, 1)} tone="down" sub="Atomis liquidates in 25% steps" />
           </div>
           <p className="text-sm text-muted mt-3">Replay it on chain: <code className="num">npx tsx src/publish.ts --replay AUSTIN-HOME --from 2022-06</code>. REPLAY markets are labelled and separate from live ones.</p>
         </section>
@@ -113,7 +113,7 @@ export default function Numbers() {
       </section>
 
       <section className="card p-4">
-        <h2 className="font-bold mb-2">What went wrong before, and what BLOCKS does instead</h2>
+        <h2 className="font-bold mb-2">What went wrong before, and what Atomis does instead</h2>
         <table className="w-full text-sm">
           <tbody>{LESSONS.map((l) => (
             <tr key={l.who + l.what} className="border-t border-line align-top [&>td]:py-2 [&>td]:pr-3">

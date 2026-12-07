@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { use } from "react";
 import dynamic from "next/dynamic";
 import { bps, cityName, fmtLevel, pct, useChain, useHistory, useTiles, usd } from "@/lib/data";
 import { usePmMarkets } from "@/lib/pm";
@@ -11,9 +10,7 @@ import PmCard from "@/components/PmCard";
 
 const PriceChart = dynamic(() => import("@/components/PriceChart"), { ssr: false });
 
-export default function TilePage({ params }: PageProps<"/tile/[id]">) {
-  const { id: raw } = use(params);
-  const id = decodeURIComponent(raw);
+export default function TileView({ id }: { id: string }) {
   const tiles = useTiles();
   const hist = useHistory(id);
   const chain = useChain();
@@ -67,7 +64,7 @@ export default function TilePage({ params }: PageProps<"/tile/[id]">) {
           <section className="space-y-3">
             <h2 className="text-lg font-bold">Prediction markets on {city}&apos;s next print</h2>
             {markets.length === 0 ? <p className="text-muted text-sm">No open markets yet: the keepers create two for every tile each round.</p>
-              : <div className="grid md:grid-cols-2 gap-3">{markets.slice(0, 4).map((m) => <PmCard key={m.key} m={m} city={city} />)}</div>}
+              : <div className="grid md:grid-cols-2 gap-3">{markets.map((m) => <PmCard key={m.key} m={m} city={city} unit={t.unit} />)}</div>}
           </section>
         </div>
         <aside className="space-y-4">

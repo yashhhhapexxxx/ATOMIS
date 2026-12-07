@@ -5,7 +5,14 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  // The homepage copy lives in content/site.json and is read at request time.
+  outputFileTracingIncludes: {
+    "/*": ["./content/**/*.json"],
+  },
   turbopack: {
+    resolveAlias: {
+      fs: false,
+    },
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
