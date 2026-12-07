@@ -103,7 +103,7 @@ export default function Numbers() {
             <thead className="text-xs text-muted"><tr className="[&>th]:text-left [&>th]:font-normal [&>th]:py-1"><th>City</th><th>Peak</th><th>Trough</th><th>Fall</th></tr></thead>
             <tbody>{s.drawdowns_worst.map((d) => (
               <tr key={d.id} className="border-t border-line [&>td]:py-1.5">
-                <td><Link className="hover:text-accent" href={`/tile/${d.id}`}>{d.name}</Link></td>
+                <td><Link className="hover:text-accent" href={`/markets?m=${encodeURIComponent(d.id)}`}>{d.name}</Link></td>
                 <td>{d.peak.slice(0, 7)} · {usd(d.peak_v)}</td><td>{d.trough.slice(0, 7)} · {usd(d.trough_v)}</td>
                 <td className="text-down">{pct(d.dd_pct, 1)}</td>
               </tr>))}
@@ -134,7 +134,7 @@ function Table({ title, rows, col }: { title: string; rows: Row[]; col: (r: Row)
       <h3 className="font-bold mb-2">{title}</h3>
       <table className="w-full text-sm num"><tbody>{rows.map((r) => (
         <tr key={r.id} className="border-t border-line [&>td]:py-1.5">
-          <td><Link className="hover:text-accent" href={`/tile/${r.id}`}>{r.name}</Link></td>
+          <td><Link className="hover:text-accent" href={`/markets?m=${encodeURIComponent(r.id)}`}>{r.name}</Link></td>
           <td className="text-right text-muted">{usd(r.level)}</td>
           <td className="text-right">{col(r)}</td>
         </tr>))}</tbody></table>

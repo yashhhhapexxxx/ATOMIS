@@ -1,10 +1,17 @@
-import TileView from "./TileView";
+import { redirect } from "next/navigation";
+import RenderOnDemand from "@/components/RenderOnDemand";
 
-// The tile sheet loads its market state from the client (chain + indexer data),
-// so allow the route to block rather than trying to prerender an empty shell.
-export const instant = false;
-
-export default async function TilePage({ params }: PageProps<"/tile/[id]">) {
+// The old tile sheet now lives in the /markets terminal.
+async function Go({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <TileView id={decodeURIComponent(id)} />;
+  redirect(`/markets?m=${encodeURIComponent(decodeURIComponent(id))}`);
+  return null;
+}
+
+export default function TilePage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <RenderOnDemand>
+      <Go params={params} />
+    </RenderOnDemand>
+  );
 }

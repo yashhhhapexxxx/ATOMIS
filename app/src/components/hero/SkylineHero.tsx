@@ -547,6 +547,7 @@ export default function SkylineHero({
               {brand.name}
             </Link>
 
+            {navItems.length === 0 ? <span aria-hidden /> : (
             <nav
               className="sky-hero-nav-center sky-hero-glass"
               aria-label="Primary"
@@ -574,6 +575,7 @@ export default function SkylineHero({
                 </Link>
               ))}
             </nav>
+            )}
 
             <div style={{ justifySelf: "end" }}>
               {navCta && (

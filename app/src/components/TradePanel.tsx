@@ -1,25 +1,31 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { BN, fx, humanError, num, pda, PublicKey } from "@/chain";
 import { pnl } from "@/chain/math";
 import { usd, type LiveMarket } from "@/lib/data";
 import { SYS, TOKEN, useRefresh, useSigner, useUsdcBalance } from "@/lib/wallet";
+import { CTA_GRAD, Cta, InfoRows, Notice } from "@/components/kit";
+import Faucet from "@/components/Faucet";
 
 const MAINT = 0.10;
 const FEE = 0.0005;
-const CHIPS = [1, 5, 10, 100] as const;
+const MOVES = [-20, -10, -5, 5, 10, 20];
+const mood = (lev: number, max: number) => (lev <= 1 ? "Calm" : lev <= Math.max(2, max / 2) ? "Relaxed" : lev < max ? "Bold" : "Max");
 
-/** Order card: Long / Short toggle, big amount, quick-add chips, leverage, live preview, one CTA.
- *  Market orders only: blocks_perps fills at the mark against the LP vault (no order book). */
+/** Order card: steps, Trade / Positions / Account tabs, direction, amount, boost, liquidation line,
+ *  "what if it moves", one CTA. Market orders only: blocks_perps fills at the mark against the LP vault. */
 export default function TradePanel({ m, city }: { m: LiveMarket; city: string }) {
   const s = useSigner();
   const bal = useUsdcBalance();
   const refresh = useRefresh();
+  const [tab, setTab] = useState<"trade" | "positions" | "account">("trade");
   const [isLong, setLong] = useState(true);
-  const [coll, setColl] = useState(100);
-  const [lev, setLev] = useState(Math.min(3, m.maxLev));
+  const [coll, setColl] = useState(0);
+  const [lev, setLev] = useState(Math.min(2, Math.max(1, m.maxLev)));
+  const [whatIf, setWhatIf] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -28,10 +34,14 @@ export default function TradePanel({ m, city }: { m: LiveMarket; city: string })
   const balance = bal.data ?? 0;
   const insufficient = !!s && bal.data != null && coll > balance;
   const side = isLong ? m.oiLong : m.oiShort, other = isLong ? m.oiShort : m.oiLong;
-  const feeWaived = side + size <= other; // contrarian bonus: still the smaller side after the trade
+  const capRoom = Math.max(0, m.cap - side);                       // per-side open-interest cap still free
+  const maxColl = Math.max(0, Math.min(balance, capRoom / lev));
+  const feeWaived = size > 0 && side + size <= other;               // contrarian bonus: still the smaller side
   const fee = feeWaived ? 0 : size * FEE;
-  const liq = isLong ? m.mark * (1 + (MAINT * size - coll) / size) : m.mark * (1 - (MAINT * size - coll) / size);
+  const liq = isLong ? m.mark * (1 + (MAINT * size - coll) / Math.max(size, 1e-9)) : m.mark * (1 - (MAINT * size - coll) / Math.max(size, 1e-9));
+  const liqMove = size > 0 ? Math.abs(liq / m.mark - 1) * 100 : (1 - MAINT) / lev * 100;
   const carryYr = (isLong ? m.longApr : -m.longApr) * size;
+  const moveOn = (pctMove: number) => (isLong ? 1 : -1) * size * (pctMove / 100);
 
   const submit = async () => {
     if (!s?.usdcAta) return;
@@ -47,73 +57,118 @@ export default function TradePanel({ m, city }: { m: LiveMarket; city: string })
     } catch (e) { setMsg({ ok: false, text: humanError(e) }); } finally { setBusy(false); }
   };
 
+  const steps = [
+    { n: 1, label: "Connect", done: !!s },
+    { n: 2, label: "Add USDC", done: balance > 0 },
+    { n: 3, label: "Make your call", done: coll >= 1 },
+    { n: 4, label: "Cash in", done: false },
+  ];
+  const current = steps.find((x) => !x.done)?.n ?? 4;
+
   return (
-    <div className="card overflow-hidden">
-      <div className="flex items-center justify-between border-b border-line px-4 pt-3">
-        <div className="flex gap-4 text-lg font-bold">
-          <span className="border-b-2 border-text pb-2">Trade</span>
-        </div>
-        <span className="pb-2 text-sm font-semibold" title="Fills at the mark price against the LP vault. Limit and stop orders are not supported on-chain yet.">Market ▾</span>
-      </div>
-      <div className="space-y-3 p-3">
-        {/* side toggle */}
-        <div className="grid grid-cols-2 gap-1 rounded-full bg-panel-2 p-1" role="radiogroup" aria-label="Side">
-          <button role="radio" aria-checked={isLong} onClick={() => setLong(true)}
-            className={`rounded-full py-2.5 text-sm font-semibold transition ${isLong ? "bg-up/15 text-up shadow-sm" : "text-muted"}`}>
-            Long {usd(m.mark)}
-          </button>
-          <button role="radio" aria-checked={!isLong} onClick={() => setLong(false)}
-            className={`rounded-full py-2.5 text-sm font-semibold transition ${!isLong ? "bg-down/15 text-down shadow-sm" : "text-muted"}`}>
-            Short {usd(m.mark)}
-          </button>
-        </div>
+    <div className="space-y-3">
+      {/* step bar */}
+      <ol className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-line bg-white px-3 py-2.5 text-xs">
+        {steps.map((x, i) => (
+          <li key={x.n} className="flex shrink-0 items-center gap-1.5">
+            <span className={`grid h-5 w-5 place-items-center rounded-full text-[10px] font-bold ${x.done ? "bg-[#2b2118] text-[#f8f1e7]" : x.n === current ? "text-[#2b2118]" : "border border-line text-muted"}`}
+              style={!x.done && x.n === current ? { background: CTA_GRAD } : undefined}>{x.done ? "✓" : x.n}</span>
+            <span className={x.n === current ? "font-semibold" : "text-muted"}>{x.label}</span>
+            {i < steps.length - 1 && <span className="px-0.5 text-muted">›</span>}
+          </li>
+        ))}
+      </ol>
 
-        {/* amount */}
-        <div className="rounded-2xl bg-panel-2/60 px-3 pb-3 pt-4 text-center">
-          <div className="text-sm font-semibold">Collateral</div>
-          <label className="mt-2 flex items-baseline justify-center">
-            <span className="text-4xl font-bold text-muted/60">$</span>
-            <input type="number" inputMode="decimal" min={1} value={coll} aria-label="Collateral in USDC"
-              onChange={(e) => setColl(Math.max(0, Number(e.target.value)))}
-              className="num w-[5.5ch] bg-transparent text-5xl font-bold outline-none text-center" style={{ width: `${Math.max(2, String(coll).length + 0.5)}ch` }} />
-          </label>
-          <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-            {CHIPS.map((v) => (
-              <button key={v} onClick={() => setColl((c) => Math.round((c + v) * 100) / 100)} className="rounded-lg bg-panel px-3 py-1.5 text-xs font-semibold border border-line hover:border-text/30">+${v}</button>
-            ))}
-            <button onClick={() => setColl(Math.max(1, Math.floor(balance)))} className="rounded-lg bg-panel px-3 py-1.5 text-xs font-semibold border border-line hover:border-text/30">Max</button>
-          </div>
-          <div className="mt-2 text-[11px] text-muted num">wallet {bal.data != null ? usd(bal.data, 2) : "–"}</div>
-        </div>
-
-        {/* leverage */}
-        <label className="block px-1 text-sm">
-          <div className="flex justify-between"><span className="text-muted">Leverage</span><span className="num font-semibold">{lev}×</span></div>
-          <input type="range" min={1} max={levMax} value={Math.min(lev, levMax)} onChange={(e) => setLev(Number(e.target.value))}
-            className="w-full accent-[var(--accent)]" aria-label="Leverage" />
-          <div className="flex justify-between text-[10px] text-muted num">{Array.from({ length: levMax }, (_, i) => <span key={i}>{i + 1}×</span>)}</div>
-        </label>
+      {/* Trade / Positions / Account */}
+      <div className="grid grid-cols-3 gap-1 rounded-full border border-line bg-white p-1">
+        {(["trade", "positions", "account"] as const).map((k) => (
+          <button key={k} onClick={() => setTab(k)} className={`rounded-full py-2 text-sm font-semibold capitalize transition ${tab === k ? "bg-[#f8f1e7] text-text shadow-sm" : "text-muted hover:text-text"}`}>{k}</button>
+        ))}
       </div>
 
-      {/* preview + CTA */}
-      <div className="space-y-3 border-t border-line p-4">
-        <div className="flex items-end justify-between">
-          <div>
-            <div className="font-semibold">Position size</div>
-            <div className="text-[11px] text-muted num">entry {usd(m.mark)} · liq ≈ {usd(Math.max(0, liq))}</div>
+      <div className="space-y-5 rounded-[22px] border border-line bg-white p-5 shadow-[0_20px_60px_-30px_rgba(232,170,182,0.45)]">
+        {tab === "positions" && <Positions m={m} city={city} bare empty={<p className="py-6 text-center text-sm text-muted">{s ? `No open position on ${city}.` : "Connect a wallet to see positions."}</p>} />}
+
+        {tab === "account" && (
+          <div className="space-y-4">
+            <InfoRows rows={[
+              { label: "Wallet", value: s ? `${s.owner.toBase58().slice(0, 4)}…${s.owner.toBase58().slice(-4)}` : "Not connected" },
+              { label: "USDC balance", value: bal.data != null ? usd(bal.data, 2) : "–" },
+              { label: "Max margin here", value: `${usd(maxColl, 2)} at ${lev}×` },
+            ]} />
+            <div className="flex flex-wrap items-center gap-2">{s ? <Faucet /> : <WalletMultiButton />}<Link href="/portfolio" className="ml-auto text-sm font-semibold text-[#8a6a38] hover:underline">Portfolio →</Link></div>
           </div>
-          <div className={`num text-3xl font-bold ${isLong ? "text-up" : "text-down"}`}>{usd(size)}</div>
-        </div>
-        <dl className="grid grid-cols-2 gap-y-1 text-xs num">
-          <dt className="text-muted">Fee</dt><dd className="text-right">{feeWaived ? <span className="text-up">waived (contrarian)</span> : usd(fee, 2)}</dd>
-          <dt className="text-muted">Funding / yr</dt><dd className={`text-right ${carryYr >= 0 ? "text-up" : "text-down"}`}>{carryYr >= 0 ? "+" : ""}{usd(carryYr, 2)}</dd>
-        </dl>
-        {!s ? <div className="[&_button]:!w-full [&_button]:!justify-center"><WalletMultiButton /></div> :
-          <button className={`btn w-full py-3 text-base ${isLong ? "bg-up" : "bg-down"} text-white`} disabled={busy || m.paused || !s.usdcAta || insufficient || !bal.isSuccess || coll < 1} onClick={submit}>
-            {m.paused ? "Feed paused" : busy ? "Confirm in wallet…" : insufficient ? "Insufficient USDC" : !bal.isSuccess ? "Loading balance…" : coll < 1 ? "Enter an amount" : `${isLong ? "Long" : "Short"} ${city}`}
-          </button>}
-        {msg && <p className={`text-sm ${msg.ok ? "text-up" : "text-down"}`} role="status">{msg.text}</p>}
-        <p className="text-[11px] text-muted">Market order at the mark price. Partial liquidation starts below 10% maintenance margin.</p>
+        )}
+
+        {tab === "trade" && (
+          <>
+            <div>
+              <div className="mb-2 text-sm font-semibold">Direction</div>
+              <div className="grid grid-cols-2 gap-1 rounded-2xl bg-[#f8f1e7]/70 p-1">
+                <button onClick={() => setLong(true)} aria-pressed={isLong} className={`rounded-xl py-3 text-sm font-semibold transition ${isLong ? "text-[#2b2118] shadow-sm" : "text-muted"}`} style={isLong ? { background: CTA_GRAD } : undefined}>↗ {city} goes up</button>
+                <button onClick={() => setLong(false)} aria-pressed={!isLong} className={`rounded-xl py-3 text-sm font-semibold transition ${!isLong ? "bg-[#2b2118] text-[#f8f1e7] shadow-sm" : "text-muted"}`}>↘ {city} goes down</button>
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-2 text-sm font-semibold">Amount</div>
+              <label className="flex items-center rounded-2xl border border-line bg-[#fdfaf6] px-4 py-3">
+                <span className="text-xl text-muted">$</span>
+                <input type="number" inputMode="decimal" min={0} value={coll || ""} placeholder="0.00" aria-label="Margin in USDC"
+                  onChange={(e) => setColl(Math.max(0, Number(e.target.value)))} className="num ml-1 w-full bg-transparent text-xl font-semibold outline-none placeholder:text-[#c9b9a3]" />
+                <span className="text-sm font-semibold">USDC</span>
+              </label>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {[0.25, 0.5, 1].map((f) => (
+                  <button key={f} disabled={!maxColl} onClick={() => setColl(Math.floor(maxColl * f * 100) / 100)} className="rounded-lg bg-[#f8f1e7]/70 py-1.5 text-xs font-semibold text-muted hover:text-[#8a6a38] disabled:opacity-40">{f === 1 ? "Max" : `${f * 100}%`}</button>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-muted">Max margin {usd(maxColl, 2)} at {lev}×{capRoom / lev < balance ? " (limited by LP capacity right now)" : ""}.</p>
+            </div>
+
+            <div>
+              <div className="mb-2 flex items-baseline justify-between"><span className="text-sm font-semibold">Boost</span><span className="text-xs text-muted">{mood(lev, levMax)} <b className="num ml-1 text-xl text-text">{lev}×</b></span></div>
+              <input type="range" min={1} max={levMax} value={Math.min(lev, levMax)} onChange={(e) => setLev(Number(e.target.value))} className="w-full accent-[#af8e5b]" aria-label="Leverage" />
+              <div className="mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(${levMax}, minmax(0,1fr))` }}>
+                {Array.from({ length: levMax }, (_, i) => i + 1).map((l) => (
+                  <button key={l} onClick={() => setLev(l)} className={`rounded-lg py-1.5 text-xs font-semibold ${lev === l ? "bg-white text-text shadow-[inset_0_0_0_1.5px_#af8e5b]" : "bg-[#f8f1e7]/70 text-muted"}`}>{l}×</button>
+                ))}
+              </div>
+              {levMax < 5 && <p className="mt-1 text-[11px] text-muted">Up to {levMax}× until this market has more price history.</p>}
+              <p className="mt-3 text-sm font-semibold">Liquidation if {city} {isLong ? "falls" : "rises"} {liqMove.toFixed(1)}%{size > 0 ? `, near ${usd(Math.max(0, liq))}` : ""}</p>
+              <p className="text-xs text-muted">Every 1% {city} {isLong ? "rises" : "falls"} moves your stake about {lev.toFixed(1)}%.</p>
+            </div>
+
+            <div className="rounded-2xl bg-[#fcf1f1]">
+              <button onClick={() => setWhatIf(!whatIf)} className="flex w-full items-center justify-between px-4 py-3 text-sm">
+                <span className="font-semibold">What if {city} moves?</span>
+                <span className="num text-xs"><span className="text-muted">+5%</span> <b className={moveOn(5) >= 0 ? "text-up" : "text-down"}>{moveOn(5) >= 0 ? "+" : "−"}{usd(Math.abs(moveOn(5)), 2)}</b> <span className="text-[#b9707f]">Liq. near {isLong ? "−" : "+"}{liqMove.toFixed(0)}%</span> {whatIf ? "▴" : "▾"}</span>
+              </button>
+              {whatIf && (
+                <div className="grid grid-cols-3 gap-2 px-4 pb-4 sm:grid-cols-6">
+                  {MOVES.map((mv) => { const v = moveOn(mv); const dead = (isLong ? -mv : mv) >= liqMove && size > 0; return (
+                    <div key={mv} className="rounded-xl bg-white px-2 py-2 text-center">
+                      <div className="text-[11px] text-muted num">{mv > 0 ? "+" : ""}{mv}%</div>
+                      <div className={`num text-sm font-semibold ${dead ? "text-[#b9707f]" : v >= 0 ? "text-up" : "text-down"}`}>{dead ? "Liq." : `${v >= 0 ? "+" : "−"}${usd(Math.abs(v), 2)}`}</div>
+                    </div>
+                  ); })}
+                </div>
+              )}
+            </div>
+
+            <InfoRows rows={[
+              { label: "Position size", value: usd(size) },
+              { label: "Fee", value: feeWaived ? "Waived (smaller side)" : usd(fee, 2) },
+              { label: "Funding / yr", value: `${carryYr >= 0 ? "+" : "−"}${usd(Math.abs(carryYr), 2)}`, tone: carryYr >= 0 ? "up" : "down" },
+            ]} />
+
+            {!s ? <div className="[&_button]:!w-full [&_button]:!justify-center [&_button]:!rounded-2xl"><WalletMultiButton /></div> :
+              <Cta busy={busy} onClick={submit} disabled={m.paused || !s.usdcAta || insufficient || !bal.isSuccess || coll < 1}>
+                {m.paused ? "Feed paused" : insufficient ? "Insufficient USDC" : !bal.isSuccess ? "Loading balance…" : coll < 1 ? "Enter an amount" : `${isLong ? "Go long" : "Go short"} ${city}`}
+              </Cta>}
+            <Notice msg={msg} />
+          </>
+        )}
       </div>
     </div>
   );
@@ -121,7 +176,7 @@ export default function TradePanel({ m, city }: { m: LiveMarket; city: string })
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** The connected wallet's long and short positions on this market, with live PnL and rent received. */
-export function Positions({ m, city }: { m: LiveMarket; city: string }) {
+export function Positions({ m, city, bare, empty }: { m: LiveMarket; city: string; bare?: boolean; empty?: ReactNode }) {
   const s = useSigner();
   const refresh = useRefresh();
   const [busy, setBusy] = useState<string | null>(null);
@@ -144,7 +199,7 @@ export function Positions({ m, city }: { m: LiveMarket; city: string }) {
       return out;
     },
   });
-  if (!s || !q.data?.length) return null;
+  if (!s || !q.data?.length) return <>{empty ?? null}</>;
   const close = async (isLong: boolean) => {
     setBusy(isLong ? "long" : "short"); setErr(null);
     try {
@@ -157,8 +212,8 @@ export function Positions({ m, city }: { m: LiveMarket; city: string }) {
     } catch (e) { setErr(humanError(e)); } finally { setBusy(null); }
   };
   return (
-    <div className="card p-4">
-      <h3 className="font-semibold mb-2">Your positions on {city}</h3>
+    <div className={bare ? "" : "rounded-[22px] border border-line bg-white p-5"}>
+      {!bare && <h3 className="font-semibold mb-2">Your positions on {city}</h3>}
       {q.data.map((p) => (
         <div key={String(p.isLong)} className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center text-sm num border-t border-line py-2 first:border-0">
           <span className={p.isLong ? "text-up" : "text-down"}>{p.isLong ? "▲ LONG" : "▼ SHORT"} {(p.size / Math.max(1, p.collateral)).toFixed(1)}×</span>

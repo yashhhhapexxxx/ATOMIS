@@ -1,10 +1,10 @@
-import { Suspense } from "react";
+import RenderOnDemand from "@/components/RenderOnDemand";
 import MarketsRouter from "./MarketsRouter";
 
 export default function MarketsPage() {
   return (
-    <Suspense fallback={<p className="text-muted">Loading markets…</p>}>
+    <RenderOnDemand>
       <MarketsRouter />
-    </Suspense>
+    </RenderOnDemand>
   );
 }

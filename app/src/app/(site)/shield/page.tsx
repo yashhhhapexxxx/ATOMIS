@@ -1,77 +1,279 @@
 "use client";
+// /shield: Owner Shield. A homeowner gets an attested value range on-chain, then shorts their city's perp
+// sized to that range in one transaction (blocks_shield.open_shield → blocks_perps.open_position).
+// Gold theme. The attestation step uses the dev attestor route (/api/shield/attest) on localnet/devnet.
 import Link from "next/link";
-import { useState } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Buffer, humanError, pda, PROGRAM_IDS, PublicKey } from "@/chain";
+import { Transaction } from "@solana/web3.js";
+import { Buffer, connection, fx, humanError, num, pda, PROGRAM_IDS, programs, PublicKey } from "@/chain";
 import { cityName, useChain, useTiles, usd, type Tile } from "@/lib/data";
-import { SYS, TOKEN, useRefresh, useSigner } from "@/lib/wallet";
-import { Stat } from "@/components/ui";
+import { commitmentOf, newSalt, shieldPda } from "@/lib/shield";
+import { SYS, TOKEN, useRefresh, useSigner, useUsdcBalance } from "@/lib/wallet";
+import MarketIcon from "@/components/MarketIcon";
+import GoldShine from "@/components/GoldShine";
+import { AssetCell, BigStats, CTA_GRAD, DARK_GOLD, ListCard, Notice, PageHead, RowArrow, SplitLayout, rowCls } from "@/components/kit";
+import SpotlightCard from "@/components/reactbits/SpotlightCard";
+
+const WalletMultiButton = dynamic(() => import("@solana/wallet-adapter-react-ui").then((m) => m.WalletMultiButton), { ssr: false });
+
+const GOLD_GRAD = CTA_GRAD;
+const BANDS = [{ k: 10, l: "±10%" }, { k: 20, l: "±20%" }, { k: 33, l: "±33%" }]; // program: hi ≤ 2 × lo
+const PINNED = ["MIAMI-HOME", "SF-HOME", "NYC-HOME"];
+const short = (t: Tile) => cityName(t).replace(/,.*$/, "");
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+function useShieldState(owner?: PublicKey) {
+  return useQuery({
+    queryKey: ["wallet", "shield", owner?.toBase58()],
+    refetchInterval: 20_000,
+    queryFn: async () => {
+      const p = programs().shield;
+      const [proofs, stats] = await Promise.all([
+        owner ? (p.account.ownerProof.all([{ memcmp: { offset: 8, bytes: owner.toBase58() } }]) as Promise<any[]>) : Promise.resolve([]),
+        (p.account.feedStats.all() as Promise<any[]>).catch(() => []),
+      ]);
+      return {
+        proofs: new Map(proofs.map(({ publicKey, account: a }) => [a.feed.toBase58(), {
+          key: publicKey as PublicKey, lo: fx(a.lo), hi: fx(a.hi), notional: fx(a.shieldNotional), created: num(a.createdAt),
+        }])),
+        stats: stats.reduce((x, { account: a }) => ({ owners: x.owners + num(a.provenOwners), shields: x.shields + num(a.shieldsOpened), points: x.points + num(a.dataPoints) }), { owners: 0, shields: 0, points: 0 }),
+      };
+    },
+  });
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export default function ShieldPage() {
-  const signer = useSigner();
+  const s = useSigner();
   const tiles = useTiles();
   const chain = useChain();
+  const bal = useUsdcBalance();
   const refresh = useRefresh();
-  const [tileId, setTileId] = useState("AUSTIN-HOME");
-  const [ratio, setRatio] = useState(50);
-  const [leverage, setLeverage] = useState(1);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
-  const homes = (tiles.data?.tiles ?? []).filter((t) => t.kind === "home" && t.yield_bps != null);
-  const tile = homes.find((t) => t.id === tileId);
-  const live = chain.data?.live[tileId];
-  const proofs = useQuery({
-    queryKey: ["shield", signer?.owner.toBase58()], enabled: !!signer,
-    queryFn: async () => signer!.p.shield.account.ownerProof.all() as any[],
-  });
-  const proof = proofs.data?.find(({ account }) => account.owner.toBase58() === signer?.owner.toBase58() && account.feed.toBase58() === pda.feed(tileId).toBase58());
-  const mid = proof ? (Number(proof.account.lo) + Number(proof.account.hi)) / 2 / 1e6 : tile?.level ?? 0;
-  const notional = mid * ratio / 100;
-  const collateral = notional / leverage;
+  const st = useShieldState(s?.owner);
 
-  const openHedge = async () => {
-    if (!signer || !proof || !tile || !signer.usdcAta) return;
-    setBusy(true); setNotice("");
+  const homes = useMemo(() => {
+    const all = (tiles.data?.tiles ?? []).filter((t) => t.kind === "home" && t.yield_bps != null && chain.data?.live[t.id]);
+    const pin = (id: string) => { const i = PINNED.indexOf(id); return i < 0 ? 99 : i; };
+    return all.sort((a, b) => pin(a.id) - pin(b.id) || (a.size_rank ?? 999) - (b.size_rank ?? 999));
+  }, [tiles.data, chain.data]);
+  const [tileId, setTileId] = useState("MIAMI-HOME");
+  const [q, setQ] = useState("");
+  const t = homes.find((x) => x.id === tileId) ?? homes[0];
+  const live = t ? chain.data?.live[t.id] : undefined;
+  const feed = t ? pda.feed(t.id) : null;
+  const proof = feed ? st.data?.proofs.get(feed.toBase58()) : undefined;
+
+  // step 1 inputs (private; never leave the browser except as a hash)
+  const [value, setValue] = useState(0);
+  const [band, setBand] = useState(20);
+  const [address, setAddress] = useState("");
+  useEffect(() => { if (t) setValue(Math.round((live?.index ?? t.level) / 1000) * 1000); }, [t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lo = Math.round(value / (1 + band / 100));
+  const hi = Math.min(lo * 2, Math.round(value * (1 + band / 100)));
+
+  // step 2 inputs
+  const [ratio, setRatio] = useState(50);
+  const maxLev = Math.max(1, Math.min(5, live?.maxLev ?? 1));
+  const [lev, setLev] = useState(1);
+  useEffect(() => { if (lev > maxLev) setLev(maxLev); }, [maxLev, lev]);
+  const mid = proof ? (proof.lo + proof.hi) / 2 : (lo + hi) / 2;
+  const notional = (mid * ratio) / 100;
+  const collateral = notional / lev;
+  const carry = live ? -live.longApr * notional : 0; // shorts receive what longs pay
+  const step = !proof ? 1 : proof.notional > 0 ? 3 : 2;
+
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const attest = async () => {
+    if (!s || !t || !address.trim() || value <= 0) return;
+    setBusy(true); setMsg(null);
     try {
-      const feed = pda.feed(tile.id);
-      const market = pda.market(feed);
-      const [stats] = PublicKey.findProgramAddressSync([Buffer.from("feed_stats"), feed.toBuffer()], PROGRAM_IDS.shield);
-      await signer.p.shield.methods.openShield(ratio * 100, leverage).accountsPartial({
-        owner: signer.owner, proof: proof.publicKey, stats, feed, market, vault: pda.vault(market),
-        position: pda.pos(market, signer.owner, false), ownerUsdc: signer.usdcAta,
-        perpsProgram: PROGRAM_IDS.perps, tokenProgram: TOKEN, systemProgram: SYS,
-      }).rpc();
-      setNotice("Shield hedge opened on-chain."); refresh();
-    } catch (error) { setNotice(humanError(error)); }
-    finally { setBusy(false); }
+      const salt = newSalt();
+      const commitment = await commitmentOf(address, value, salt);
+      const r = await fetch("/api/shield/attest", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ owner: s.owner.toBase58(), tile: t.id, lo, hi, commitment, kind: 0 }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error ?? "attestor refused");
+      const tx = Transaction.from(Buffer.from(j.tx, "base64"));
+      const signed = await s.wallet.signTransaction(tx);
+      const sig = await connection.sendRawTransaction(signed.serialize());
+      await connection.confirmTransaction(sig, "confirmed");
+      // keep the opening of the commitment locally so the owner can prove it later
+      localStorage.setItem(`shield:${s.owner.toBase58()}:${t.id}`, JSON.stringify({ address: address.trim(), value, salt, lo, hi, sig }));
+      setMsg({ ok: true, text: `Attested ${usd(lo)} – ${usd(hi)} on-chain. Your address stays in this browser.` });
+      refresh(); st.refetch();
+    } catch (e) { setMsg({ ok: false, text: humanError(e) }); } finally { setBusy(false); }
   };
 
-  return <div className="space-y-8">
-    <header className="grid lg:grid-cols-[1.2fr_.8fr] gap-6 items-end">
-      <div><div className="eyebrow mb-3">Owner Shield · housing risk desk</div><h1 className="text-4xl sm:text-6xl font-extrabold tracking-[-.05em] leading-[.98]">Keep the home.<br/><span className="text-up">Hedge the index.</span></h1>
-        <p className="text-muted mt-4 max-w-xl">Choose a city feed, review the verified value range, and size a short against your property exposure. The hedge is routed through that city’s perp market.</p></div>
-      <div className="surface-dark rounded-2xl p-5 grid grid-cols-2 gap-3"><Stat label="Eligible perp tiles" value={String(homes.length)} sub="home feeds with rent yield"/><Stat label="Hedge direction" value="Short" sub="one feed · one perp market"/><Stat label="Proof account" value={proof ? "Found" : "Required"} sub={proof ? "for selected city" : "attestor registration needed"}/><Stat label="Network" value={live ? "Feed online" : "Reading"} sub={live?.paused ? "oracle paused" : "perp on configured cluster"}/></div>
-    </header>
+  const open = async () => {
+    if (!s?.usdcAta || !t || !feed || !proof) return;
+    setBusy(true); setMsg(null);
+    try {
+      const market = pda.market(feed);
+      await s.p.shield.methods.openShield(ratio * 100, lev).accountsPartial({
+        owner: s.owner, proof: proof.key, stats: shieldPda.stats(feed), feed, market, vault: pda.vault(market),
+        position: pda.pos(market, s.owner, false), ownerUsdc: s.usdcAta,
+        perpsProgram: PROGRAM_IDS.perps, tokenProgram: TOKEN, systemProgram: SYS,
+      }).rpc();
+      setMsg({ ok: true, text: `Shield open: short ${usd(notional)} of ${short(t)} at ${lev}×.` });
+      refresh(); st.refetch();
+    } catch (e) { setMsg({ ok: false, text: humanError(e) }); } finally { setBusy(false); }
+  };
 
-    <div className="grid lg:grid-cols-[1fr_.72fr] gap-5 items-start">
-      <section className="card p-5 sm:p-7 space-y-5">
-        <div><div className="eyebrow">Hedge planner</div><h2 className="section-title mt-1">Map the exposure to a market</h2><p className="text-sm text-muted mt-2">Estimate with the property proof range and current index before submitting.</p></div>
-        <label className="block text-sm font-semibold">Property market<select value={tileId} onChange={(e) => setTileId(e.target.value)} className="mt-1 w-full bg-bg border border-line rounded-lg px-3 py-3">{homes.map((t) => <option key={t.id} value={t.id}>{cityName(t)} · {t.id}</option>)}</select></label>
-        <div className="grid sm:grid-cols-2 gap-3"><div className="rounded-xl bg-panel-2/70 p-4"><div className="text-xs text-muted">Oracle index value</div><div className="text-2xl font-bold num mt-1">{tile ? usd(live?.index ?? tile.level) : "—"}</div><div className="text-xs text-muted mt-1">{live ? `round ${live.round} · ${live.paused ? "paused" : "active"}` : "indexer snapshot · chain feed loading"}</div></div><div className="rounded-xl bg-panel-2/70 p-4"><div className="text-xs text-muted">Attested value range</div><div className="text-2xl font-bold num mt-1">{proof ? `${usd(Number(proof.account.lo) / 1e6)} – ${usd(Number(proof.account.hi) / 1e6)}` : "No proof on this wallet"}</div><div className="text-xs text-muted mt-1">{proof ? "property range stored on-chain" : "select a registered owner feed"}</div></div></div>
-        <label className="block text-sm font-semibold">Hedge ratio <span className="num text-up">{ratio}%</span><input type="range" min={10} max={100} step={5} value={ratio} onChange={(e) => setRatio(Number(e.target.value))} className="block w-full accent-[#337b5c] mt-3"/><span className="text-xs text-muted">Share of the verified midpoint covered by the short</span></label>
-        <label className="block text-sm font-semibold">Leverage<select value={leverage} onChange={(e) => setLeverage(Number(e.target.value))} className="mt-1 block bg-bg border border-line rounded-lg px-3 py-2"><option value={1}>1× · conservative</option><option value={2}>2×</option><option value={3}>3×</option><option value={5}>5× · maximum</option></select></label>
-        <div className="grid grid-cols-2 gap-3 border-t border-line pt-4"><div><div className="text-xs text-muted">Short notional</div><div className="text-xl font-bold num">{usd(notional)}</div></div><div><div className="text-xs text-muted">Estimated collateral</div><div className="text-xl font-bold num">{usd(collateral)}</div></div></div>
-        <button className="btn bg-[#173c2b] text-white w-full" disabled={!signer || !proof || !live || live.paused || busy} onClick={openHedge}>{busy ? "Confirm in wallet…" : !signer ? "Connect wallet to continue" : !proof ? "Owner proof required" : live?.paused ? "Feed paused" : "Open owner hedge"}</button>
-        {notice && <p className="text-sm text-muted">{notice}</p>}
-      </section>
+  const list = homes.filter((x) => !q || `${x.name} ${x.id}`.toLowerCase().includes(q.toLowerCase()));
 
-      <aside className="space-y-5">
-        <section className="card p-5"><div className="eyebrow">How the workflow works</div><div className="mt-4 space-y-4">{[["01", "Verify ownership", "An attestor registers your private property commitment and public value bounds."], ["02", "Choose coverage", "Set the share of exposure to hedge and review the collateral requirement."], ["03", "Track the basis", "The short follows the on-chain city index; compare it with your actual property value."]].map(([n, h, p]) => <div key={n} className="flex gap-3"><span className="num text-up">{n}</span><div><h3 className="font-bold">{h}</h3><p className="text-sm text-muted">{p}</p></div></div>)}</div></section>
-        <section className="surface-dark rounded-2xl p-5"><div className="eyebrow text-white/70">Implementation status</div><h2 className="text-xl font-bold mt-1">Proofs and privacy</h2><p className="text-sm text-muted mt-2">The current on-chain Shield contract checks an authorized attestor and stores a commitment with a value range. It does not yet verify a Groth16 or other zero-knowledge proof on-chain. The interface labels this as an attested proof.</p><Link className="inline-flex mt-4 text-sm underline underline-offset-4" href="/council">Inspect oracle and evidence →</Link></section>
-        <div className="text-xs text-muted px-1">Hedge sizing is an estimate, not a guarantee of matching property value, liquidity, or loss. Perp markets can liquidate leveraged positions.</div>
-      </aside>
+  return (
+    <div className="space-y-7">
+      <PageHead eyebrow="Owner Shield · hedge your home" title={<>Keep the home. <GoldShine>Hedge the city.</GoldShine></>}
+        sub="Your house is probably your biggest position, and you can't sell a slice of it. Shield shorts your city's home-price perp, sized to an attested value range, so a falling market pays you while you live there." />
+
+      <BigStats items={[
+        { label: "Eligible cities", value: homes.length },
+        { label: "Proven owners", value: st.data?.stats.owners ?? null },
+        { label: "Shields opened", value: st.data?.stats.shields ?? null },
+        { label: "Owner data points", value: st.data?.stats.points ?? null },
+      ]} />
+
+      <SplitLayout
+        list={<div className="space-y-5">
+          <ListCard minWidth={720}
+            toolbar={<><span className="text-sm font-semibold">Pick your city</span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find your city" aria-label="Find your city" className="ml-auto w-56 rounded-full border border-line bg-white px-4 py-1.5 text-sm" /></>}
+            cols={[{ label: "City" }, { label: "Index", align: "right" }, { label: "1Y", align: "right" }, { label: "Rent yield", align: "right" }, { label: "Max boost", align: "right" }, { label: "Your proof" }, { label: "" }]}>
+            {list.map((x) => {
+              const lv = chain.data?.live[x.id];
+              const pf = st.data?.proofs.get(pda.feed(x.id).toBase58());
+              const active = x.id === t?.id;
+              return (
+                <tr key={x.id} className={rowCls(active)} onClick={() => { setTileId(x.id); setMsg(null); }}>
+                  <td className="px-5 py-4"><AssetCell t={x} title={short(x)} sub={x.id} /></td>
+                  <td className="px-5 py-4 text-right num font-semibold">{usd(lv?.index ?? x.level)}</td>
+                  <td className={`px-5 py-4 text-right num ${(x.yoy_pct ?? 0) >= 0 ? "text-up" : "text-down"}`}>{x.yoy_pct != null ? `${x.yoy_pct > 0 ? "+" : ""}${x.yoy_pct.toFixed(1)}%` : "–"}</td>
+                  <td className="px-5 py-4 text-right num text-gold">{((x.yield_bps ?? 0) / 100).toFixed(2)}%</td>
+                  <td className="px-5 py-4 text-right num">{Math.min(5, lv?.maxLev ?? 1)}×</td>
+                  <td className="px-5 py-4 text-sm">{pf ? <span className="rounded-full bg-[#fcf1f1] px-2.5 py-1 text-xs font-semibold text-[#b9707f]">{pf.notional ? "Shielded" : "Attested"}</span> : <span className="text-muted">–</span>}</td>
+                  <td className="px-5 py-4 text-right"><RowArrow active={active} onClick={() => { setTileId(x.id); setMsg(null); }} label={`Select ${short(x)}`} /></td>
+                </tr>
+              );
+            })}
+          </ListCard>
+
+          <div className="grid gap-3 md:grid-cols-3">
+            <SpotlightCard theme="light" spotlightColor="rgba(232,170,182,0.3)" className="rounded-[22px] border border-line p-5" style={{ background: "white" }}>
+              <div className="text-[11px] font-semibold uppercase tracking-[1.4px] text-[#8a6a38]">Why it works</div>
+              <ul className="mt-3 space-y-3 text-sm">
+                <li><b>Your home falls with its city.</b> The perp tracks the city index, so the short gains when local prices drop.</li>
+                <li><b>Shorts earn rent too.</b> When longs pay funding, the short side receives it. That is the carry figure.</li>
+                <li><b>Range, not address.</b> Only a value range and a hash go on-chain. The address and salt stay in this browser.</li>
+              </ul>
+            </SpotlightCard>
+            <div className="rounded-[22px] border border-line bg-white p-5 text-sm">
+              <div className="font-semibold">Basis risk</div>
+              <p className="mt-1 text-muted">Your house won&apos;t move exactly with the city index. A renovation, a bad street or a hot block can make them diverge. The hedge covers the market, not the house.</p>
+            </div>
+            <div className="rounded-[22px] border border-line bg-white p-5 text-sm">
+              <div className="font-semibold">Attestation on this network</div>
+              <p className="mt-1 text-muted">The attestor here is a development key: it signs any range within the program&apos;s 2× limit and does not check ownership. A production attestor would check title or tax records before signing.</p>
+            </div>
+          </div>
+        </div>}
+        side={
+          <div className="space-y-3">
+            {/* step bar */}
+            <ol className="flex items-center gap-1.5 rounded-2xl border border-line bg-white px-3 py-2.5 text-xs">
+              {["Attest", "Size", "Open"].map((l, i) => (
+                <li key={l} className="flex items-center gap-1.5">
+                  <span className={`grid h-5 w-5 place-items-center rounded-full text-[10px] font-bold ${step > i + 1 ? "bg-[#2b2118] text-[#f8f1e7]" : step === i + 1 ? "text-[#2b2118]" : "border border-line text-muted"}`}
+                    style={step === i + 1 ? { background: CTA_GRAD } : undefined}>{step > i + 1 ? "✓" : i + 1}</span>
+                  <span className={step === i + 1 ? "font-semibold" : "text-muted"}>{l}</span>
+                  {i < 2 && <span className="px-0.5 text-muted">›</span>}
+                </li>
+              ))}
+            </ol>
+            {t && (
+              <div className="rounded-[22px] p-5 text-white" style={{ background: DARK_GOLD }}>
+                <div className="flex items-center gap-3">
+                  <MarketIcon t={t} size={40} />
+                  <div className="min-w-0"><div className="text-[11px] uppercase tracking-[1.2px] text-white/60">{t.id}</div><div className="text-lg font-semibold">{cityName(t)}</div></div>
+                  <div className="ml-auto text-right"><div className="num text-2xl font-light" style={{ color: "#e0b45c" }}>{usd(live?.index ?? t.level)}</div>
+                    <div className="text-xs text-white/70 num">max {maxLev}×{live?.paused ? " · feed paused" : ""}</div></div>
+                </div>
+              </div>
+            )}
+          <Step n={1} title="Attest your home's value" done={!!proof} active={step === 1}>
+            {proof ? (
+              <p className="text-sm">On-chain range <b className="num">{usd(proof.lo)} – {usd(proof.hi)}</b>, attested {new Date(proof.created * 1000).toLocaleDateString()}. One proof per wallet per city.</p>
+            ) : (
+              <div className="space-y-3">
+                <label className="block text-sm font-semibold">Property address <span className="font-normal text-muted">(hashed in your browser, never sent)</span>
+                  <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="123 Ocean Dr, Miami FL" className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5" />
+                </label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block text-sm font-semibold">Your estimate of its value
+                    <div className="mt-1 flex items-center rounded-xl border border-line bg-white px-3"><span className="text-muted">$</span>
+                      <input type="number" min={0} step={1000} value={value || ""} onChange={(e) => setValue(Number(e.target.value))} className="num w-full bg-transparent px-1 py-2.5 outline-none" /></div>
+                  </label>
+                  <div className="text-sm font-semibold">Range width
+                    <div className="mt-1 flex gap-1 rounded-full bg-[#f3ece0] p-1">
+                      {BANDS.map((b) => <button key={b.k} onClick={() => setBand(b.k)} className={`flex-1 rounded-full py-1.5 text-sm ${band === b.k ? "bg-white font-semibold shadow-sm" : "text-muted"}`}>{b.l}</button>)}
+                    </div>
+                  </div>
+                </div>
+                <p className="text-sm text-muted">Public on-chain: <b className="num text-text">{usd(lo)} – {usd(hi)}</b> and a hash. A wider range reveals less.</p>
+                {!s ? <WalletMultiButton /> :
+                  <button onClick={attest} disabled={busy || !address.trim() || value <= 0} className="w-full rounded-2xl py-3.5 font-bold text-[#2b2118] disabled:opacity-50" style={{ background: GOLD_GRAD }}>
+                    {busy ? "Confirm in wallet…" : "Get attested"}
+                  </button>}
+              </div>
+            )}
+          </Step>
+
+          <Step n={2} title="Size the hedge" done={step === 3} active={step === 2}>
+            <div className="space-y-4">
+              <label className="block text-sm font-semibold">Hedge <span className="num" style={{ color: "#8a6a38" }}>{ratio}%</span> of the midpoint
+                <input type="range" min={10} max={100} step={5} value={ratio} onChange={(e) => setRatio(Number(e.target.value))} className="mt-2 block w-full accent-[#a07a3c]" />
+              </label>
+              <div className="text-sm font-semibold">Leverage
+                <div className="mt-1 flex gap-1 rounded-full bg-[#f3ece0] p-1">
+                  {[1, 2, 3, 5].map((l) => <button key={l} disabled={l > maxLev} onClick={() => setLev(l)} className={`flex-1 rounded-full py-1.5 text-sm disabled:opacity-30 ${lev === l ? "bg-white font-semibold shadow-sm" : "text-muted"}`}>{l}×</button>)}
+                </div>
+                {maxLev < 5 && <p className="mt-1 text-xs font-normal text-muted">This market allows up to {maxLev}× until it has more price history.</p>}
+              </div>
+              <dl className="grid grid-cols-2 gap-3 rounded-2xl bg-[#f8f1e7] p-4 text-sm">
+                <div><dt className="text-xs text-muted">Short size</dt><dd className="num text-lg font-semibold">{usd(notional)}</dd></div>
+                <div><dt className="text-xs text-muted">Collateral</dt><dd className="num text-lg font-semibold">{usd(collateral)}</dd></div>
+                <div><dt className="text-xs text-muted">If {t ? short(t) : "city"} −10%</dt><dd className="num text-lg font-semibold text-up">+{usd(notional * 0.1)}</dd></div>
+                <div><dt className="text-xs text-muted">Carry / yr ≈</dt><dd className={`num text-lg font-semibold ${carry >= 0 ? "text-up" : "text-down"}`}>{carry >= 0 ? "+" : "−"}{usd(Math.abs(carry))}</dd></div>
+              </dl>
+            </div>
+          </Step>
+
+          <Step n={3} title="Open the Shield" done={false} active={step >= 2}>
+            {proof?.notional ? <p className="mb-3 text-sm">Active Shield: short <b className="num">{usd(proof.notional)}</b>. See it in <Link href="/portfolio" className="text-[#8a6a38] underline">Portfolio</Link>.</p> : null}
+            <button onClick={open} disabled={!s || !proof || busy || !live || live.paused || (bal.data ?? 0) < collateral}
+              className="w-full rounded-2xl py-3.5 font-bold text-[#2b2118] disabled:opacity-50" style={{ background: GOLD_GRAD }}>
+              {busy ? "Confirm in wallet…" : !s ? "Connect a wallet" : !proof ? "Attest first" : live?.paused ? "Feed paused" : (bal.data ?? 0) < collateral ? `Need ${usd(collateral)} USDC` : `Short ${usd(notional)} of ${t ? short(t) : ""}`}
+            </button>
+          </Step>
+
+            <Notice msg={msg} />
+          </div>
+        }
+      />
     </div>
+  );
+}
 
-    <section><div className="flex items-end justify-between mb-3"><div><div className="eyebrow">Coverage universe</div><h2 className="section-title mt-1">Every housing perp can be a hedge</h2></div><Link href="/perps" className="text-sm text-up">Open full perp table →</Link></div><div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">{homes.slice(0, 8).map((t: Tile) => <Link key={t.id} href={`/tile/${encodeURIComponent(t.id)}`} className="card p-4 hover:border-accent"><div className="flex justify-between"><span className="font-semibold">{cityName(t)}</span><span className="chip">{t.id}</span></div><div className="flex justify-between mt-3 text-sm num"><span className="text-muted">Index</span><span>{usd(chain.data?.live[t.id]?.index ?? t.level)}</span></div><div className="flex justify-between mt-1 text-sm num"><span className="text-muted">Rent yield</span><span className="text-up">{((t.yield_bps ?? 0) / 100).toFixed(2)}%</span></div></Link>)}</div><p className="text-xs text-muted mt-3">Showing 8 featured tiles; the complete {homes.length}-perp universe is available in the linked table.</p></section>
-  </div>;
+function Step({ n, title, done, active, children }: { n: number; title: string; done: boolean; active: boolean; children: React.ReactNode }) {
+  return (
+    <div className={`rounded-[22px] border border-line bg-white p-5 transition ${active ? "shadow-[0_10px_40px_#af8e5b26,inset_0_0_0_1.5px_#af8e5b]" : done ? "" : "opacity-60"}`}>
+      <div className="mb-3 flex items-center gap-3">
+        <span className="grid h-7 w-7 place-items-center rounded-full text-sm font-bold text-white" style={{ background: done ? "#2b2118" : GOLD_GRAD }}>{done ? "✓" : n}</span>
+        <h2 className="text-lg font-bold tracking-tight">{title}</h2>
+      </div>
+      {children}
+    </div>
+  );
 }

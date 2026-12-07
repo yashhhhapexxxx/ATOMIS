@@ -27,8 +27,8 @@ export default async function HomePage() {
     <main className="flex-1 w-full bg-bg">
       <SkylineHero
         brand={site.brand}
-        navItems={site.nav}
-        navCta={site.navCta}
+        navItems={[]}
+        navCta={{ label: "Launch app", href: "/markets" }}
         headline={site.hero.headline}
         headlineAccent={site.hero.headlineAccent}
         subtitle={site.hero.subtitle}

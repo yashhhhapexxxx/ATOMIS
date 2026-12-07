@@ -117,7 +117,7 @@ export default function ContentEditor() {
                 <button type="button" className="text-xs text-muted hover:text-text" onClick={() => patchHero("secondaryCta", null)}>Remove secondary</button>
               </>
             ) : (
-              <button type="button" className="text-xs text-accent" onClick={() => patchHero("secondaryCta", { label: "Explore the market", href: "/overview" })}>Add secondary</button>
+              <button type="button" className="text-xs text-accent" onClick={() => patchHero("secondaryCta", { label: "Explore predictions", href: "/predict" })}>Add secondary</button>
             )}
           </div>
         </div>

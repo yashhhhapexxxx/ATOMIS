@@ -11,6 +11,7 @@ import { usePmMarkets } from "@/lib/pm";
 import { Bar, SourceBadge } from "@/components/ui";
 import TradePanel, { Positions } from "@/components/TradePanel";
 import PmCard from "@/components/PmCard";
+import MarketIcon from "@/components/MarketIcon";
 
 const CandleChart = dynamic(() => import("@/components/CandleChart"), { ssr: false });
 
@@ -116,6 +117,7 @@ export default function MarketsTerminal() {
       {/* header bar */}
       <section className="card px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-3">
         <div className="flex items-center gap-3 pr-2">
+          <MarketIcon t={t} size={40} />
           <div>
             <Link href="/markets" className="text-[11px] text-muted hover:text-text">← All markets</Link>
             <div className="text-xl font-extrabold tracking-tight">{marketName(t)}</div>
@@ -204,9 +206,12 @@ export default function MarketsTerminal() {
                 <button onClick={() => select(x.id)}
                   className={`market-row w-full grid grid-cols-[22px_1fr_auto] gap-2 px-3 py-2 text-left text-sm ${x.id === t.id ? "bg-panel-2" : ""}`}>
                   <span className="text-muted num text-xs pt-0.5">{i + 1}</span>
-                  <span className="min-w-0">
+                  <span className="min-w-0 flex items-center gap-2">
+                    <MarketIcon t={x} size={22} />
+                    <span className="min-w-0">
                     <span className="block font-medium truncate">{marketName(x)}</span>
                     <span className="block text-[11px] text-muted num">{fmtLevel(x)}</span>
+                    </span>
                   </span>
                   <span className="text-right num">
                     <span className="block text-xs">{lm ? `$${compact(oiOf(lm))}` : "–"}</span>

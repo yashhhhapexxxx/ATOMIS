@@ -15,19 +15,18 @@ const CONTENT_FILE = path.join(process.cwd(), "content", "site.json")
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   brand: { name: "Atomis Markets", href: "/" },
   nav: [
-    { label: "Products", href: "/overview" },
-    { label: "Perps", href: "/perps" },
-    { label: "Predictions", href: "/events" },
+    { label: "Markets", href: "/markets" },
+    { label: "Predict", href: "/predict" },
     { label: "Research", href: "/numbers" },
   ],
-  navCta: { label: "Launch app", href: "/perps" },
+  navCta: { label: "Launch app", href: "/markets" },
   hero: {
     headline: "Explainable Returns",
     headlineAccent: "in Real-time",
     subtitle:
       "At Atomis, we build institutional-grade housing-market tooling for onchain assets, bringing accessibility to a new generation of yield. We help you understand what you're investing in, why you're making or losing money, and how to get your cash back.",
-    primaryCta: { label: "Request a demo", href: "/perps" },
-    secondaryCta: { label: "Explore the market", href: "/overview" },
+    primaryCta: { label: "Start trading", href: "/markets" },
+    secondaryCta: { label: "Explore predictions", href: "/predict" },
     brandMark: "ATOMIS",
     scrollHint: "SCROLL",
     videoSrc:

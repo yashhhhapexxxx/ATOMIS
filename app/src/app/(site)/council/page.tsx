@@ -1,39 +1,10 @@
-"use client";
-import Link from "next/link";
-import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { pda, programs } from "@/chain";
-import { cityName, fmtLevel, useChain, useTiles, type Tile } from "@/lib/data";
-import { SourceBadge, SRC_LABEL, Stat } from "@/components/ui";
+import RenderOnDemand from "@/components/RenderOnDemand";
+import CouncilPage from "./CouncilPage";
 
-export default function CouncilPage() {
-  const tiles = useTiles();
-  const chain = useChain();
-  const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<Tile | null>(null);
-  const councilQuery = useQuery({
-    queryKey: ["oracle", "council"], refetchInterval: 30_000,
-    queryFn: async () => (await programs()).oracle.account.council.fetch(pda.council()) as any,
-  });
-  const rows = useMemo(() => (tiles.data?.tiles ?? []).filter((t) => `${t.name} ${t.id}`.toLowerCase().includes(query.toLowerCase())), [tiles.data, query]);
-  const council = councilQuery.data;
-  const homeTiles = (tiles.data?.tiles ?? []).filter((t) => t.kind === "home");
-  const withThree = homeTiles.filter((t) => (t.oracle?.independent_sources ?? 0) >= 3).length;
-
-  return <div className="space-y-8">
-    <header className="grid lg:grid-cols-[1.15fr_.85fr] gap-6 items-end">
-      <div><div className="eyebrow mb-3">Council of appraisers · dated evidence</div><h1 className="text-4xl sm:text-6xl font-extrabold tracking-[-.05em] leading-[.98]">Trace each number<br/><span className="text-up">back to its source.</span></h1><p className="text-muted mt-4 max-w-xl">Every tile joins a public data row to a feed, round, and market. Review source coverage and hashes before interpreting the oracle price.</p></div>
-      <div className="surface-dark rounded-2xl p-5 grid grid-cols-2 gap-3"><Stat label="Council threshold" value={council ? `${Number(council.threshold)} of ${Number(council.n)}` : "3 of 5"} sub={councilQuery.isSuccess ? "read from configured cluster" : "expected deployment setup"}/><Stat label="Housing feeds" value={String(homeTiles.length)} sub="200 metro registry + US index"/><Stat label="3-source coverage" value={`${withThree}/${homeTiles.length}`} sub="Zillow · Realtor.com · FHFA"/><Stat label="Chain status" value={chain.isSuccess ? "Connected" : "Offline"} sub={chain.isSuccess ? "feed accounts loaded" : "showing indexed evidence"}/></div>
-    </header>
-
-    <section className="grid lg:grid-cols-[.8fr_1.2fr] gap-5">
-      <div className="card p-5"><div className="eyebrow">How the value is made</div><h2 className="section-title mt-1">Three inputs, one median</h2><p className="text-sm text-muted mt-2">Housing print values combine Zillow’s latest home index with two independent trend-derived estimates based on Realtor.com and FHFA where available. Oracle members commit first, then reveal; the feed stores a round history.</p><div className="mt-5 space-y-3">{[["01", "Zillow ZHVI", "Seasonally adjusted home value series."], ["02", "Realtor.com", "Median listing price trend translated to a monthly rate."], ["03", "FHFA HPI", "Quarterly transaction-price trend translated to a monthly rate."]].map(([n, h, p]) => <div key={n} className="flex gap-3 border-t border-line pt-3"><span className="num text-up">{n}</span><div><h3 className="font-bold">{h}</h3><p className="text-xs text-muted">{p}</p></div></div>)}</div></div>
-      <div className="card p-5"><div className="eyebrow">On-chain council</div><h2 className="section-title mt-1">Threshold signatures & round state</h2>{council ? <><div className="grid grid-cols-2 gap-2 mt-4">{council.members.slice(0, Number(council.n)).map((member: any, i: number) => <div key={member.toBase58()} className="rounded-lg bg-panel-2/70 p-3"><div className="text-xs text-muted">Member {String(i + 1).padStart(2, "0")}</div><div className="font-mono text-xs mt-1 break-all">{member.toBase58()}</div></div>)}</div><p className="text-xs text-muted mt-3">Threshold is read from the connected cluster. Multiple member keys independently submit each oracle round.</p></> : <div className="mt-4 rounded-xl bg-panel-2/60 p-4 text-sm text-muted">{councilQuery.isLoading ? "Loading council account…" : "Council account unavailable. Showing indexed source evidence; connect the configured Solana cluster to inspect live members."}</div>}<div className="mt-5 border-t border-line pt-4"><h3 className="font-bold">Round safeguards</h3><div className="grid sm:grid-cols-3 gap-3 mt-3">{[["Commit / reveal", "Hashes hide values until reveal"], ["Max move", "Large moves pause the feed"], ["History", "Markets resolve on their target round"]].map(([a, b]) => <div key={a}><div className="text-sm font-semibold">{a}</div><div className="text-xs text-muted">{b}</div></div>)}</div></div></div>
-    </section>
-
-    <section className="grid lg:grid-cols-[1fr_360px] gap-5 items-start">
-      <div className="card overflow-hidden"><div className="p-4 border-b border-line flex flex-wrap items-center gap-3"><div><div className="eyebrow">Evidence registry</div><h2 className="font-bold">All indexed feeds and tile mappings</h2></div><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find any tile…" className="bg-bg border border-line rounded-lg px-3 py-2 text-sm ml-auto"/><span className="chip">{rows.length} tiles</span></div><div className="overflow-auto max-h-[760px]"><table className="w-full text-sm"><thead className="sticky top-0 bg-panel text-muted text-[10px] uppercase tracking-wide"><tr><th className="text-left px-3 py-3">Tile / feed</th><th className="text-right px-3 py-3">Index value</th><th className="text-left px-3 py-3">Sources</th><th className="text-right px-3 py-3">Round</th><th className="px-3 py-3">Feed</th></tr></thead><tbody>{rows.map((t) => { const live = chain.data?.feeds[t.id]; return <tr key={t.id} className="border-t border-line market-row cursor-pointer" onClick={() => setSelected(t)}><td className="px-3 py-3"><Link href={`/tile/${encodeURIComponent(t.id)}`} className="font-semibold hover:text-up" onClick={(e) => e.stopPropagation()}>{cityName(t)}</Link><div className="font-mono text-[10px] text-muted">{t.id} · {live?.feed.slice(0, 9) ?? "feed pending"}</div></td><td className="px-3 py-3 text-right num">{fmtLevel(t, live?.value ?? t.level)}<div className="text-[10px] text-muted">{t.as_of}</div></td><td className="px-3 py-3"><SourceBadge t={t}/></td><td className="px-3 py-3 text-right num">{live ? live.round : "—"}</td><td className="px-3 py-3 text-right">{live?.paused ? <span className="chip text-down">paused</span> : live ? <span className="chip text-up">active</span> : <span className="chip">offline</span>}</td></tr>; })}</tbody></table></div></div>
-      <aside className="card p-5 sticky top-24"><div className="eyebrow">Selected evidence</div>{selected ? <><h2 className="text-xl font-bold mt-1">{cityName(selected)}</h2><div className="font-mono text-xs text-muted mt-1">{selected.id}</div><div className="my-4 rounded-xl bg-panel-2/60 p-3"><div className="text-xs text-muted">Indexer consensus</div><div className="text-2xl font-bold num">{fmtLevel(selected, chain.data?.feeds[selected.id]?.value ?? selected.level)}</div><div className="text-xs text-muted">source data period {selected.as_of}</div></div><div className="space-y-3">{Object.entries(selected.source).map(([key, source]) => <div key={key} className="border-t border-line pt-3"><div className="flex justify-between gap-2"><span className="font-semibold text-sm">{SRC_LABEL[key] ?? key}</span><span className="text-xs text-muted">{source.file}</span></div><div className="text-xs text-muted mt-1">{source.attribution}</div><div className="font-mono text-[10px] break-all mt-2">SHA-256 {source.sha256}</div><a href={source.url} target="_blank" rel="noreferrer" className="text-xs text-up inline-block mt-1">Open source ↗</a></div>)}</div><Link href={`/tile/${encodeURIComponent(selected.id)}`} className="btn bg-[#173c2b] text-white w-full mt-5">Open tile workspace</Link></> : <div className="text-sm text-muted mt-3">Choose any row to inspect its data source, file, hash, and published period.</div>}</aside>
-    </section>
-  </div>;
+export default function Page() {
+  return (
+    <RenderOnDemand>
+      <CouncilPage />
+    </RenderOnDemand>
+  );
 }
