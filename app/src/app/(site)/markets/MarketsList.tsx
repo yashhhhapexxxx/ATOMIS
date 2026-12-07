@@ -160,7 +160,7 @@ export default function MarketsList() {
                 </tr>
               );
             })}
-            {shown.length === 0 && <tr><td colSpan={10} className="px-5 py-10 text-center text-muted">No markets match “{q}”.</td></tr>}
+            {shown.length === 0 && <tr><td colSpan={10} className="px-5 py-10 text-center text-muted">{tiles.isError ? "Could not load the market list. Refresh to try again." : q ? `No markets match “${q}”.` : "No markets in this group yet."}</td></tr>}
           </ListCard>
         }
         side={selT && (
@@ -170,7 +170,7 @@ export default function MarketsList() {
               <Link href={`/markets?m=${encodeURIComponent(selT.id)}`} className="text-sm font-semibold text-[#8a6a38] hover:underline">Chart →</Link>
             </div>
             {selM ? <TradePanel key={selT.id} m={selM} city={marketName(selT)} /> :
-              <div className="rounded-[22px] border border-line bg-white p-6 text-sm text-muted">This market isn&apos;t live on this cluster yet.</div>}
+              <div className="rounded-[22px] border border-line bg-white p-6 text-sm text-muted">{chain.isLoading ? "Loading live market data…" : chain.isError ? "Could not read live market data from the chain. Refresh to try again." : "This market isn't live yet."}</div>}
           </div>
         )}
       />
