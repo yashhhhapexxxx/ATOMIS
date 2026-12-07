@@ -16,7 +16,8 @@ const hist = path.join(root, "indexer/out/history");
 for (const f of fs.readdirSync(hist)) copy(path.join(hist, f), path.join(app, "public/data/history", f));
 
 // demo USDC mint + bot wallets from the keepers' state (public keys only; no secrets)
-const st = path.join(root, "keepers/.state.json");
+const cluster = process.env.CLUSTER ?? "localnet";
+const st = fs.existsSync(path.join(root, `keepers/.state.${cluster}.json`)) ? path.join(root, `keepers/.state.${cluster}.json`) : path.join(root, "keepers/.state.json");
 const state = fs.existsSync(st) ? JSON.parse(fs.readFileSync(st, "utf8")) : {};
 fs.writeFileSync(path.join(app, "public/data/config.json"),
   JSON.stringify({ usdcMint: state.usdcMint ?? null, bots: state.bots ?? [] }, null, 2));

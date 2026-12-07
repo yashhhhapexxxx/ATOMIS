@@ -48,6 +48,19 @@ export interface LiveMarket {
 export interface LiveFeed { tile: string; feed: string; value: number; yieldBps: number; round: number; paused: boolean; asOf: number; history: { round: number; value: number }[] }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+/** Highest leverage the program accepts right now: the base max, the shield's synced cap, and the
+ *  volatility margin. Until a market has 3 monthly observations its volatility is unknown and the
+ *  program assumes the maximum (vol_max), so the initial margin is 2× maintenance. Mirrors blocks_perps. */
+export function effectiveMaxLev(m: any): number {
+  const base = num(m.params.maxLeverage);
+  const cap = num(m.leverageCap ?? base);
+  const volMaxBps = num(m.params.volMaxBps ?? 2500);
+  const known = num(m.volCount ?? 0) >= 3;
+  const maintBps = known ? num(m.params.volMaxBps ?? 2500) : volMaxBps; // conservative until sigma is known
+  const byMargin = Math.floor(10_000 / (2 * maintBps));
+  return Math.max(1, Math.min(base, cap, byMargin));
+}
+
 export const useChain = () => useQuery({
   queryKey: ["chain"],
   refetchInterval: 15_000,
@@ -77,7 +90,7 @@ export const useChain = () => useQuery({
       live[f.tile] = {
         tile: f.tile, market: publicKey.toBase58(), feed: f.feed, vault: m.vault.toBase58(),
         index: f.value, mark, yieldBps: f.yieldBps, round: f.round, paused: f.paused, asOf: f.asOf,
-        oiLong, oiShort, cap: fx(m.params.oiCapSide), maxLev: num(m.params.maxLeverage),
+        oiLong, oiShort, cap: fx(m.params.oiCapSide), maxLev: effectiveMaxLev(m),
         fundingPerPeriod: fr.perPeriod, longApr: fr.annualLongReceives, intervalSecs: num(m.params.fundingIntervalSecs),
         usdcRateBps: num(m.params.usdcRateBps), lastFundingTs: num(m.lastFundingTs),
       };

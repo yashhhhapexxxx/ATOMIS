@@ -1,10 +1,10 @@
-import RenderOnDemand from "@/components/RenderOnDemand";
+import ClientOnly from "@/components/ClientOnly";
 import PredictPage from "./PredictPage";
 
 export default function Page() {
   return (
-    <RenderOnDemand>
+    <ClientOnly fallback={<p className="text-muted">Loading…</p>}>
       <PredictPage />
-    </RenderOnDemand>
+    </ClientOnly>
   );
 }

@@ -92,7 +92,14 @@ export const num = (v: { toString(): string } | number | null | undefined) => (v
 export function humanError(e: unknown): string {
   const msg = String((e as { message?: string })?.message ?? e);
   const known: [RegExp, string][] = [
+    [/Leverage out of range|Leverage\b.*6003|6003/, "That leverage is too high for this market right now. Volatility limits leverage, so pick a lower multiple (the highest allowed is shown above the Boost slider)."],
     [/SideCapReached/, "This side is full. Take the other side and pay no fee (contrarian bonus)."],
+    [/ZeroAmount|Amount too small/, "The amount is too small. The minimum trade is $1."],
+    [/AccountNotInitialized|3012/, "Your account for this market is not set up yet. Try again in a moment."],
+    [/ConstraintTokenMint|ConstraintTokenOwner|2014/, "Your wallet is on the wrong USDC account for this market. Refresh the page and try again."],
+    [/BlockhashNotFound|block height exceeded|expired/i, "The network was slow and the transaction expired. Please try again."],
+    [/Attempt to debit an account but found no record of a prior credit/i, "Your wallet has no SOL for network fees. Get some SOL and try again."],
+    [/Transaction simulation failed/i, "The transaction could not be simulated. Check your wallet has USDC and SOL, then try again."],
     [/LpCapacity/, "Not enough LP money backs this market for a trade that big. Try a smaller size."],
     [/FeedUnusable|Stale|paused/i, "The price feed is paused or out of date. Trading waits for the next council round."],
     [/Closed/, "This market is closed: the month's number is already out."],
@@ -103,5 +110,6 @@ export function humanError(e: unknown): string {
     [/insufficient funds|0x1\b/i, "Not enough USDC or SOL in your wallet. Use the faucet."],
   ];
   for (const [re, text] of known) if (re.test(msg)) return text;
-  return msg.length > 160 ? msg.slice(0, 160) + "…" : msg;
+  // unknown: never show raw program logs to a trader
+  return "Something went wrong with that transaction. Please try again.";
 }

@@ -215,15 +215,20 @@ export function Positions({ m, city, bare, empty }: { m: LiveMarket; city: strin
     <div className={bare ? "" : "rounded-[22px] border border-line bg-white p-5"}>
       {!bare && <h3 className="font-semibold mb-2">Your positions on {city}</h3>}
       {q.data.map((p) => (
-        <div key={String(p.isLong)} className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center text-sm num border-t border-line py-2 first:border-0">
-          <span className={p.isLong ? "text-up" : "text-down"}>{p.isLong ? "▲ LONG" : "▼ SHORT"} {(p.size / Math.max(1, p.collateral)).toFixed(1)}×</span>
-          <span>size {usd(p.size)}</span>
-          <span>entry {usd(p.entry)}</span>
-          <span className={p.upnl >= 0 ? "text-up" : "text-down"}>PnL {usd(p.upnl, 2)}</span>
-          <span className={`relative ${p.rent >= 0 ? "text-gold" : "text-down"}`}>
-            {p.rent > 0 && <span className="coin absolute -top-2 left-0" aria-hidden>🪙</span>}rent {usd(p.rent, 4)}
-          </span>
-          <button className="btn bg-panel-2 text-xs" disabled={!!busy} onClick={() => close(p.isLong)}>{busy === (p.isLong ? "long" : "short") ? "Closing…" : "Close"}</button>
+        <div key={String(p.isLong)} className="border-t border-line py-3 first:border-0 text-sm num">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <span className={`font-semibold ${p.isLong ? "text-up" : "text-down"}`}>{p.isLong ? "▲ LONG" : "▼ SHORT"}</span>
+              <span className="ml-2 text-muted">{(p.size / Math.max(1, p.collateral)).toFixed(1)}×</span>
+            </div>
+            <button className="btn bg-panel-2 text-xs shrink-0" disabled={!!busy} onClick={() => close(p.isLong)}>{busy === (p.isLong ? "long" : "short") ? "Closing…" : "Close"}</button>
+          </div>
+          <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+            <div><dt className="text-[11px] uppercase tracking-wide text-muted">Size</dt><dd className="whitespace-nowrap">{usd(p.size)}</dd></div>
+            <div><dt className="text-[11px] uppercase tracking-wide text-muted">Entry</dt><dd className="whitespace-nowrap">{usd(p.entry)}</dd></div>
+            <div><dt className="text-[11px] uppercase tracking-wide text-muted">PnL</dt><dd className={`whitespace-nowrap ${p.upnl >= 0 ? "text-up" : "text-down"}`}>{usd(p.upnl, 2)}</dd></div>
+            <div><dt className="text-[11px] uppercase tracking-wide text-muted">Rent</dt><dd className={`relative whitespace-nowrap ${p.rent >= 0 ? "text-gold" : "text-down"}`}>{p.rent > 0 && <span className="coin absolute -top-2 -left-1" aria-hidden>🪙</span>}{usd(p.rent, 4)}</dd></div>
+          </dl>
         </div>
       ))}
       {err && <p className="text-down text-sm">{err}</p>}

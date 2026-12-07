@@ -1,10 +1,10 @@
-import RenderOnDemand from "@/components/RenderOnDemand";
+import ClientOnly from "@/components/ClientOnly";
 import MarketsRouter from "./MarketsRouter";
 
 export default function MarketsPage() {
   return (
-    <RenderOnDemand>
+    <ClientOnly fallback={<p className="text-muted">Loading markets…</p>}>
       <MarketsRouter />
-    </RenderOnDemand>
+    </ClientOnly>
   );
 }

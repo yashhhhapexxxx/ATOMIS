@@ -2,11 +2,15 @@
 // /predict: every print market in one place, laid out like a prediction-market exchange:
 // category bar, featured market, grid of chance cards (Yes / No), and a sticky buy card + parlay slip.
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { BN, fx, humanError, num, pda, programs, PublicKey } from "@/chain";
-import { cityName, useTiles, usd, type Tile } from "@/lib/data";
-import { question, usePmMarkets, type PmView } from "@/lib/pm";
+import { useTiles, usd, type Tile } from "@/lib/data";
+import { category, cents, label, isOther, left, question, useNow, usePmMarkets, type PmView } from "@/lib/pm";
 import PmCard from "@/components/PmCard";
+import PmGauge from "@/components/PmGauge";
+import PmInfoCard from "@/components/PmInfoCard";
 import MarketIcon from "@/components/MarketIcon";
 import GoldShine from "@/components/GoldShine";
 import { PageHead, AmountBox, AssetCell, BigStats, CTA_GRAD, Cta, InfoRows, ListCard, Notice, rowCls } from "@/components/kit";
@@ -16,16 +20,6 @@ const EDGE = 0.03, MAX_MULT = 25, MIN_LEG_P = 0.05;
 const FEATURED = ["MIAMI-HOME", "SF-HOME", "NYC-HOME"];
 type Tab = "ending" | "trending" | "new" | "resolved";
 type Group = "housing" | "other" | "all";
-const isOther = (t?: Tile) => !!t && (t.kind === "macro" || t.id === "US-DINING");
-const label = (t?: Tile) => (!t ? "Market" : isOther(t) ? t.name.replace(/ \(CPI\)$/, "") : cityName(t).replace(/,.*$/, ""));
-const cents = (p: number) => `${(p * 100).toFixed(1)}¢`;
-
-function useNow() {
-  const [now, setNow] = useState(() => Date.now() / 1000);
-  useEffect(() => { const i = setInterval(() => setNow(Date.now() / 1000), 1000); return () => clearInterval(i); }, []);
-  return now;
-}
-const left = (s: number) => (s <= 0 ? "awaiting print" : s > 86400 ? `${Math.floor(s / 86400)}d ${Math.floor((s % 86400) / 3600)}h` : `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`);
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 function useMyActivity() {
@@ -58,6 +52,7 @@ export default function PredictPage() {
   const s = useSigner();
   const refresh = useRefresh();
   const now = useNow();
+  const router = useRouter();
   const act = useMyActivity();
   const [group, setGroup] = useState<Group>("all");
   const [tab, setTab] = useState<Tab>("trending");
@@ -65,7 +60,6 @@ export default function PredictPage() {
   const [mine, setMine] = useState(false);
   const [layout, setLayout] = useState<"list" | "grid">("list");
   const [howOpen, setHowOpen] = useState(false);
-  const [selected, setSelected] = useState<string | null>(null);
   const [legs, setLegs] = useState<Record<string, boolean>>({});
   const [stake, setStake] = useState(5);
   const [busy, setBusy] = useState<string | null>(null);
@@ -80,6 +74,7 @@ export default function PredictPage() {
   const byKey = useMemo(() => new Map(all.map((m) => [m.key, m])), [all]);
   const heldKeys = useMemo(() => new Set((act.data?.shares ?? []).map((x) => x.market)), [act.data]);
   const inGroup = (m: PmView) => group === "all" || (group === "other") === isOther(tileOfFeed.get(m.feed));
+  const openMarket = (key: string) => router.push(`/predict/${key}`);
 
   const list = useMemo(() => {
     const ql = q.trim().toLowerCase();
@@ -110,8 +105,6 @@ export default function PredictPage() {
   const open = all.filter((m) => !m.resolved);
   const weekEnd = now + 7 * 86400;
   const resolvedMonth = all.filter((m) => m.resolved && m.expiryTs > now - 31 * 86400).length;
-  const sel = selected ? byKey.get(selected) : undefined;
-  const selTile = sel ? tileOfFeed.get(sel.feed) : undefined;
 
   // parlay slip
   const picked = Object.keys(legs).map((k) => byKey.get(k)).filter(Boolean) as PmView[];
@@ -161,6 +154,8 @@ export default function PredictPage() {
   const cat = CATS.find((c) => c[2] === tab && c[3] === group)?.[0] ?? "trending";
   const hero = featured[0];
   const heroT = hero ? tileOfFeed.get(hero.feed) : undefined;
+  const aside = hero ?? list[0];
+  const asideTile = aside ? tileOfFeed.get(aside.feed) : undefined;
 
   return (
     <div className="space-y-6">
@@ -168,7 +163,7 @@ export default function PredictPage() {
       <div className="sticky top-[72px] z-20 -mx-4 border-b border-line bg-[#fdfaf6]/90 px-4 backdrop-blur-xl sm:-mx-6 sm:px-6">
         <div className="flex items-center gap-1 overflow-x-auto py-2.5">
           {CATS.map(([k, l, t, g]) => (
-            <button key={k} onClick={() => { setTab(t); setGroup(g); setSelected(null); }}
+            <button key={k} onClick={() => { setTab(t); setGroup(g); }}
               className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition ${cat === k ? "bg-[#2b2118] text-[#f8f1e7]" : "text-muted hover:text-text"}`}>
               {k === "trending" && <span aria-hidden className="mr-1">↗</span>}{l}
             </button>
@@ -195,7 +190,7 @@ export default function PredictPage() {
         <div className="min-w-0 space-y-5">
           {/* featured market (hero) */}
           {cat === "trending" && hero && (
-            <button onClick={() => setSelected(hero.key)} className="grid w-full gap-5 rounded-[22px] border border-line bg-white p-6 text-left shadow-[0_20px_60px_-30px_rgba(232,170,182,0.45)] md:grid-cols-[1fr_auto]">
+            <button onClick={() => openMarket(hero.key)} className="grid w-full gap-5 rounded-[22px] border border-line bg-white p-6 text-left shadow-[0_20px_60px_-30px_rgba(232,170,182,0.45)] md:grid-cols-[1fr_auto]">
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   {heroT && <MarketIcon t={heroT} size={48} />}
@@ -204,7 +199,7 @@ export default function PredictPage() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {featured.slice(1).map((m) => { const t = tileOfFeed.get(m.feed); return (
-                    <span key={m.key} onClick={(e) => { e.stopPropagation(); setSelected(m.key); }} className="flex items-center gap-2 rounded-full bg-[#f8f1e7] px-3 py-1.5 text-sm">
+                    <span key={m.key} onClick={(e) => { e.stopPropagation(); openMarket(m.key); }} className="flex items-center gap-2 rounded-full bg-[#f8f1e7] px-3 py-1.5 text-sm">
                       {t && <MarketIcon t={t} size={18} />}{label(t)} <b className="num">{Math.round(m.pYes * 100)}%</b>
                     </span>
                   ); })}
@@ -212,7 +207,7 @@ export default function PredictPage() {
                 <div className="text-sm text-muted num">{usd(hero.volume)} Vol. · vs {heroT?.unit === "USD" ? usd(hero.refValue) : hero.refValue.toLocaleString("en-US", { maximumFractionDigits: 2 })}</div>
               </div>
               <div className="flex flex-col items-center justify-center gap-3">
-                <Gauge p={hero.pYes} size={150} />
+                <PmGauge p={hero.pYes} size={150} />
                 <div className="grid w-full grid-cols-2 gap-2">
                   <span className="rounded-xl bg-up/10 px-4 py-2.5 text-center text-sm font-semibold text-up">Yes {cents(hero.pYes)}</span>
                   <span className="rounded-xl bg-down/10 px-4 py-2.5 text-center text-sm font-semibold text-down">No {cents(1 - hero.pYes)}</span>
@@ -221,44 +216,39 @@ export default function PredictPage() {
             </button>
           )}
 
-          {/* market list (Kalshi-style): one row per feed and round, one line per outcome */}
+          {/* market list (Kalshi-style): one row per market; click opens /predict/[key] */}
           {layout === "list" && shown.length > 0 && (
             <div className="overflow-hidden rounded-[22px] border border-line bg-white">
-              {groupRows(shown).map((g) => {
-                const t = tileOfFeed.get(g[0].feed);
-                const m0 = g[0];
-                const live = !m0.resolved && m0.expiryTs > now;
-                const lines = g.length === 1
-                  ? [{ m: m0, yes: true, label: "Yes", p: m0.pYes }, { m: m0, yes: false, label: "No", p: 1 - m0.pYes }]
-                  : g.map((m) => ({ m, yes: true, label: m.strikeBps === 0 ? "Up at all" : `Up ≥ ${(m.strikeBps / 100).toFixed(2)}%`, p: m.pYes }));
-                const active = g.some((m) => m.key === selected);
+              {shown.map((m) => {
+                const t = tileOfFeed.get(m.feed);
+                const live = !m.resolved && m.expiryTs > now;
+                const mult = (p: number) => `${(1 / Math.max(0.01, p)).toFixed(2)}x`;
                 return (
-                  <div key={`${m0.feed}-${m0.roundTarget}`} className={`grid gap-4 border-b border-line/70 px-5 py-4 last:border-0 md:grid-cols-[minmax(0,1fr)_minmax(0,420px)_auto] ${active ? "bg-[#fcf1f1]" : "hover:bg-[#fdf7f2]"}`}>
-                    <button onClick={() => setSelected(m0.key)} className="flex items-start gap-3 text-left">
-                      {t ? <MarketIcon t={t} size={44} /> : <span className="h-11 w-11 rounded-xl bg-[#f8f1e7]" />}
+                  <div key={m.key} className="grid items-center gap-3 border-b border-line/70 px-5 py-4 last:border-0 hover:bg-[#fdf7f2] md:grid-cols-[minmax(0,1fr)_64px_120px_120px_auto]">
+                    <Link href={`/predict/${m.key}`} className="flex min-w-0 items-start gap-3">
+                      {t ? <MarketIcon t={t} size={44} /> : <span className="h-11 w-11 shrink-0 rounded-xl bg-[#f8f1e7]" />}
                       <span className="min-w-0">
-                        <span className="block font-bold leading-snug">{label(t)} {t?.kind === "rent" ? "rent" : isOther(t) ? "" : "home price"} · next print <span style={{ color: "#8a6a38" }}>round {m0.roundTarget}</span></span>
-                        <span className="mt-0.5 flex items-center gap-2 text-sm text-muted">
+                        <span className="block font-bold leading-snug">{question(m, label(t))}</span>
+                        <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-muted">
                           {live && <span className="text-[11px] font-bold tracking-wide text-[#cb4e4e]">● LIVE</span>}
-                          {isOther(t) ? "Real-World" : t?.kind === "rent" ? "Rents" : "Housing"}
+                          <span>{category(t)}</span>
+                          <span className="num text-[#b9707f]">{m.resolved ? (m.voided ? "Voided" : `Resolved ${m.outcomeYes ? "YES" : "NO"}`) : left(m.expiryTs - now)}</span>
+                          <span className="num">{usd(m.volume)} vol</span>
                         </span>
-                        <span className="mt-0.5 flex gap-4 text-sm num"><span className="text-[#b9707f]">{m0.resolved ? "Resolved" : left(m0.expiryTs - now)}</span><span className="text-muted">{usd(g.reduce((x, m) => x + m.volume, 0))} vol</span></span>
                       </span>
-                    </button>
-                    <div className="space-y-2.5">
-                      {lines.map((l) => (
-                        <button key={`${l.m.key}-${l.yes}`} onClick={() => setSelected(l.m.key)} className="grid w-full grid-cols-[1fr_56px_72px] items-center gap-3 text-left">
-                          <span>
-                            <span className="block text-[15px]">{l.label}</span>
-                            <span className="mt-1 block h-[2px] rounded" style={{ width: `${Math.max(8, l.p * 100)}%`, background: l.yes ? "#17865b" : "#cb4e4e" }} />
-                          </span>
-                          <span className="num text-right text-xs text-muted">{l.m.resolved ? "" : `${(1 / Math.max(0.01, l.p)).toFixed(2)}x`}</span>
-                          <span className={`num rounded-full border py-1.5 text-center text-sm font-bold ${l.yes ? "border-up/30 text-up" : "border-down/30 text-down"}`}>{Math.round(l.p * 100)}%</span>
-                        </button>
-                      ))}
-                    </div>
-                    <div className="flex items-start gap-1 md:flex-col">
-                      {!m0.resolved && <button onClick={() => toggleLeg(m0, true)} title="Add to parlay" className={`grid h-8 w-8 place-items-center rounded-full border text-lg leading-none ${legs[m0.key] !== undefined ? "border-[#af8e5b] bg-[#f8f1e7] text-[#8a6a38]" : "border-line text-muted hover:text-text"}`}>{legs[m0.key] !== undefined ? "✓" : "+"}</button>}
+                    </Link>
+                    <span className="num text-center">
+                      <span className="block text-lg font-bold">{Math.round(m.pYes * 100)}%</span>
+                      <span className="block text-[10px] text-muted">chance</span>
+                    </span>
+                    <Link href={`/predict/${m.key}`} className="num rounded-xl border border-up/30 px-3 py-2 text-center text-sm font-bold text-up hover:bg-up/10">
+                      Yes {cents(m.pYes)}{!m.resolved && <span className="block text-[10px] font-normal text-muted">{mult(m.pYes)}</span>}
+                    </Link>
+                    <Link href={`/predict/${m.key}`} className="num rounded-xl border border-down/30 px-3 py-2 text-center text-sm font-bold text-down hover:bg-down/10">
+                      No {cents(1 - m.pYes)}{!m.resolved && <span className="block text-[10px] font-normal text-muted">{mult(1 - m.pYes)}</span>}
+                    </Link>
+                    <div className="flex items-center justify-end gap-1">
+                      {!m.resolved && <button onClick={() => toggleLeg(m, true)} title="Add to parlay" className={`grid h-8 w-8 place-items-center rounded-full border text-lg leading-none ${legs[m.key] !== undefined ? "border-[#af8e5b] bg-[#f8f1e7] text-[#8a6a38]" : "border-line text-muted hover:text-text"}`}>{legs[m.key] !== undefined ? "✓" : "+"}</button>}
                     </div>
                   </div>
                 );
@@ -272,32 +262,15 @@ export default function PredictPage() {
               {shown.map((m) => {
                 const t = tileOfFeed.get(m.feed);
                 const leg = legs[m.key];
-                const active = selected === m.key;
                 return (
-                  <div key={m.key} className={`flex flex-col rounded-[18px] border bg-white p-4 transition hover:shadow-[0_14px_40px_-20px_rgba(138,106,56,0.35)] ${active ? "border-[#af8e5b] shadow-[0_14px_40px_-20px_rgba(232,170,182,0.7)]" : "border-line"}`}>
-                    <button onClick={() => setSelected(m.key)} className="flex min-h-[64px] items-start gap-3 text-left">
-                      {t ? <MarketIcon t={t} size={40} /> : <span className="h-10 w-10 rounded-xl bg-[#f8f1e7]" />}
-                      <span className="line-clamp-2 flex-1 text-[15px] font-semibold leading-snug">{question(m, label(t))}</span>
-                      {m.resolved
-                        ? <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${m.voided ? "bg-[#f8f1e7] text-muted" : m.outcomeYes ? "bg-up/10 text-up" : "bg-down/10 text-down"}`}>{m.voided ? "VOID" : m.outcomeYes ? "YES" : "NO"}</span>
-                        : <Gauge p={m.pYes} size={58} />}
-                    </button>
+                  <div key={m.key} className="flex flex-col gap-2">
+                    <PmInfoCard m={m} category={category(t)} city={label(t)} now={now} href={`/predict/${m.key}`} compact />
                     {!m.resolved && (
-                      <div className="mt-3 grid grid-cols-2 gap-2">
-                        <button onClick={() => setSelected(m.key)} className="rounded-xl bg-up/10 py-2.5 text-sm font-semibold text-up transition hover:bg-up hover:text-white">Yes</button>
-                        <button onClick={() => setSelected(m.key)} className="rounded-xl bg-down/10 py-2.5 text-sm font-semibold text-down transition hover:bg-down hover:text-white">No</button>
+                      <div className="flex justify-end gap-1 text-xs text-muted num">
+                        <button onClick={() => toggleLeg(m, true)} title="Add YES leg to parlay" className={`rounded-full px-2 py-0.5 ${leg === true ? "bg-[#2b2118] text-[#f8f1e7]" : "hover:bg-[#f8f1e7]"}`}>{leg === true ? "✓" : "+"} Y</button>
+                        <button onClick={() => toggleLeg(m, false)} title="Add NO leg to parlay" className={`rounded-full px-2 py-0.5 ${leg === false ? "bg-[#2b2118] text-[#f8f1e7]" : "hover:bg-[#f8f1e7]"}`}>{leg === false ? "✓" : "+"} N</button>
                       </div>
                     )}
-                    <div className="mt-3 flex items-center gap-3 text-xs text-muted num">
-                      <span>{usd(m.volume)} Vol.</span>
-                      <span>{m.resolved ? "Resolved" : left(m.expiryTs - now)}</span>
-                      {!m.resolved && (
-                        <span className="ml-auto flex gap-1">
-                          <button onClick={() => toggleLeg(m, true)} title="Add YES leg to parlay" className={`rounded-full px-2 py-0.5 ${leg === true ? "bg-[#2b2118] text-[#f8f1e7]" : "hover:bg-[#f8f1e7]"}`}>{leg === true ? "✓" : "+"} Y</button>
-                          <button onClick={() => toggleLeg(m, false)} title="Add NO leg to parlay" className={`rounded-full px-2 py-0.5 ${leg === false ? "bg-[#2b2118] text-[#f8f1e7]" : "hover:bg-[#f8f1e7]"}`}>{leg === false ? "✓" : "+"} N</button>
-                        </span>
-                      )}
-                    </div>
                   </div>
                 );
               })}
@@ -320,7 +293,7 @@ export default function PredictPage() {
                 const m = byKey.get(x.market);
                 const t = m ? tileOfFeed.get(m.feed) : undefined;
                 return (
-                  <tr key={x.market} className={rowCls(selected === x.market)} onClick={() => setSelected(x.market)}>
+                  <tr key={x.market} className={rowCls(false)} onClick={() => openMarket(x.market)}>
                     <td className="px-5 py-3"><AssetCell t={t} size={30} title={<span className="text-sm">{m ? question(m, label(t)) : x.market.slice(0, 8)}</span>} /></td>
                     <td className="px-5 py-3 text-right num text-xs">{x.yes > 0 && `${x.yes.toFixed(2)} YES`} {x.no > 0 && `${x.no.toFixed(2)} NO`}</td>
                     <td className="px-5 py-3 text-right"><span className="rounded-full bg-[#f8f1e7] px-3 py-1 text-xs font-semibold text-[#8a6a38]">{m?.resolved ? "Redeem" : "Sell"}</span></td>
@@ -359,11 +332,7 @@ export default function PredictPage() {
 
         {/* right column: buy card + parlay slip */}
         <aside className="space-y-4 xl:sticky xl:top-[136px]">
-          {sel ? (
-            <PmCard key={sel.key} m={sel} city={label(selTile)} unit={selTile?.unit ?? "USD"} />
-          ) : hero ? (
-            <PmCard key={hero.key} m={hero} city={label(heroT)} unit={heroT?.unit ?? "USD"} />
-          ) : null}
+          {aside && <PmCard key={aside.key} m={aside} city={label(asideTile)} unit={asideTile?.unit ?? "USD"} />}
 
           <div className="rounded-[22px] border border-line bg-white p-5">
             <div className="flex items-center justify-between">
@@ -400,30 +369,5 @@ export default function PredictPage() {
         </aside>
       </div>
     </div>
-  );
-}
-
-/** Group markets by feed + target round, keeping first-seen order; strikes ascend inside a group. */
-function groupRows(ms: PmView[]): PmView[][] {
-  const by = new Map<string, PmView[]>();
-  for (const m of ms) { const k = `${m.feed}-${m.roundTarget}`; if (!by.has(k)) by.set(k, []); by.get(k)!.push(m); }
-  return [...by.values()].map((g) => g.sort((a, b) => a.strikeBps - b.strikeBps));
-}
-
-/** Polymarket-style half-ring chance gauge. */
-function Gauge({ p, size }: { p: number; size: number }) {
-  const r = 40, c = Math.PI * r, pct = Math.round(p * 100);
-  const color = p >= 0.5 ? "#17865b" : p >= 0.25 ? "#af8e5b" : "#cb4e4e";
-  return (
-    <span className="relative inline-block shrink-0" style={{ width: size, height: size * 0.62 }}>
-      <svg viewBox="0 0 100 58" className="h-full w-full" aria-hidden>
-        <path d="M10 52 A40 40 0 0 1 90 52" fill="none" stroke="#f3e6df" strokeWidth="9" strokeLinecap="round" />
-        <path d="M10 52 A40 40 0 0 1 90 52" fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${c * p} ${c}`} />
-      </svg>
-      <span className="absolute inset-x-0 bottom-0 text-center leading-none">
-        <span className="num block font-bold" style={{ fontSize: size * 0.2 }}>{pct}%</span>
-        <span className="block text-muted" style={{ fontSize: Math.max(9, size * 0.1) }}>chance</span>
-      </span>
-    </span>
   );
 }

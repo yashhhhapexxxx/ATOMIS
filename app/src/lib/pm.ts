@@ -1,7 +1,9 @@
 "use client";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fx, num, programs } from "@/chain";
 import { leff, priceYes } from "@/chain/math";
+import { cityName, usd, type Tile } from "@/lib/data";
 
 export interface PmView {
   key: string; feed: string; vault: string; roundTarget: number; strikeBps: number; expiryTs: number; refValue: number;
@@ -33,3 +35,59 @@ export const usePmMarkets = () => useQuery({
 
 export const question = (m: PmView, city: string) =>
   m.strikeBps === 0 ? `Will ${city} be up at all in the next print?` : `Will ${city} rise ≥ ${(m.strikeBps / 100).toFixed(2)}% in the next print?`;
+
+export const isOther = (t?: Tile) => !!t && (t.kind === "macro" || t.id === "US-DINING");
+export const label = (t?: Tile) => (!t ? "Market" : isOther(t) ? t.name.replace(/ \(CPI\)$/, "") : cityName(t).replace(/,.*$/, ""));
+export const category = (t?: Tile) => (isOther(t) ? "Real-World" : t?.kind === "rent" ? "Rents" : "Housing");
+export const cents = (p: number) => `${(p * 100).toFixed(1)}¢`;
+
+/** Time left until expiry, or "awaiting print" once the print date has passed. */
+export const left = (s: number) => (s <= 0 ? "awaiting print" : s > 86400 ? `${Math.floor(s / 86400)}d ${Math.floor((s % 86400) / 3600)}h` : `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`);
+
+export function useNow() {
+  const [now, setNow] = useState(() => Date.now() / 1000);
+  useEffect(() => { const i = setInterval(() => setNow(Date.now() / 1000), 1000); return () => clearInterval(i); }, []);
+  return now;
+}
+
+/** Reference value formatted in the tile's unit. */
+export const fmtRef = (m: PmView, t?: Tile) =>
+  !t || t.unit === "USD" ? usd(m.refValue, 2) : `${m.refValue.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${t.unit}`;
+
+export const releaseDate = (m: PmView) =>
+  new Date(m.expiryTs * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+export type PmStatus = "LIVE" | "CLOSED" | "VOIDED" | "RESOLVED YES" | "RESOLVED NO";
+export function pmStatus(m: PmView, now: number): PmStatus {
+  if (m.resolved) return m.voided ? "VOIDED" : m.outcomeYes ? "RESOLVED YES" : "RESOLVED NO";
+  return m.expiryTs <= now ? "CLOSED" : "LIVE";
+}
+
+/** Plain-language rules for a market: what it resolves on, the threshold, the source and the release date. */
+export function describe(m: PmView, t?: Tile) {
+  const metro = t ? cityName(t) : "the selected metro";
+  const isHousing = t?.kind === "home" || t?.kind === "rent";
+  const metric = t?.kind === "rent" ? "Zillow Observed Rent Index (ZORI)" : t?.kind === "home" ? "Zillow Home Value Index (ZHVI)" : t ? t.name : "published index";
+  const rule = m.strikeBps === 0
+    ? `YES if the next monthly print is higher than the reference value of ${fmtRef(m, t)}.`
+    : `YES if the next monthly print is at least ${(m.strikeBps / 100).toFixed(2)}% above the reference value of ${fmtRef(m, t)}.`;
+  const source = isHousing
+    ? `Source: ${t?.kind === "rent" ? "Zillow ZORI" : "Zillow ZHVI"} via the 3-source council oracle`
+    : `Source: ${t?.name ?? "published index"} via the 3-source council oracle`;
+  return [
+    `What it resolves on: the ${metric} for ${metro}, round ${m.roundTarget} (the next monthly print).`,
+    `Threshold: ${rule}`,
+    `Release date: ${releaseDate(m)}. The 3-of-5 council publishes the print on-chain on or after this date. Trading closes at this time.`,
+    source,
+    "If no print arrives, the market is voided and every share redeems at $0.50.",
+  ];
+}
+
+/** pm-AMM YES price as a function of the pool position x (USDC shares), from -3L to +3L around the pool's centre. */
+export function priceCurve(m: PmView, le: number, n = 96) {
+  const span = 3 * m.l;
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const x = -span + (2 * span * i) / n;
+    return { x, p: priceYes(x, le) };
+  });
+}

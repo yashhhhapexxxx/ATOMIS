@@ -8,7 +8,7 @@ import { usd } from "@/lib/data";
 import { cuIx, SYS, TOKEN, useRefresh, useSigner } from "@/lib/wallet";
 
 /** One "next print" market: pm-AMM odds, volume, countdown, and a buy YES / NO box with a live quote. */
-export default function PmCard({ m, city, unit = "USD", onPick, picked }: { m: PmView; city: string; unit?: string; onPick?: (yes: boolean) => void; picked?: boolean | null }) {
+export default function PmCard({ m, city, unit = "USD", onPick, picked, header = true }: { m: PmView; city: string; unit?: string; onPick?: (yes: boolean) => void; picked?: boolean | null; header?: boolean }) {
   const s = useSigner();
   const refresh = useRefresh();
   const [amt, setAmt] = useState(10);
@@ -90,6 +90,7 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked }: { m: P
 
   return (
     <div className="overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_20px_60px_-30px_rgba(232,170,182,0.45)]">
+      {header && (
       <div className="space-y-2 p-4 pb-3">
         <div className="flex items-start gap-3">
           <div className="flex-1 font-semibold leading-snug">{question(m, city)}</div>
@@ -103,6 +104,7 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked }: { m: P
         </div>
         {!m.resolved && <svg viewBox="0 0 100 34" preserveAspectRatio="none" className="h-8 w-full" role="img" aria-label={`pm-AMM curve, YES ${Math.round(m.pYes * 100)} percent`}><line x1="0" y1="17" x2="100" y2="17" stroke="var(--line)" strokeDasharray="2 3"/><polyline points={curvePoints} fill="none" stroke="var(--accent)" strokeWidth="1.7" vectorEffect="non-scaling-stroke"/><circle cx="50" cy={30 - m.pYes * 26} r="2.2" fill="var(--accent)" vectorEffect="non-scaling-stroke"/></svg>}
       </div>
+      )}
 
       {m.resolved ? (
         <div className="space-y-2 border-t border-line p-4">

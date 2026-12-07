@@ -1,10 +1,10 @@
-import RenderOnDemand from "@/components/RenderOnDemand";
+import ClientOnly from "@/components/ClientOnly";
 import PortfolioPage from "./PortfolioPage";
 
 export default function Page() {
   return (
-    <RenderOnDemand>
+    <ClientOnly fallback={<p className="text-muted">Loading…</p>}>
       <PortfolioPage />
-    </RenderOnDemand>
+    </ClientOnly>
   );
 }
