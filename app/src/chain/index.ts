@@ -109,7 +109,17 @@ export function humanError(e: unknown): string {
     [/User rejected|rejected the request/i, "You cancelled the transaction in your wallet."],
     [/insufficient funds|0x1\b/i, "Not enough USDC or SOL in your wallet. Use the faucet."],
   ];
+  if (/WALLET_TIMEOUT/.test(msg)) return "Your wallet did not respond. Check for the wallet popup (or unlock the wallet), then try again.";
   for (const [re, text] of known) if (re.test(msg)) return text;
   // unknown: never show raw program logs to a trader
   return "Something went wrong with that transaction. Please try again.";
+}
+
+/** Waits for a wallet + network action at most `ms`. A wallet popup that never opens, or an RPC that
+ *  never answers, must not leave the button stuck on "Confirm in wallet…". */
+export function withTimeout<T>(p: Promise<T>, ms = 90_000): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("WALLET_TIMEOUT")), ms);
+    p.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+  });
 }
