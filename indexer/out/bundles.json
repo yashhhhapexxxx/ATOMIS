@@ -1,5 +1,5 @@
 {
-  "generated_at": 1796669713,
+  "generated_at": 1796680316,
   "formula": "gap_bps = (home_value / (rent_monthly*12/yield_target) - 1) * 1e4",
   "bundles": [
     {
