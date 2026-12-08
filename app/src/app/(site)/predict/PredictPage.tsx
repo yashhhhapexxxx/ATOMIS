@@ -159,7 +159,7 @@ export default function PredictPage() {
   const asideTile = aside ? tileOfFeed.get(aside.feed) : undefined;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-[1400px] space-y-6">
       {/* category bar */}
       <div className="sticky top-[72px] z-20 -mx-4 border-b border-line bg-[var(--bg)]/90 px-4 backdrop-blur-xl sm:-mx-6 sm:px-6">
         <div className="flex items-center gap-1 overflow-x-auto py-3">

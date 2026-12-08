@@ -112,7 +112,7 @@ function Headline() {
       <h1>Own the street without buying the building</h1>
       <p>Trade US home prices on Solana. Go long from $1 and earn the city&apos;s rent while you hold.</p>
       <div className="hero-ctas">
-        <Link href="/markets?m=MIAMI-HOME" className="btn hero-cta-primary hero-cta-lg">Start trading <ArrowRight size={18} aria-hidden /></Link>
+        <Link href="/markets" className="btn hero-cta-primary hero-cta-lg">Start trading <ArrowRight size={18} aria-hidden /></Link>
       </div>
     </div>
   );

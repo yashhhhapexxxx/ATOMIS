@@ -42,7 +42,7 @@ export default function ClosingCta() {
             <Link href="/markets?m=MIAMI-HOME" className="cta-btn cta-btn-main">
               Trade Miami Home <ArrowRight size={16} weight="bold" aria-hidden />
             </Link>
-            <Link href="/council" className="cta-btn cta-btn-ghost">Talk to the team</Link>
+            <a href="https://github.com/yashhhhapexxxx/ATOMIS" target="_blank" rel="noopener noreferrer" className="cta-btn cta-btn-ghost">Talk to the team<span className="sr-only"> (opens GitHub in a new tab)</span></a>
           </motion.div>
         </div>
       </div>

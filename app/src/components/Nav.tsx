@@ -183,7 +183,7 @@ export default function Nav() {
                   {CLUSTER}
                 </span>
                 <Faucet />
-                <a href="https://github.com/yashhhhapexxxx/LARP" target="_blank" rel="noreferrer" className="menu-ext">
+                <a href="https://github.com/yashhhhapexxxx/ATOMIS" target="_blank" rel="noreferrer" className="menu-ext">
                   <GithubLogo size={16} weight="regular" /> Source code <ArrowUpRight size={12} />
                 </a>
               </motion.div>

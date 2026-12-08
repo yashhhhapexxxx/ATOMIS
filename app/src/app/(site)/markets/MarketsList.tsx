@@ -86,7 +86,7 @@ export default function MarketsList() {
   const setS = (k: SortKey) => reset(() => setSort(k));
 
   return (
-    <div className="space-y-7">
+    <div className="mx-auto max-w-[1400px] space-y-6">
       <PageHead eyebrow="Markets" title="Trade the real economy."
         sub="Perpetual futures on US home prices and rents. 24/7, in USDC." />
       <BigStats items={[
