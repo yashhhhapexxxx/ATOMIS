@@ -122,23 +122,15 @@ export default function YieldCompare() {
   return (
     <section aria-labelledby="yield-compare-title" className="w-full bg-[var(--surface-sunk)] py-24 md:py-36 text-text">
       <div className="mx-auto max-w-[1180px] px-5 md:px-8">
-        <div className="grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-end">
-          <div>
-            <span className="inline-flex items-center rounded-full border border-line bg-surface px-4 py-2 text-[11px] font-semibold tracking-[1.4px] text-text">
-              Atomis vs price-only
-            </span>
-            <h2 id="yield-compare-title" className="mt-6 text-[clamp(2.4rem,5.6vw,4.6rem)] font-light leading-[1.02] tracking-[-0.035em]">
-              Housing exposure
-              <br />
-              that pays rent
-            </h2>
-          </div>
-          <p className="max-w-[420px] text-[15px] leading-relaxed text-muted md:justify-self-end md:pb-2">
+        <div className="pcards-head" style={{ padding: 0 }}>
+          <h2 id="yield-compare-title" className="pcards-h2">Comparison</h2>
+          <p className="pcards-lead">Housing exposure that pays rent</p>
+          <p className="pcards-sub">
             Every Atomis housing perp pays longs the city&apos;s real rental yield through funding. Price-only housing products pay you nothing for holding.
           </p>
         </div>
 
-        <div ref={ref} className="mt-14 grid gap-3 lg:grid-cols-[1.15fr_1fr]">
+        <div ref={ref} className="mt-12 grid gap-3 lg:grid-cols-[1.15fr_1fr]">
           <YieldCard show={inView} reduce={reduce} />
           <HistCard />
         </div>
