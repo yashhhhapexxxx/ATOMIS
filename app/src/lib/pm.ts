@@ -71,8 +71,12 @@ export function useNow() {
 export const fmtRef = (m: PmView, t?: Tile) =>
   !t || t.unit === "USD" ? usd(m.refValue, 2) : `${m.refValue.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${t.unit}`;
 
-export const releaseDate = (m: PmView) =>
-  new Date(m.expiryTs * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+/** Trading closes at expiryTs. The print is published RELEASE_BUFFER_DAYS later (Zillow's release is the 16th,
+ *  trading closes on the 14th; keepers/src/keepers.ts uses the same buffer). */
+const RELEASE_BUFFER_DAYS = 2;
+const fmtDay = (ts: number) => new Date(ts * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+export const closeDate = (m: PmView) => fmtDay(m.expiryTs);
+export const releaseDate = (m: PmView) => fmtDay(m.expiryTs + RELEASE_BUFFER_DAYS * 86400);
 
 export type PmStatus = "LIVE" | "CLOSED" | "VOIDED" | "RESOLVED YES" | "RESOLVED NO";
 /** The print for this market is already out (the feed reached its round) but the market is not resolved yet. */
@@ -97,7 +101,7 @@ export function describe(m: PmView, t?: Tile) {
   return [
     `What it resolves on: the ${metric} for ${metro}, round ${m.roundTarget} (the next monthly print).`,
     `Threshold: ${rule}`,
-    `Release date: ${releaseDate(m)}. The 3-of-5 council publishes the print on-chain on or after this date. Trading closes at this time.`,
+    `Trading closes ${closeDate(m)}. Zillow releases the print on ${releaseDate(m)}, and the 3-of-5 council publishes it on-chain on or after that date.`,
     source,
     "If no print arrives, the market is voided and every share redeems at $0.50.",
   ];

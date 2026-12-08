@@ -6,7 +6,7 @@ import Link from "next/link";
 import { pda } from "@/chain";
 import { leff } from "@/chain/math";
 import { useTiles, usd } from "@/lib/data";
-import { category, describe, fmtRef, label, left, priceCurve, releaseDate, useNow, usePmMarkets, type PmView, pmStatus } from "@/lib/pm";
+import { category, closeDate, describe, fmtRef, label, left, priceCurve, releaseDate, useNow, usePmMarkets, type PmView, pmStatus } from "@/lib/pm";
 import { usePmHistory, type HistPoint } from "@/lib/pmHistory";
 import PmCard from "@/components/PmCard";
 import PmGauge from "@/components/PmGauge";
@@ -61,7 +61,8 @@ export default function PmDetail({ marketKey }: { marketKey: string }) {
             <Stat label="Time left" value={m.resolved ? "Resolved" : status === "CLOSED" ? "Closed" : left(m.expiryTs - now)} />
             <Stat label="Round" value={`${m.roundTarget}`} />
             <Stat label="Liquidity (L)" value={usd(m.l)} />
-            <Stat label="Release date" value={releaseDate(m)} />
+            <Stat label="Trading closes" value={closeDate(m)} />
+            <Stat label="Print released" value={releaseDate(m)} />
             <Stat label="Oracle" value="3-of-5 council" />
           </section>
 
