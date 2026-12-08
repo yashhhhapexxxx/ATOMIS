@@ -6,7 +6,8 @@
  *    number a month, so high/low equal open/close (no invented wicks);
  *  - no volume pane: these indices have no traded volume, and a fake strip would mislead;
  *  - colours and ink come from the site theme (--up, --down, --text, --panel);
- *  - timeframes are 1Y / 5Y / 10Y / All in months. */
+ *  - timeframes are 1M / 6M / 1Y / 5Y / 10Y / All in months. Zillow publishes one print a month, so each candle
+ *    is one month: 1M is the latest candle, 6M the last six. There is no daily data, so there is no 15-day view. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { HistPoint } from "@/lib/data";
@@ -18,9 +19,10 @@ const INK = (pct: number) => `color-mix(in srgb, var(--text) ${pct}%, transparen
 
 interface Candle { o: number; h: number; l: number; c: number; t: number }
 
-const TIMEFRAMES = ["1Y", "5Y", "10Y", "All"] as const;
+const TIMEFRAMES = ["1M", "6M", "1Y", "5Y", "10Y", "All"] as const;
 type TF = (typeof TIMEFRAMES)[number];
-const TF_COUNT: Record<TF, number> = { "1Y": 12, "5Y": 60, "10Y": 120, All: Infinity };
+// monthly data: 15D and 1M are the last two prints (the last print vs the one before it)
+const TF_COUNT: Record<TF, number> = { "1M": 1, "6M": 6, "1Y": 12, "5Y": 60, "10Y": 120, All: Infinity };
 const MIN_VISIBLE = 6;
 const Y_SCALE_MIN = 0.4;
 const Y_SCALE_MAX = 1.6;
