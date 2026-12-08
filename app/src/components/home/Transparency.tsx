@@ -1,188 +1,128 @@
 "use client";
+// H8 · Transparency. Name, then what it means, then one line. Left: the proof points, short, with the
+// fine print behind ⓘ. Right: the Miami oracle median you can scrub, fed by its three sources.
 import { ArrowUpRight } from "@phosphor-icons/react";
-
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useTiles } from "@/lib/data";
-import { animate, motion, useInView, useReducedMotion } from "framer-motion";
-import { MIAMI_SERIES } from "./transparency/data";
 import InfoDot from "../InfoDot";
+import RollNumber from "./yield/RollNumber";
+import { MIAMI_SERIES } from "./transparency/data";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-const EXPLORER =
-  "https://explorer.solana.com/address/EPyZ7LUvrT1vJoNGpYUTfyEFKBLpBSj7L4YhU1zMehDZ?cluster=devnet";
-const micro = "text-[11px] font-semibold tracking-[1.4px]";
-
-// Ink surface with one soft brass glow: brass stays an accent, not a wall.
-const BG = "radial-gradient(60% 70% at 90% 0%, color-mix(in srgb, var(--brass) 22%, transparent) 0%, transparent 70%), var(--dark)";
-
-const NOISE =
-  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
-
+const EASE = [0.32, 0.72, 0, 1] as const;
+const EXPLORER = "https://explorer.solana.com/address/EPyZ7LUvrT1vJoNGpYUTfyEFKBLpBSj7L4YhU1zMehDZ?cluster=devnet";
 const fmt = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 
-const W = 480;
-const H = 150;
-const PAD = 6;
+const W = 480, H = 160, PAD = 8;
+const VS = MIAMI_SERIES.map((p) => p.v);
+const MIN = Math.min(...VS), MAX = Math.max(...VS);
+const X = (i: number) => PAD + (i / (VS.length - 1)) * (W - PAD * 2);
+const Y = (v: number) => PAD + (1 - (v - MIN) / (MAX - MIN || 1)) * (H - PAD * 2);
+const LINE = VS.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+const AREA = `${LINE} L${X(VS.length - 1)},${H} L${X(0)},${H} Z`;
+const LAST = MIAMI_SERIES.length - 1;
+const FIRST_D = MIAMI_SERIES[0].d, LAST_D = MIAMI_SERIES[LAST].d;
 
-function buildPaths() {
-  const vs = MIAMI_SERIES.map((p) => p.v);
-  const min = Math.min(...vs);
-  const max = Math.max(...vs);
-  const pts = vs.map((v, i) => [
-    PAD + (i / (vs.length - 1)) * (W - PAD * 2),
-    PAD + (1 - (v - min) / (max - min || 1)) * (H - PAD * 2),
-  ]);
-  const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const area = `${line} L${pts[pts.length - 1][0].toFixed(1)},${H} L${pts[0][0].toFixed(1)},${H} Z`;
-  return { line, area, min, max, last: pts[pts.length - 1] };
-}
-const PATHS = buildPaths();
-const LAST = MIAMI_SERIES[MIAMI_SERIES.length - 1];
-const FIRST = MIAMI_SERIES[0];
+// three sources feeding one median
+const SRC = ["Zillow", "Realtor.com", "FHFA"];
+const SY = [16, 44, 72], MX = 330, MY = 44;
+const FEED = SY.map((y) => `M96 ${y} C 220 ${y}, 220 ${MY}, ${MX - 46} ${MY}`);
 
-function CountUp({ to, run, reduce }: { to: number; run: boolean; reduce: boolean }) {
-  const [val, setVal] = useState(reduce ? to : to * 0.92);
-  useEffect(() => {
-    if (!run || reduce) return;
-    const c = animate(to * 0.92, to, { duration: 1.4, ease: EASE, onUpdate: setVal });
-    return () => c.stop();
-  }, [run, reduce, to]);
-  return <>{fmt(val)}</>;
-}
-
-const STATS: { k: string; v: string; info?: string }[] = [
-  { k: "FEEDS", v: "feeds" },
-  { k: "3-of-5", v: "council commit–reveal" },
-  { k: "sha256", v: "of every source file on-chain" },
-  { k: "Attested", v: "owner home values stay off-chain", info: "Value range only." },
-];
+const DARK = { color: "#EEF1F4", "--text": "#EEF1F4", "--text-2": "#B3BCC7", "--text-3": "#8592A1", "--surface-sunk": "rgba(255,255,255,.08)", "--surface-raise": "#222C3B", "--line": "rgba(255,255,255,.14)" } as React.CSSProperties;
 
 export default function Transparency() {
-  // live count from the indexer data, so the number never goes stale
-  const feedCount = useTiles().data?.tiles.length;
+  const feeds = useTiles().data?.tiles.length; // live count from the indexer, never stale
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.35 });
+  const show = useInView(ref, { once: true, amount: 0.3 });
   const reduce = !!useReducedMotion();
-  const show = inView || reduce;
+  const on = show || reduce;
+  const [hi, setHi] = useState<number | null>(null);
+  const idx = hi ?? LAST;
+
+  const STATS = [
+    { k: feeds ? String(feeds) : "200+", v: "feeds" },
+    { k: "3-of-5", v: "council", info: <>3-of-5 council <b>commit–reveal</b>.</> },
+    { k: "sha256", v: "source files", info: <>sha256 of <b>every source file</b> on-chain.</> },
+    { k: "Attested", v: "home values", info: <>Owner home values stay off-chain: <b>value range only</b>.</> },
+  ];
+  const rise = (d: number) => ({ initial: reduce ? false : { opacity: 0, y: 20 }, animate: on ? { opacity: 1, y: 0 } : undefined, transition: { duration: 0.8, ease: EASE, delay: d } });
+
+  const scrub = (e: React.PointerEvent<SVGSVGElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * W;
+    setHi(Math.max(0, Math.min(LAST, Math.round(((x - PAD) / (W - PAD * 2)) * LAST))));
+  };
 
   return (
-    <section
-      aria-labelledby="transparency-title"
-      className="relative isolate w-full overflow-hidden"
-      style={{ background: BG, minHeight: 560 }}
-    >
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[0.18] mix-blend-overlay" style={{ backgroundImage: NOISE }} />
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(40,24,12,0.25) 100%)" }} />
+    <section aria-labelledby="transparency-title" className="tp-section">
+      <div ref={ref} className="tp-inner">
+        <div className="tp-copy" style={DARK}>
+          <motion.div {...rise(0)}>
+            <h2 id="transparency-title" className="pcards-h2">Transparency</h2>
+            <p className="pcards-lead">On-chain verified</p>
+            <p className="pcards-sub">Every price, funding payment and market resolution is checked against public sources and settled on Solana.</p>
+          </motion.div>
 
-      <div ref={ref} className="mx-auto grid max-w-[1240px] items-center gap-12 px-6 py-20 md:grid-cols-2 md:px-10 md:py-24">
-        {/* Left */}
-        <motion.div
-          className="flex flex-col items-start text-left"
-          style={{ color: "#EEF1F4", "--text": "#EEF1F4", "--text-2": "#B3BCC7", "--text-3": "#8592A1", "--surface-sunk": "rgba(255,255,255,.08)", "--surface-raise": "#222C3B", "--line": "rgba(255,255,255,.14)" } as React.CSSProperties}
-          initial={reduce ? false : { opacity: 0, y: 24 }}
-          animate={show ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: 0.8, ease: EASE }}
-        >
-          <h2 id="transparency-title" className="pcards-h2">Transparency</h2>
-          <p className="pcards-lead">On-chain verified</p>
-          <p className="pcards-sub max-w-[440px]">
-            Every price, funding payment and market resolution is checked against public sources and settled on Solana.
-          </p>
-          <a
-            href={EXPLORER}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${micro} mt-8 inline-flex items-center gap-3 rounded-full border border-white/30 bg-surface/20 py-2 px-5 text-white backdrop-blur-md transition-colors hover:bg-surface/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
-          >
-            Oracle program on Solana Explorer
-            <ArrowUpRight size={16} aria-hidden />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
-          <ul className="mt-10 grid w-full max-w-[640px] grid-cols-2 sm:grid-cols-4 gap-4 gap-y-6 border-t border-white/25 pt-6 text-white">
-            {STATS.map((s) => (
-              <li key={s.v} className="flex flex-col items-start gap-1">
-                <span className="text-[22px] font-light leading-none">{s.k === "FEEDS" ? (feedCount ? String(feedCount) : "200+") : s.k}</span>
-                <span className="text-[12px] leading-snug text-white/75">
+          <ul className="tp-stats">
+            {STATS.map((s, i) => (
+              <motion.li key={s.v} className="tp-stat" {...rise(0.15 + i * 0.08)}>
+                <span className="tp-stat-k">{s.k}</span>
+                <span className="tp-stat-v">
                   {s.v}
-                  {s.info && <> <InfoDot label="More about: Attested" align="right">{s.info}</InfoDot></>}
+                  {s.info && <> <InfoDot label={`More about: ${s.k}`} align={i > 1 ? "right" : "left"}>{s.info}</InfoDot></>}
                 </span>
-              </li>
+              </motion.li>
             ))}
           </ul>
-        </motion.div>
 
-        {/* Right card */}
-        <motion.figure
-          className="w-full rounded-2xl bg-surface p-6 shadow-[0_24px_60px_-20px_rgba(58,37,22,0.45)] md:p-7"
-          initial={reduce ? false : { opacity: 0, y: 32 }}
-          animate={show ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
-        >
-          <figcaption className={`${micro} text-[var(--text-2)]`}>Miami home value · Oracle median</figcaption>
-          <div className="my-4 h-px bg-[var(--line)]" />
-          <p className="flex items-baseline gap-2 text-[var(--text)]">
-            <span className="text-[40px] font-light leading-none tracking-[-1px] tabular-nums md:text-[46px]">
-              <CountUp to={LAST.v} run={show} reduce={reduce} />
-            </span>
-            <span className="text-[12px] font-medium text-[var(--text-3)]">USD</span>
+          <motion.a {...rise(0.5)} href={EXPLORER} target="_blank" rel="noopener noreferrer" className="tp-link">
+            Oracle program on Solana Explorer <ArrowUpRight size={16} aria-hidden />
+            <span className="sr-only">(opens in a new tab)</span>
+          </motion.a>
+        </div>
+
+        <motion.figure className="tp-card" {...rise(0.1)}>
+          <figcaption className="tp-cap">
+            Miami home value · Oracle median
+            <InfoDot label="About this chart" align="right">3 independent sources, <b>max 0.6% apart</b>, as of {LAST_D}.</InfoDot>
+          </figcaption>
+          <p className="tp-value">
+            <RollNumber value={fmt(VS[idx])} className="tp-num" />
+            <span className="tp-date">{MIAMI_SERIES[idx].d.slice(0, 7)}</span>
           </p>
 
-          <svg
-            viewBox={`0 0 ${W} ${H}`}
-            className="mt-5 h-auto w-full"
-            role="img"
-            aria-label={`Miami home value, monthly oracle median from ${FIRST.d} (${fmt(FIRST.v)}) to ${LAST.d} (${fmt(LAST.v)}); range ${fmt(PATHS.min)} to ${fmt(PATHS.max)}.`}
-          >
+          <svg viewBox={`0 0 ${W} ${H}`} className="tp-chart" onPointerMove={scrub} onPointerLeave={() => setHi(null)}
+            role="img" aria-label={`Miami home value, monthly oracle median from ${FIRST_D} (${fmt(VS[0])}) to ${LAST_D} (${fmt(VS[LAST])}); range ${fmt(MIN)} to ${fmt(MAX)}.`}>
             <defs>
               <linearGradient id="tp-area" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stopColor="var(--brass)" stopOpacity="0.16" />
+                <stop offset="0%" stopColor="var(--brass)" stopOpacity="0.18" />
                 <stop offset="100%" stopColor="var(--brass)" stopOpacity="0" />
               </linearGradient>
             </defs>
-            <motion.path
-              d={PATHS.area}
-              fill="url(#tp-area)"
-              initial={reduce ? false : { opacity: 0 }}
-              animate={show ? { opacity: 1 } : undefined}
-              transition={{ duration: 1, delay: 0.9 }}
-            />
-            <motion.path
-              d={PATHS.line}
-              fill="none"
-              stroke="var(--brass)"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={reduce ? false : { pathLength: 0 }}
-              animate={show ? { pathLength: 1 } : undefined}
-              transition={{ duration: 1.6, ease: EASE }}
-            />
-            <motion.circle
-              cx={PATHS.last[0]}
-              cy={PATHS.last[1]}
-              r={3.5}
-              fill="var(--brass)"
-              initial={reduce ? false : { opacity: 0 }}
-              animate={show ? { opacity: 1 } : undefined}
-              transition={{ delay: 1.5 }}
-            />
+            <motion.path d={AREA} fill="url(#tp-area)" initial={reduce ? false : { opacity: 0 }} animate={on ? { opacity: 1 } : undefined} transition={{ duration: 1, delay: 1 }} />
+            <motion.path d={LINE} className="tp-line" initial={reduce ? false : { pathLength: 0 }} animate={on ? { pathLength: 1 } : undefined} transition={{ duration: 1.6, ease: EASE, delay: 0.3 }} />
+            <line x1={X(idx)} x2={X(idx)} y1={0} y2={H} className="tp-cross" style={{ opacity: hi === null ? 0 : 1 }} />
+            <motion.circle r={5} className="tp-dot" initial={false} animate={{ cx: X(idx), cy: Y(VS[idx]), opacity: on ? 1 : 0 }}
+              transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 34 }} />
           </svg>
-          <div className="mt-1 flex justify-between text-[10px] tracking-[1px] text-[var(--text-3)]">
-            <span>{FIRST.d.slice(0, 7)}</span>
-            <span>{LAST.d.slice(0, 7)}</span>
-          </div>
+          <div className="tp-axis"><span>{FIRST_D.slice(0, 7)}</span><span>{LAST_D.slice(0, 7)}</span></div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            {["Zillow", "Realtor.com", "FHFA"].map((s) => (
-              <span key={s} className="rounded-full bg-[var(--surface-sunk)] px-3 py-1 text-[10px] font-semibold tracking-[1.2px] text-[var(--brass-text)]">
-                {s}
-              </span>
+          <svg viewBox="0 0 440 88" className="tp-feed" role="img" aria-label="Zillow, Realtor.com and FHFA feed one median">
+            {FEED.map((d, k) => <path key={k} d={d} className="tp-feed-wire" />)}
+            {!reduce && FEED.flatMap((d, k) => [0, 1].map((j) => (
+              <circle key={`${k}${j}`} r={3.5} className="tp-feed-pk">
+                <animateMotion dur="2.4s" begin={`${-(k * 0.5 + j * 1.2)}s`} repeatCount="indefinite" path={d} />
+              </circle>
+            )))}
+            {SRC.map((s, k) => (
+              <g key={s}>
+                <rect x={0} y={SY[k] - 11} width={96} height={22} rx={11} className="tp-chip" />
+                <text x={48} y={SY[k] + 4} textAnchor="middle" className="tp-chip-t">{s}</text>
+              </g>
             ))}
-            <span className="px-1 text-[10px] font-semibold tracking-[1.2px] text-[var(--text-3)]">→ Median</span>
-          </div>
-          <p className="mt-4 text-[11px] text-[var(--text-3)]">
-            3 independent sources · max 0.6% apart · as of {LAST.d}
-          </p>
+            <rect x={MX - 46} y={MY - 14} width={92} height={28} rx={14} className="tp-median" />
+            <text x={MX} y={MY + 5} textAnchor="middle" className="tp-median-t">Median</text>
+          </svg>
         </motion.figure>
       </div>
     </section>
