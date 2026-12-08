@@ -1,5 +1,6 @@
 "use client";
 // Real data from the indexer (copied to /public/data by `npm run sync`) + live chain accounts.
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fx, num, programs, tileIdOf } from "@/chain";
 import { fundingRate, markPrice } from "@/chain/math";
@@ -19,21 +20,32 @@ export interface Tile {
 export interface HistPoint { d: string; v: number; yield_bps?: number | null }
 export interface AppConfig { usdcMint: string | null; bots: string[] }
 
+// Synced files are re-read every minute (no-store), so a re-sync shows up without a reload.
 export const useTiles = () => useQuery({
   queryKey: ["tiles"],
-  queryFn: async () => (await (await fetch("/data/tiles.json")).json()) as { generated_at: number; tiles: Tile[] },
-  staleTime: Infinity,
+  refetchInterval: poll(60_000),
+  queryFn: async () => (await (await fetch("/data/tiles.json", { cache: "no-store" })).json()) as { generated_at: number; tiles: Tile[] },
 });
-export const useHistory = (id: string) => useQuery({
+export const useHistoryFile = (id: string) => useQuery({
   queryKey: ["history", id],
-  queryFn: async () => (await (await fetch(`/data/history/${id}.json`)).json()) as HistPoint[],
-  staleTime: Infinity,
+  refetchInterval: poll(60_000),
+  queryFn: async () => (await (await fetch(`/data/history/${id}.json`, { cache: "no-store" })).json()) as HistPoint[],
 });
 export const useConfig = () => useQuery({
   queryKey: ["config"],
   queryFn: async () => (await (await fetch("/data/config.json")).json()) as AppConfig,
   staleTime: Infinity,
 });
+
+/** Appends the on-chain print when the chain is ahead of the synced history file. */
+export function mergeLive(h: HistPoint[] | undefined, f: LiveFeed | undefined): HistPoint[] | undefined {
+  if (!h || !f || f.round === 0 || !f.value) return h;
+  const last = h[h.length - 1];
+  if (last && Math.abs(f.value / last.v - 1) < 1e-6) return h;      // already in the file
+  const d = new Date(f.asOf * 1000).toISOString().slice(0, 10);
+  if (last && d <= last.d) return h;                                   // file is newer than the chain
+  return [...h, { d, v: f.value }];
+}
 
 /** Display name without the state suffix noise: "Dallas, TX homes" -> "Dallas, TX". */
 export const cityName = (t: Tile) => t.name.replace(/ homes$| rents$/, "");
@@ -107,6 +119,14 @@ export const useChain = () => useQuery({
   },
 });
 /* eslint-enable @typescript-eslint/no-explicit-any */
+
+/** History for one tile: the synced file plus the on-chain print when the chain is ahead of it. */
+export function useHistory(id: string) {
+  const file = useHistoryFile(id);
+  const chain = useChain();
+  const data = useMemo(() => mergeLive(file.data, chain.data?.feeds[id]), [file.data, chain.data, id]);
+  return { ...file, data };
+}
 
 // ---------- formatting ----------
 export const usd = (v: number, d = 0) => v.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: d, minimumFractionDigits: d });

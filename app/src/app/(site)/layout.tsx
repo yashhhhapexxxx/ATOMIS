@@ -4,6 +4,7 @@ import ChainBanner from "@/components/ChainBanner";
 import FooterAndTicker from "@/components/MarketTicker";
 import SiteFooter from "@/components/SiteFooter";
 import { APP_THEME } from "@/components/kit";
+import LiveEvents from "@/components/LiveEvents";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -16,6 +17,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <Suspense fallback={<SiteFooter />}>
         <FooterAndTicker />
       </Suspense>
+      <LiveEvents />
     </div>
   );
 }

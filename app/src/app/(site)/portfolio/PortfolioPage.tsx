@@ -13,7 +13,8 @@ import { useQuery } from "@tanstack/react-query";
 import { CLUSTER, connection, fx, humanError, num, pda, programs, PublicKey, RPC_URL } from "@/chain";
 import { pnl } from "@/chain/math";
 import { cityName, useChain, useTiles, usd, type Tile } from "@/lib/data";
-import { pmStatus, question, useNow, usePmMarkets } from "@/lib/pm";
+import { label as marketLabel, pmStatus, question, useNow, usePmMarkets, type PmView } from "@/lib/pm";
+import { realizedPnl, useResults, type ResultRow } from "@/lib/results";
 import { epochOf, shieldPda } from "@/lib/shield";
 import { cuIx, SYS, TOKEN, useRefresh, useSigner, useUsdcBalance } from "@/lib/wallet";
 import { AssetCell } from "@/components/kit";
@@ -96,7 +97,7 @@ function useHoldings(owner?: PublicKey) {
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-type Tab = "perps" | "preds" | "lps" | "shield" | "tx";
+type Tab = "perps" | "preds" | "lps" | "results" | "shield" | "tx";
 const EASE = [0.32, 0.72, 0, 1] as const;
 
 export default function PortfolioPage() {
@@ -107,6 +108,8 @@ export default function PortfolioPage() {
   const bal = useUsdcBalance();
   const refresh = useRefresh();
   const h = useHoldings(s?.owner);
+  const results = useResults(s?.owner);
+  const realized = realizedPnl(results.data);
   const [tab, setTab] = useState<Tab>("perps");
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -196,7 +199,7 @@ export default function PortfolioPage() {
   const changePct = deposits > 0 ? (earnings / deposits) * 100 : null;
   const L = perps.filter((p) => p.isLong).reduce((x, p) => x + p.size, 0), S = perps.filter((p) => !p.isLong).reduce((x, p) => x + p.size, 0);
   const sel = perps.find((p) => p.key === openKey);
-  const counts: Record<Tab, number> = { perps: perps.length, preds: preds.length + openParlays.length, lps: lps.length, shield: proofs.length + royalties.length, tx: 0 };
+  const counts: Record<Tab, number> = { perps: perps.length, preds: preds.length + openParlays.length, lps: lps.length, results: results.data?.length ?? 0, shield: proofs.length + royalties.length, tx: 0 };
 
   return (
     <div className="pf">
@@ -221,6 +224,7 @@ export default function PortfolioPage() {
         <div className="pf-side">
           <Stat label="Wallet USDC" value={usd(cash, 2)} sub={`Collateral in open positions ${usd(deposits, 2)}`} />
           <Stat label="Unrealised PnL" value={signed(upnl)} tone={upnl} sub={`${perps.length} open perp${perps.length === 1 ? "" : "s"}`} />
+          <Stat label="Realized PnL" value={signed(realized)} tone={realized} sub="settled markets and parlays" />
           <Stat label="Rent & funding" value={signed(funding, 4)} tone={funding} sub="received (+) or paid (−)" />
           <Stat label="Claimable royalties" value={usd(claimable, 2)} sub="Shield data, closed epochs" />
         </div>
@@ -242,6 +246,20 @@ export default function PortfolioPage() {
         </div>
       </section>
 
+      {/* results: settled prediction markets and parlays, with what they paid or cost */}
+      {s && (
+        <section className="pf-card">
+          <div className="pf-table-head">
+            <span className="pf-title">Results</span>
+            {results.isFetching && <span className="pf-muted text-[13px]">Refreshing…</span>}
+          </div>
+          <div className="pf-scroll">
+            {results.isError ? <p className="pf-empty text-down">Could not read results: {humanError(results.error)}</p>
+              : <ResultsTable rows={(results.data ?? []).slice(0, 5)} pmByKey={pmByKey} tileByFeed={tileByFeed} />}
+          </div>
+        </section>
+      )}
+
       {/* holdings */}
       <section className="pf-card">
         <div className="pf-table-head">
@@ -249,7 +267,7 @@ export default function PortfolioPage() {
           {h.isFetching && s && <span className="pf-muted text-[13px]">Refreshing…</span>}
         </div>
         <div className="pf-tabs" role="tablist" aria-label="Holdings">
-          {([["perps", "Perp positions"], ["preds", "Predictions"], ["lps", "LP vaults"], ["shield", "Shield"], ["tx", "Transactions"]] as const).map(([k, l]) => (
+          {([["perps", "Perp positions"], ["preds", "Predictions"], ["lps", "LP vaults"], ["results", "Results"], ["shield", "Shield"], ["tx", "Transactions"]] as const).map(([k, l]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={tab === k ? "is-on" : ""}>
               {l}{k !== "tx" && s ? <span className="num">{counts[k]}</span> : null}
             </button>
@@ -367,6 +385,7 @@ export default function PortfolioPage() {
               </>
             ))}
 
+            {tab === "results" && <ResultsTable rows={results.data ?? []} pmByKey={pmByKey} tileByFeed={tileByFeed} />}
             {tab === "tx" && <Transactions owner={s.owner} />}
           </div>
         )}
@@ -567,6 +586,39 @@ function Empty({ text, href, cta }: { text: string; href: string; cta: string })
 
 function SmallBtn({ children, busy, disabled, onClick }: { children: React.ReactNode; busy?: boolean; disabled?: boolean; onClick: () => void }) {
   return <button onClick={onClick} disabled={disabled} className="pf-btn pf-btn-sm pf-btn-dark">{busy ? "Confirm…" : children}</button>;
+}
+
+/** Settled markets and parlays: cost, payout, P&L (green or rose) and the outcome. Paying-out rows show the amount owed. */
+function ResultsTable({ rows, pmByKey, tileByFeed }: { rows: ResultRow[]; pmByKey: Map<string, PmView>; tileByFeed: Map<string, Tile> }) {
+  if (rows.length === 0) return <Empty text="No settled markets or parlays yet." href="/predict" cta="Make a prediction" />;
+  return (
+    <table className="pf-table">
+      <thead><tr><th>Market</th><th>Side</th><th className="r">Cost</th><th className="r">Payout</th><th className="r">P&amp;L</th><th>Result</th></tr></thead>
+      <tbody>
+        {rows.map((r) => {
+          const m = r.market ? pmByKey.get(r.market) : undefined;
+          const t = m ? tileByFeed.get(m.feed) : undefined;
+          const name = r.kind === "parlay" ? "Parlay"
+            : m ? `${marketLabel(t, m.tileId)} ${m.strikeBps === 0 ? "up at all" : `≥ +${(m.strikeBps / 100).toFixed(1)}%`} · ${new Date(m.expiryTs * 1000).toLocaleDateString("en-US", { month: "short" })} print`
+            : `${(r.market ?? "").slice(0, 8)}…`;
+          return (
+            <tr key={r.key}>
+              <td className="text-sm">{name}</td>
+              <td className="pf-muted">{r.side}</td>
+              <td className="r num pf-muted">{usd(r.cost, 2)}</td>
+              <td className="r num">{usd(r.payout, 2)}</td>
+              <td className={`r num font-semibold ${tone(r.pnl)}`}>{signed(r.pnl)}</td>
+              <td>
+                {r.status === "void" ? <span className="pf-pill">Void</span>
+                  : r.status === "won" ? <span className="pf-pill is-up">{r.paying ? "Won · paying out…" : "Won"}</span>
+                  : <span className="pf-pill is-down">Lost</span>}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
 }
 
 /** Recent transactions signed by this wallet, straight from the RPC. */

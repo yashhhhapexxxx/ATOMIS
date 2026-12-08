@@ -2,11 +2,12 @@
 import { Check, Plus, TrendUp, X } from "@phosphor-icons/react";
 // /predict: every print market in one place, laid out like a prediction-market exchange:
 // category bar, featured market, grid of chance cards (Yes / No), and a sticky buy card + parlay slip.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { BN, fx, humanError, num, pda, programs, PublicKey } from "@/chain";
+import { BN, fx, humanError, num, pda, programs, PublicKey, withTimeout } from "@/chain";
+import { useResults, type ResultRow } from "@/lib/results";
 import { useTiles, usd, type Tile } from "@/lib/data";
 import { category, cents, label, isOther, left, pmStatus, question, useNow, usePmMarkets, type PmView } from "@/lib/pm";
 import PmCard from "@/components/PmCard";
@@ -55,6 +56,29 @@ export default function PredictPage() {
   const now = useNow();
   const router = useRouter();
   const act = useMyActivity();
+  const results = useResults(s?.owner);
+  const resultByMarket = useMemo(() => new Map((results.data ?? []).filter((r) => r.market).map((r) => [r.market!, r])), [results.data]);
+  // when each market's payout started showing as "paying out…" (unix seconds); the Redeem fallback waits 2 minutes
+  const payingSince = useRef(new Map<string, number>());
+  useEffect(() => {
+    const seen = payingSince.current, t = Date.now() / 1000;
+    const paying = new Set((results.data ?? []).filter((r) => r.paying && r.market).map((r) => r.market!));
+    paying.forEach((k) => { if (!seen.has(k)) seen.set(k, t); });
+    [...seen.keys()].forEach((k) => { if (!paying.has(k)) seen.delete(k); });
+  }, [results.data]);
+  const redeemFallback = async (m: PmView) => {
+    if (!s?.usdcAta) return;
+    setBusy(m.key); setMsg(null);
+    try {
+      const market = new PublicKey(m.key);
+      await withTimeout(s.p.predict.methods.redeem().accountsPartial({
+        owner: s.owner, market, vault: new PublicKey(m.vault), shares: pda.shares(market, s.owner),
+        userUsdc: s.usdcAta, tokenProgram: TOKEN,
+      }).preInstructions([cuIx()]).rpc());
+      setMsg({ ok: true, text: "Redeemed winning shares" });
+      refresh(); act.refetch(); results.refetch();
+    } catch (e) { setMsg({ ok: false, text: humanError(e) }); } finally { setBusy(null); }
+  };
   const [group, setGroup] = useState<Group>("all");
   const [tab, setTab] = useState<Tab>("trending");
   const [q, setQ] = useState("");
@@ -301,7 +325,10 @@ export default function PredictPage() {
                   <tr key={x.market} className={rowCls(false)} onClick={() => openMarket(x.market)}>
                     <td className="px-5 py-3"><AssetCell t={t} size={30} title={<span className="text-sm">{m ? question(m, label(t, m?.tileId)) : x.market.slice(0, 8)}</span>} /></td>
                     <td className="px-5 py-3 text-right num text-xs">{x.yes > 0 && `${x.yes.toFixed(2)} YES`} {x.no > 0 && `${x.no.toFixed(2)} NO`}</td>
-                    <td className="px-5 py-3 text-right"><span className="rounded-full bg-[var(--surface-sunk)] px-3 py-1 text-xs font-semibold text-[var(--brass-text)]">{m?.resolved ? "Redeem" : "Sell"}</span></td>
+                    <td className="px-5 py-3 text-right">
+                      <BetStatus m={m} row={resultByMarket.get(x.market)} now={now} since={payingSince.current.get(x.market)}
+                        busy={busy === x.market} onRedeem={() => m && redeemFallback(m)} />
+                    </td>
                   </tr>
                 );
               })}
@@ -375,4 +402,21 @@ export default function PredictPage() {
       </div>
     </div>
   );
+}
+
+/** Status of one prediction in "Your bets": won (paid or paying out), lost, void, awaiting its print, or still open. */
+function BetStatus({ m, row, now, since, busy, onRedeem }: { m?: PmView; row?: ResultRow; now: number; since?: number; busy: boolean; onRedeem: () => void }) {
+  const pill = "rounded-full bg-[var(--surface-sunk)] px-3 py-1 text-xs font-semibold text-[var(--brass-text)]";
+  if (!m) return null;
+  if (m.resolved) {
+    if (!row) return <span className={pill}>Settling…</span>;
+    if (row.status === "void") return <span className={pill}>Voided · $0.50</span>;
+    if (row.status === "lost") return <span className={pill}>Lost −{usd(row.cost, 2)}</span>;
+    if (!row.paying) return <span className={pill}>Won · paid {usd(row.payout, 2)}</span>;
+    // still paying out after 2 minutes: the keeper may be down, so offer the manual redeem (same 90 s wallet timeout)
+    if (since != null && now - since > 120) return <button disabled={busy} onClick={onRedeem} className={pill}>{busy ? "Redeeming…" : "Redeem"}</button>;
+    return <span className={pill}>Won · paying out…</span>;
+  }
+  if (m.expiryTs <= now) return <span className={pill}>Awaiting print</span>;
+  return <span className={pill}>Sell</span>;
 }
