@@ -8,7 +8,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Transaction } from "@solana/web3.js";
-import { Buffer, connection, fx, humanError, num, pda, PROGRAM_IDS, programs, PublicKey } from "@/chain";
+import { Buffer, connection, fx, humanError, num, pda, PROGRAM_IDS, programs, PublicKey, withTimeout } from "@/chain";
 import { cityName, useChain, useTiles, usd, type Tile } from "@/lib/data";
 import { commitmentOf, newSalt, shieldPda } from "@/lib/shield";
 import { SYS, TOKEN, useRefresh, useSigner, useUsdcBalance } from "@/lib/wallet";
@@ -114,11 +114,11 @@ export default function ShieldPage() {
     setBusy(true); setMsg(null);
     try {
       const market = pda.market(feed);
-      await s.p.shield.methods.openShield(ratio * 100, lev).accountsPartial({
+      await withTimeout(s.p.shield.methods.openShield(ratio * 100, lev).accountsPartial({
         owner: s.owner, proof: proof.key, stats: shieldPda.stats(feed), feed, market, vault: pda.vault(market),
         position: pda.pos(market, s.owner, false), ownerUsdc: s.usdcAta,
         perpsProgram: PROGRAM_IDS.perps, tokenProgram: TOKEN, systemProgram: SYS,
-      }).rpc();
+      }).rpc());
       setMsg({ ok: true, text: `Shield open: short ${usd(notional)} of ${short(t)} at ${lev}×.` });
       refresh(); st.refetch();
     } catch (e) { setMsg({ ok: false, text: humanError(e) }); } finally { setBusy(false); }

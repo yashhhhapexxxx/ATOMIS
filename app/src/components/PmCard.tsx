@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BN, humanError, pda, programs, PublicKey } from "@/chain";
+import { BN, humanError, pda, programs, PublicKey, withTimeout } from "@/chain";
 import { leff, priceYes, quoteBuy } from "@/chain/math";
 import { printOut, question, useNow, type PmView } from "@/lib/pm";
 import { usd } from "@/lib/data";
@@ -48,10 +48,10 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked, header =
     try {
       const market = new PublicKey(m.key);
       const minShares = Math.floor((yes ? qYes : qNo).shares * 0.98 * 1e6); // 2% slippage guard
-      await s.p.predict.methods.buy(yes, new BN(Math.round(amt * 1e6)), new BN(minShares)).accountsPartial({
+      await withTimeout(s.p.predict.methods.buy(yes, new BN(Math.round(amt * 1e6)), new BN(minShares)).accountsPartial({
         owner: s.owner, market, feed: new PublicKey(m.feed), vault: new PublicKey(m.vault), shares: pda.shares(market, s.owner),
         userUsdc: s.usdcAta, tokenProgram: TOKEN, systemProgram: SYS,
-      }).preInstructions([cuIx()]).rpc();
+      }).preInstructions([cuIx()]).rpc());
       setMsg({ ok: true, text: `Bought ${yes ? "YES" : "NO"} for ${usd(amt)}` });
       refresh(); sharesQ.refetch();
     } catch (e) { setMsg({ ok: false, text: humanError(e) }); } finally { setBusy(false); }
