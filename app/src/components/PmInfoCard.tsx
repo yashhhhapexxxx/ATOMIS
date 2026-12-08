@@ -23,7 +23,7 @@ export default function PmInfoCard({ m, category, city, now, href, compact = fal
         </div>
         {/* frosted inner panel */}
         <div className="rounded-[12px] border border-white/25 bg-white/15 p-4 backdrop-blur-md">
-          <div className={`${compact ? "text-lg" : "text-2xl"} font-extrabold leading-snug text-[var(--bg)]`}>{question(m, city)}</div>
+          <div className={`${compact ? "text-lg" : "text-2xl"} font-medium leading-snug text-[var(--bg)]`}>{question(m, city)}</div>
           <div className="mt-2 text-[10px] font-semibold tracking-[3px] text-[var(--text-on-dark)]/75">{status}</div>
         </div>
         <div className="flex items-center justify-between text-sm font-bold">

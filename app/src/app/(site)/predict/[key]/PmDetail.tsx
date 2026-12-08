@@ -32,7 +32,7 @@ export default function PmDetail({ marketKey }: { marketKey: string }) {
         <div className="min-w-0 space-y-5">
           <PmInfoCard m={m} category={category(t)} city={city} now={now} />
 
-          <section className="grid gap-5 rounded-[22px] border border-line bg-surface p-5 md:grid-cols-[auto_1fr] md:items-center">
+          <section className="grid gap-5 pf-card p-5 md:grid-cols-[auto_1fr] md:items-center">
             <div className="flex flex-col items-center gap-3">
               <PmGauge p={m.pYes} size={170} />
               <div className="grid w-full grid-cols-2 gap-2">
@@ -49,14 +49,14 @@ export default function PmDetail({ marketKey }: { marketKey: string }) {
 
           {hasPrice ? <HistoryChart m={m} now={now} /> : <Empty title="No price data yet" text="This market has no pm-AMM state to chart." />}
 
-          <section className="space-y-3 rounded-[22px] border border-line bg-surface p-5">
-            <h2 className="text-lg font-bold">Description</h2>
+          <section className="space-y-3 pf-card p-5">
+            <h2 className="text-lg font-medium">Description</h2>
             <ul className="space-y-2 text-sm leading-relaxed text-muted">
               {desc.map((line, i) => <li key={i} className={line.startsWith("Source:") ? "font-semibold text-text" : ""}>{line}</li>)}
             </ul>
           </section>
 
-          <section className="grid grid-cols-2 gap-3 rounded-[22px] border border-line bg-surface p-5 md:grid-cols-3">
+          <section className="grid grid-cols-2 gap-3 pf-card p-5 md:grid-cols-3">
             <Stat label="Volume" value={usd(m.volume)} />
             <Stat label="Time left" value={m.resolved ? "Resolved" : status === "CLOSED" ? "Closed" : left(m.expiryTs - now)} />
             <Stat label="Round" value={`${m.roundTarget}`} />
@@ -96,8 +96,8 @@ function Empty({ title, text }: { title: string; text: string }) {
 
 function NotFound({ marketKey }: { marketKey: string }) {
   return (
-    <div className="rounded-[22px] border border-line bg-surface p-10 text-center">
-      <h1 className="text-xl font-bold">Market not found</h1>
+    <div className="pf-card p-10 text-center">
+      <h1 className="text-xl font-medium">Market not found</h1>
       <p className="mt-2 text-sm text-muted">No market at {marketKey.slice(0, 8)}…. It may not have loaded yet, or the address is wrong.</p>
       <Link href="/predict" className="mt-4 inline-block rounded-full bg-[var(--primary)] px-5 py-2 text-sm font-semibold text-[var(--on-primary)]">Back to Predict</Link>
     </div>
@@ -138,10 +138,10 @@ function HistoryChart({ m, now }: { m: PmView; now: number }) {
   const hovered = hover !== null && pts.length ? (pts.filter((p) => p.t <= hover).pop() ?? pts[0]) : null;
 
   return (
-    <section className="space-y-3 rounded-[22px] border border-line bg-surface p-5">
+    <section className="space-y-3 pf-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold">Chance over time</h2>
+          <h2 className="text-lg font-medium">Chance over time</h2>
           <p className="text-xs text-muted">YES probability from on-chain trades</p>
         </div>
         <div className="flex gap-1 rounded-full border border-line bg-surface p-1 text-xs font-semibold">
@@ -201,8 +201,8 @@ function CurveCard({ m, now }: { m: PmView; now: number }) {
   const dx = ((Math.max(-3 * m.l, Math.min(3 * m.l, m.d)) + 3 * m.l) / (6 * m.l)) * CW;
   const dy = CH - 14 - m.pYes * (CH - 28);
   return (
-    <section className="space-y-2 rounded-[22px] border border-line bg-surface p-5">
-      <h2 className="text-lg font-bold">pm-AMM price curve</h2>
+    <section className="space-y-2 pf-card p-5">
+      <h2 className="text-lg font-medium">pm-AMM price curve</h2>
       <p className="text-xs text-muted">Pricing curve. The dot is the current price.</p>
       <svg viewBox={`0 0 ${CW} ${CH}`} className="h-auto w-full" role="img" aria-label="pm-AMM price curve">
         <polyline points={line} fill="none" stroke="var(--predict)" strokeWidth="2.5" strokeLinejoin="round" />

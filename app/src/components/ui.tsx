@@ -2,12 +2,12 @@
 import type { Tile } from "@/lib/data";
 
 export function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "up" | "down" | "gold" }) {
-  const c = tone === "up" ? "text-up" : tone === "down" ? "text-down" : tone === "gold" ? "text-gold" : "";
+  const c = tone === "up" ? "text-up" : tone === "down" ? "text-down" : tone === "gold" ? "text-accent" : "";
   return (
-    <div className="card p-3 rise">
-      <div className="text-[11px] text-muted">{label}</div>
-      <div className={`text-xl font-bold num mt-1 ${c}`}>{value}</div>
-      {sub && <div className="text-[11px] text-muted mt-1">{sub}</div>}
+    <div className="pf-card pf-stat rise">
+      <div className="pf-label">{label}</div>
+      <div className={`pf-stat-v num ${c}`}>{value}</div>
+      {sub && <div className="pf-stat-s">{sub}</div>}
     </div>
   );
 }

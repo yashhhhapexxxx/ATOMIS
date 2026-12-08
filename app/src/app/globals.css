@@ -112,9 +112,9 @@ h1, h2, h3, .serif { font-family: var(--font-serif4), Georgia, serif; font-weigh
 .num { font-family: var(--font-geist), system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .mono { font-family: var(--font-geist-mono), ui-monospace, monospace; }
 @layer components {
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
-.chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; font-size: 12px; color: var(--text-2); background: var(--surface); }
-.btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; padding: 10px 16px; font-weight: 600; transition: transform 150ms ease-out, opacity 150ms, background-color 150ms; }
+.card { background: var(--surface); border-radius: 20px; box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgba(14,26,43,.04); }
+.chip { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; font-size: 12px; color: var(--text-2); background: var(--surface); }
+.btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 10px 18px; font-weight: 500; transition: transform 150ms ease-out, opacity 150ms, background-color 150ms; }
 .btn:active { transform: scale(0.97); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -962,3 +962,47 @@ html[data-theme="dark"] .pcard-dark { box-shadow: inset 0 0 0 1px rgba(255,255,2
 @media (max-width: 960px) { .rs-5, .rs-7 { grid-column: span 12; } .rs-kpis { grid-template-columns: repeat(2, 1fr); } .rs-rank { grid-template-columns: 1fr; } .rs-rank li:nth-last-child(2) { border-bottom: 1px solid var(--line); } }
 @media (max-width: 640px) { .rs-tile { padding: 20px; } .rs-lessons { grid-template-columns: 1fr; } .rs-arow { grid-template-columns: 1fr 64px; } .rs-arow .rs-dv { grid-column: 1 / -1; grid-row: 2; }
   .rs-rank li { grid-template-columns: 20px 1fr 56px; } .rs-rank-lv, .rs-rank .rs-track { display: none; } .rs-kpi { padding: 16px; } .rs-kpi-v { font-size: 22px; } }
+
+/* ── Kit (shared app pages) ── */
+.kit-eyebrow { margin-bottom: 8px; font-size: 13px; font-weight: 500; color: var(--text-3); }
+.kit-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kit-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.kit-toolbar input { height: 36px; border-radius: 999px; border: 0; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); padding: 0 16px; font-size: 14px; }
+.kit-toolbar input:focus { outline: none; box-shadow: inset 0 0 0 1px var(--line-strong); }
+@media (max-width: 900px) { .kit-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ── Oracle (Chainlink-style feeds) ── */
+.or-paused { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; }
+.or-paused-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.or-empty { margin-top: 14px; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+.or-prints { margin-top: 10px; display: grid; }
+.or-prints button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 8px; margin: 0 -8px; border-radius: 12px; text-align: left; transition: background .15s; }
+.or-prints button:hover { background: var(--surface-sunk); }
+.or-prints-n { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.or-prints-n b { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.or-prints-n small, .or-prints-v small { font-size: 12px; color: var(--text-3); }
+.or-prints-v { display: flex; flex-direction: column; align-items: flex-end; font-size: 14px; }
+.or-steps { margin-top: 14px; display: grid; gap: 14px; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+.or-steps li { display: flex; gap: 12px; }
+.or-steps b { color: var(--text); font-weight: 500; }
+.or-step-n { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 12px; background: var(--surface-sunk); color: var(--text); }
+.or-members { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.or-answer { margin-top: 6px; font-size: 40px; font-weight: 400; letter-spacing: -0.03em; line-height: 1.1; }
+.or-spark { display: block; width: 100%; height: auto; margin-top: 16px; overflow: visible; }
+.or-spark path { fill: none; stroke: var(--text); stroke-width: 1.8; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.or-src { margin-top: 10px; display: grid; gap: 10px; }
+.or-src li { padding: 14px 16px; border-radius: 16px; background: var(--bg); font-size: 13px; }
+.or-src b { font-weight: 500; font-size: 14px; }
+.or-src-file { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text-3); }
+.or-src p { margin-top: 4px; color: var(--text-2); line-height: 1.45; }
+.or-src code { display: block; margin-top: 8px; font-size: 11px; color: var(--text-2); word-break: break-all; }
+.or-src a { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 12px; color: var(--brass-text); }
+.or-src a:hover { text-decoration: underline; }
+.pf.pf-wide { max-width: 1400px; }
+.sh-input { width: 100%; height: 48px; padding: 0 14px; border-radius: 14px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); font-weight: 400; }
+.sh-input:focus, .sh-input:focus-within { outline: none; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.sh-input input:focus { outline: none; }
+.sh-seg { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.sh-seg button { flex: 1; height: 36px; border-radius: 999px; font-size: 14px; font-weight: 400; color: var(--text-2); transition: background .2s, color .2s; }
+.sh-seg button.is-on { background: var(--text); color: var(--bg); }
+.sh-seg button:disabled { opacity: .3; }

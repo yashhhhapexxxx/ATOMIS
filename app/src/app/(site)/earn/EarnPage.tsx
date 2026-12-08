@@ -1,14 +1,13 @@
 "use client";
 // /earn: LP vaults. Every perp market has one vault that is the counterparty to its traders.
 // LPs earn trading fees, funding and the skew premium, and lose when traders win.
-// Gold theme (homepage palette). Numbers are read on-chain; nothing here is estimated except where marked ≈.
+// Portfolio-dashboard look: stat cards, a vault table, the deposit card on the right. Numbers are read on-chain; nothing here is estimated except where marked ≈.
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import { BN, connection, fx, humanError, num, pda, programs, PublicKey } from "@/chain";
 import { cityName, fmtLevel, pct, useChain, useTiles, usd, type LiveMarket, type Tile } from "@/lib/data";
 import { useNow } from "@/lib/pm";
-import GoldShine from "@/components/GoldShine";
 import { PageHead, ActionCard, AmountBox, AssetCell, BigStats, Chips, CTA_GRAD, Cta, InfoRows, ListCard, Notice, PctChips, RowArrow, SplitLayout, Tabs, rowCls } from "@/components/kit";
 import { SYS, TOKEN, useRefresh, useSigner, useUsdcBalance } from "@/lib/wallet";
 
@@ -138,14 +137,15 @@ export default function EarnPage() {
     } catch (e) { setMsg({ ok: false, text: humanError(e) }); } finally { setBusy(false); }
   };
 
-  if (tiles.isLoading || chain.isLoading) return <p className="text-muted">Loading vaults…</p>;
-  if (chain.isError) return <p className="text-muted">Could not read the vaults from the chain. Refresh to try again.</p>;
+  const head = <PageHead eyebrow="Earn · LP vaults" title="Be the house." sub="Be the other side of every trade. Earn fees and funding." />;
+  if (tiles.isLoading || chain.isLoading || chain.isError) return (
+    <div className="pf pf-wide">{head}<div className="pf-card pf-empty">{chain.isError ? "Could not read the vaults from the chain. Refresh to try again." : "Loading vaults…"}</div></div>
+  );
   const locked = selRow?.unlockAt != null && selRow.unlockAt > now;
 
   return (
-    <div className="space-y-7">
-      <PageHead eyebrow="Earn · LP vaults" title={<>Be the <GoldShine>house.</GoldShine></>}
-        sub="Be the other side of every trade. Earn fees and funding." />
+    <div className="pf pf-wide">
+      {head}
       <BigStats items={[
         { label: "Total in vaults ≈", value: totalNav, prefix: "$", compact: true, decimals: 2 },
         { label: "Open interest", value: totalOi, prefix: "$", compact: true, decimals: 2 },
@@ -154,13 +154,13 @@ export default function EarnPage() {
       ]} />
 
       <SplitLayout
-        list={<div className="space-y-5">{
+        list={<div className="space-y-4">{
           <ListCard
             minWidth={820}
             toolbar={<>
               <Chips items={[["housing", "Housing vaults"], ["other", "Real-world vaults"]] as const} value={group} onChange={setGroup} />
-              {s && <label className="ml-1 flex items-center gap-2 text-sm text-muted"><input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} className="accent-[var(--brass)]" />My vaults</label>}
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search vaults" aria-label="Search vaults" className="ml-auto w-48 rounded-full border border-line bg-surface px-4 py-2 text-sm" />
+              {s && <button onClick={() => setOnlyMine(!onlyMine)} aria-pressed={onlyMine} className={`h-9 rounded-full px-4 text-sm transition ${onlyMine ? "bg-[var(--text)] text-[var(--bg)]" : "text-muted shadow-[inset_0_0_0_1px_var(--line)] hover:text-[var(--text)]"}`}>My vaults</button>}
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search vaults" aria-label="Search vaults" className="ml-auto w-48" />
             </>}
             cols={[
               { label: "Vault" }, { label: "Size ≈", align: "right" }, { label: "Open interest", align: "right" },
@@ -172,13 +172,13 @@ export default function EarnPage() {
               return (
                 <tr key={r.m.market} onClick={() => setSel(r.m.market)} className={rowCls(active)}>
                   <td className="px-5 py-4"><AssetCell t={r.t} title={nameOf(r.t)} sub={<span className="num">{fmtLevel(r.t, r.m.index)}</span>} /></td>
-                  <td className="px-5 py-4 text-right num font-semibold">{usd(r.nav)}</td>
+                  <td className="px-5 py-4 text-right num">{usd(r.nav)}</td>
                   <td className="px-5 py-4 text-right num">{usd(r.oi)}</td>
                   <td className="px-5 py-4">
-                    <div className="flex items-center gap-2"><div className="h-1.5 w-24 overflow-hidden rounded bg-[var(--surface-sunk)]"><div className="h-full" style={{ width: `${Math.min(100, r.util * 100)}%`, background: CTA_GRAD }} /></div><span className="num text-xs">{(r.util * 100).toFixed(1)}%</span></div>
+                    <div className="flex items-center gap-2"><div className="pf-exp-bar w-24"><span style={{ width: `${Math.min(100, r.util * 100)}%`, background: CTA_GRAD }} /></div><span className="num text-xs text-muted">{(r.util * 100).toFixed(1)}%</span></div>
                   </td>
-                  <td className={`px-5 py-4 text-right num font-semibold ${r.m.longApr >= 0 ? "text-up" : "text-down"}`}>{pct(r.m.longApr * 100)}</td>
-                  <td className="px-5 py-4 text-right num font-semibold" style={{ color: r.myValue > 0 ? "var(--brass-text)" : undefined }}>{r.myValue > 0 ? usd(r.myValue, 2) : "–"}</td>
+                  <td className={`px-5 py-4 text-right num ${r.m.longApr >= 0 ? "text-up" : "text-down"}`}>{pct(r.m.longApr * 100)}</td>
+                  <td className="px-5 py-4 text-right num" style={{ color: r.myValue > 0 ? "var(--brass-text)" : undefined }}>{r.myValue > 0 ? usd(r.myValue, 2) : "–"}</td>
                   <td className="px-5 py-4 text-right"><RowArrow active={active} onClick={() => setSel(r.m.market)} label={`Select ${nameOf(r.t)}`} /></td>
                 </tr>
               );
@@ -186,14 +186,14 @@ export default function EarnPage() {
             {shown.length === 0 && <tr><td colSpan={7} className="px-5 py-10 text-center text-muted">No vaults are live on this network yet. Vaults open with each new market; check back after the next release.</td></tr>}
           </ListCard>
         }
-          <div className="grid gap-3 md:grid-cols-2">
-            <div className="rounded-[22px] border border-line bg-surface p-5 text-sm">
-              <h2 className="font-bold">How vaults earn</h2>
-              <p className="mt-2 text-muted">Earn fees and funding as the other side of every trade.</p>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="pf-card pf-pad">
+              <h2 className="pf-title">How vaults earn</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted">Earn fees and funding as the other side of every trade.</p>
             </div>
-            <div className="rounded-[22px] border border-line bg-surface p-5 text-sm">
-              <h2 className="font-bold">Risks, plainly</h2>
-              <ul className="mt-2 space-y-2 text-muted">
+            <div className="pf-card pf-pad">
+              <h2 className="pf-title">Risks, plainly</h2>
+              <ul className="mt-2 space-y-2 text-sm leading-relaxed text-muted">
                 <li>You are the counterparty. If traders on this market win, the vault loses.</li>
                 <li>Deposits lock for 7 days.</li>
                 <li>Vaults lose in a long housing boom.</li>
@@ -212,7 +212,7 @@ export default function EarnPage() {
               </>
             ) : (
               <>
-                <div className="rounded-2xl bg-[var(--surface-sunk)]/70 px-5 py-4"><div className="num text-3xl font-semibold">{usd((selRow.myValue * wPct) / 100, 2)}</div><div className="mt-1 text-sm text-muted">{wPct}% of your position</div></div>
+                <div className="rounded-2xl bg-[var(--bg)] px-5 py-4 shadow-[inset_0_0_0_1px_var(--line)]"><div className="num text-3xl tracking-[-0.02em]">{usd((selRow.myValue * wPct) / 100, 2)}</div><div className="mt-1 text-sm text-muted">{wPct}% of your position</div></div>
                 <PctChips disabled={selRow.myShares <= 0} onPick={(f) => setWPct(Math.round(f * 100))} />
               </>
             )}
@@ -224,7 +224,7 @@ export default function EarnPage() {
               { label: "Vault size ≈", value: usd(selRow.nav), dot: "var(--brass)" },
               { label: "Reserved for OI", value: usd(selRow.reserve), dot: "var(--predict)" },
               { label: "Free to withdraw ≈", value: usd(selRow.withdrawable), dot: "var(--line)" },
-              { label: "Your position ≈", value: usd(selRow.myValue, 2), dot: "var(--dark)" },
+              { label: "Your position ≈", value: usd(selRow.myValue, 2), dot: "var(--text)" },
               { label: "Unlocks", value: selRow.unlockAt == null ? "–" : locked ? new Date(selRow.unlockAt * 1000).toLocaleDateString() : "Now" },
             ]} />
             {!s ? <ConnectWallet block /> : mode === "deposit" ? (

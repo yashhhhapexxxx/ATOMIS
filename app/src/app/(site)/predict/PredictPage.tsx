@@ -13,7 +13,6 @@ import PmCard from "@/components/PmCard";
 import PmGauge from "@/components/PmGauge";
 import PmInfoCard from "@/components/PmInfoCard";
 import MarketIcon from "@/components/MarketIcon";
-import GoldShine from "@/components/GoldShine";
 import { PageHead, AmountBox, AssetCell, BigStats, CTA_GRAD, Cta, InfoRows, ListCard, Notice, rowCls } from "@/components/kit";
 import { cuIx, SYS, TOKEN, useRefresh, useSigner } from "@/lib/wallet";
 
@@ -178,7 +177,7 @@ export default function PredictPage() {
         </div>
       </div>
 
-      <PageHead eyebrow="Predict · settled on-chain" title={<>Predict the <GoldShine>next print.</GoldShine></>}
+      <PageHead eyebrow="Predict · settled on-chain" title="Predict the next print."
         sub="YES or NO on every monthly housing print." />
       <BigStats items={[
         { label: "Open markets", value: open.length },
@@ -191,12 +190,12 @@ export default function PredictPage() {
         <div className="min-w-0 space-y-5">
           {/* featured market (hero) */}
           {cat === "trending" && hero && (
-            <button onClick={() => openMarket(hero.key)} className="grid w-full gap-5 rounded-[22px] border border-line bg-surface p-6 text-left shadow-[0_20px_60px_-30px_rgba(232,170,182,0.45)] md:grid-cols-[1fr_auto]">
+            <button onClick={() => openMarket(hero.key)} className="grid w-full gap-5 pf-card p-6 text-left md:grid-cols-[1fr_auto]">
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   {heroT && <MarketIcon t={heroT} size={48} />}
                   <div><div className="text-xs font-semibold tracking-[1.2px] text-[var(--predict)]">Featured · {pmStatus(hero, now) === "LIVE" ? left(hero.expiryTs - now) : "CLOSED"}</div>
-                    <div className="text-2xl font-bold leading-snug">{question(hero, label(heroT, hero.tileId))}</div></div>
+                    <div className="text-2xl font-medium leading-snug">{question(hero, label(heroT, hero.tileId))}</div></div>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {featured.slice(1).map((m) => { const t = tileOfFeed.get(m.feed); return (
@@ -219,7 +218,7 @@ export default function PredictPage() {
 
           {/* market list (Kalshi-style): one row per market; click opens /predict/[key] */}
           {layout === "list" && shown.length > 0 && (
-            <div className="overflow-hidden rounded-[22px] border border-line bg-surface">
+            <div className="overflow-hidden pf-card">
               {shown.map((m) => {
                 const t = tileOfFeed.get(m.feed);
                 const status = pmStatus(m, now);
@@ -240,7 +239,7 @@ export default function PredictPage() {
                       </span>
                     </Link>
                     <span className="num text-center">
-                      <span className="block text-lg font-bold">{Math.round(m.pYes * 100)}%</span>
+                      <span className="block text-lg font-medium">{Math.round(m.pYes * 100)}%</span>
                       <span className="block text-[10px] text-muted">chance</span>
                     </span>
                     <Link href={`/predict/${m.key}`} className="num rounded-xl border border-up/30 px-3 py-2 text-center text-sm font-bold text-up hover:bg-up/10">
@@ -259,7 +258,7 @@ export default function PredictPage() {
           )}
 
           {/* market grid (cards) */}
-          {shown.length === 0 ? <p className="rounded-[22px] border border-line bg-surface p-10 text-center text-muted">
+          {shown.length === 0 ? <p className="pf-card p-10 text-center text-muted">
             {pm.isError ? "Could not load markets from the RPC. Try again in a moment." : mine ? "You have no bets here yet." : all.length === 0 ? "No prediction markets on this network yet." : "No markets match these filters."}
           </p> : layout === "grid" && (
             <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
@@ -320,7 +319,7 @@ export default function PredictPage() {
             </ListCard>
           )}
           {/* how it works */}
-          <section className="rounded-[22px] border border-line bg-surface">
+          <section className="pf-card">
             <button onClick={() => setHowOpen((o) => !o)} className="flex w-full items-center justify-between px-5 py-4 text-left font-semibold" aria-expanded={howOpen}>
               How it works <span aria-hidden>{howOpen ? "−" : "+"}</span>
             </button>
@@ -339,9 +338,9 @@ export default function PredictPage() {
         <aside className="space-y-4 xl:sticky xl:top-[136px]">
           {aside && <PmCard key={aside.key} m={aside} city={label(asideTile, aside.tileId)} unit={asideTile?.unit ?? "USD"} />}
 
-          <div className="rounded-[22px] border border-line bg-surface p-5">
+          <div className="pf-card p-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold">Parlay slip</h2>
+              <h2 className="text-lg font-medium">Parlay slip</h2>
               {picked.length > 0 && <button onClick={() => setLegs({})} className="text-xs text-muted hover:text-text">Clear</button>}
             </div>
             {picked.length === 0 ? <p className="mt-2 text-sm text-muted">Add 2–4 legs with “+” on any market. Legs on the same feed are blocked: they move together.</p> : (

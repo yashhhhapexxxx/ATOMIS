@@ -7,7 +7,6 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import TradePanel from "@/components/TradePanel";
 import { AssetCell, BigStats, Chips, ListCard, PageHead, RowArrow, SplitLayout, rowCls } from "@/components/kit";
-import GoldShine from "@/components/GoldShine";
 import { bps, cityName, compact, fmtLevel, pct, useChain, useHistory, useTiles, type LiveMarket, type Tile } from "@/lib/data";
 
 type Group = "housing" | "other";
@@ -88,7 +87,7 @@ export default function MarketsList() {
 
   return (
     <div className="space-y-7">
-      <PageHead eyebrow="Markets" title={<>Trade the <GoldShine>real economy.</GoldShine></>}
+      <PageHead eyebrow="Markets" title="Trade the real economy."
         sub="Perpetual futures on US home prices and rents. 24/7, in USDC." />
       <BigStats items={[
         { label: "Markets", value: groupTiles.length },
@@ -101,7 +100,7 @@ export default function MarketsList() {
       <nav className="flex gap-8 border-b border-line" aria-label="Perp groups">
         {([["housing", "Housing Perps"], ["other", "Real-World Perps"]] as const).map(([g, title]) => (
           <button key={g} onClick={() => reset(() => { setGroup(g); setSub("all"); setSort("featured"); setSel(null); })} aria-pressed={group === g}
-            className={`-mb-px border-b-2 pb-3 text-2xl font-extrabold tracking-tight transition ${group === g ? "border-[var(--brass)] text-text" : "border-transparent text-muted hover:text-text"}`}>
+            className={`-mb-px border-b-2 pb-3 text-2xl font-medium tracking-tight transition ${group === g ? "border-[var(--brass)] text-text" : "border-transparent text-muted hover:text-text"}`}>
             {title} <span className="num align-middle text-sm font-semibold text-muted">{all.filter((t) => (g === "other" ? isOther(t) : !isOther(t))).length}</span>
           </button>
         ))}
@@ -166,12 +165,12 @@ export default function MarketsList() {
         }
         side={selT && (
           <div className="space-y-3">
-            <div className="flex items-center justify-between rounded-[22px] border border-line bg-surface px-5 py-4">
+            <div className="flex items-center justify-between pf-card px-5 py-4">
               <AssetCell t={selT} title={marketName(selT)} sub={<span className="num">{fmtLevel(selT, selM?.index ?? selT.level)} · <span className={(selT.yoy_pct ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(selT.yoy_pct, 1)} 1Y</span></span>} />
               <Link href={`/markets?m=${encodeURIComponent(selT.id)}`} className="text-sm font-semibold text-[var(--brass-text)] hover:underline">Chart <ArrowRight size={14} className="inline-block align-[-2px]" aria-hidden /></Link>
             </div>
             {selM ? <TradePanel key={selT.id} m={selM} city={marketName(selT)} /> :
-              <div className="rounded-[22px] border border-line bg-surface p-6 text-sm text-muted">{chain.isLoading ? "Loading live market data…" : chain.isError ? "Could not read live market data from the chain. Refresh to try again." : "This market isn't live yet."}</div>}
+              <div className="pf-card p-6 text-sm text-muted">{chain.isLoading ? "Loading live market data…" : chain.isError ? "Could not read live market data from the chain. Refresh to try again." : "This market isn't live yet."}</div>}
           </div>
         )}
       />

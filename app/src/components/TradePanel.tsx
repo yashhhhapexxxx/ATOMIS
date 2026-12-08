@@ -88,7 +88,7 @@ export default function TradePanel({ m, city }: { m: LiveMarket; city: string })
         ))}
       </div>
 
-      <div className="space-y-5 rounded-[22px] border border-line bg-surface p-5 shadow-[0_20px_60px_-30px_rgba(232,170,182,0.45)]">
+      <div className="space-y-5 pf-card p-5">
         {tab === "positions" && <Positions m={m} city={city} bare empty={<p className="py-6 text-center text-sm text-muted">{s ? `No open position on ${city}.` : "Connect a wallet to see positions."}</p>} />}
 
         {tab === "account" && (
@@ -214,7 +214,7 @@ export function Positions({ m, city, bare, empty }: { m: LiveMarket; city: strin
     } catch (e) { setErr(humanError(e)); } finally { setBusy(null); }
   };
   return (
-    <div className={bare ? "" : "rounded-[22px] border border-line bg-surface p-5"}>
+    <div className={bare ? "" : "pf-card p-5"}>
       {!bare && <h3 className="font-semibold mb-2">Your positions on {city}</h3>}
       {q.data.map((p) => (
         <div key={String(p.isLong)} className="border-t border-line py-3 first:border-0 text-sm num">

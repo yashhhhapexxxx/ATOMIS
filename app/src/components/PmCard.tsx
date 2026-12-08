@@ -89,13 +89,13 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked, header =
   const cents = (p: number) => `${(p * 100).toFixed(1)}¢`;
 
   return (
-    <div className="overflow-hidden rounded-[22px] border border-line bg-surface shadow-[0_20px_60px_-30px_rgba(232,170,182,0.45)]">
+    <div className="overflow-hidden pf-card">
       {header && (
       <div className="space-y-2 p-4 pb-3">
         <div className="flex items-start gap-3">
           <div className="flex-1 font-semibold leading-snug">{question(m, city)}</div>
           <div className="text-right">
-            <div className={`num text-2xl font-bold ${m.pYes >= 0.5 ? "text-up" : "text-down"}`}>{Math.round(m.pYes * 100)}%</div>
+            <div className={`num text-2xl font-medium ${m.pYes >= 0.5 ? "text-up" : "text-down"}`}>{Math.round(m.pYes * 100)}%</div>
             <div className="text-[10px] text-muted">chance</div>
           </div>
         </div>
@@ -120,7 +120,7 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked, header =
       ) : closed ? <p className="border-t border-line p-4 text-sm text-muted">{printOut(m) ? "Trading is closed: the print is out and the oracle is settling this market." : "Trading is closed. The market stays listed until the oracle resolves or voids it."}</p> : (
         <>
           <div className="flex items-center justify-between border-t border-line px-4 pt-3">
-            <div className="flex gap-4 text-lg font-bold">
+            <div className="flex gap-4 text-lg font-medium">
               {(["buy", "sell"] as const).map((k) => (
                 <button key={k} onClick={() => setMode(k)} className={`pb-2 text-sm font-bold tracking-[1.2px] ${mode === k ? "border-b-2 border-[var(--brass)]" : "text-muted"}`}>{k === "buy" ? "BUY" : "SELL"}</button>
               ))}
@@ -136,7 +136,7 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked, header =
               <div className="rounded-2xl bg-panel-2/60 px-3 pb-3 pt-4 text-center">
                 <div className="text-sm font-semibold">Amount</div>
                 <label className="mt-2 flex items-baseline justify-center">
-                  <span className="text-4xl font-bold text-muted/60">$</span>
+                  <span className="text-4xl font-medium text-muted/60">$</span>
                   <input type="number" inputMode="decimal" min={0.1} value={amt} onChange={(e) => setAmt(Math.max(0, Number(e.target.value)))}
                     aria-label="Stake in USDC" className="num bg-transparent text-5xl font-bold outline-none text-center" style={{ width: `${Math.max(2, String(amt).length + 0.5)}ch` }} />
                 </label>
@@ -162,7 +162,7 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked, header =
                 {mode === "buy" && <div className="text-xs text-muted num">Odds · {Math.round((side ? m.pYes : 1 - m.pYes) * 100)}% chance</div>}
                 <div className="text-[11px] text-muted num">{mode === "buy" ? `Avg. price ${cents(avg)} · ${q.shares.toFixed(2)} shares` : `at ${cents(side ? m.pYes : 1 - m.pYes)}, before price impact`}</div>
               </div>
-              <div className="num text-3xl font-bold text-up">{usd(mode === "buy" ? q.shares : sellEst, 2)}</div>
+              <div className="num text-3xl font-medium text-up">{usd(mode === "buy" ? q.shares : sellEst, 2)}</div>
             </div>
             {!s ? <p className="text-center text-xs text-muted">Connect a wallet to trade.</p> :
               <button className="w-full rounded-2xl py-4 text-base font-bold text-[var(--dark)] disabled:opacity-50" style={{ background: "var(--brass)" }} disabled={busy || (mode === "buy" ? amt < 0.1 : sellShares <= 0)}
