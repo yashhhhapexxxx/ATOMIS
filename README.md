@@ -11,7 +11,7 @@
 [![Rust](https://img.shields.io/badge/Rust-4_programs-B7410E?style=flat-square&logo=rust&logoColor=white)](blocks/programs)
 [![Next.js](https://img.shields.io/badge/Next.js_16-React_19-2b2118?style=flat-square&logo=nextdotjs&logoColor=white)](app)
 [![pm-AMM](https://img.shields.io/badge/Paradigm-pm--AMM-e8aab6?style=flat-square)](https://www.paradigm.xyz/2024/11/pm-amm)
-[![Tests](https://img.shields.io/badge/Rust_tests-90_passing-34D399?style=flat-square)](#-technology-stack)
+[![Tests](https://img.shields.io/badge/Rust_tests-101_passing-34D399?style=flat-square)](#-technology-stack)
 [![Demo](https://img.shields.io/badge/Demo-local_validator-e0b45c?style=flat-square)](#-demo--programs)
 [![Watch the demo](https://img.shields.io/badge/Watch-3--min_demo-d6a27c?style=flat-square&logo=youtube&logoColor=white)](#-demo--programs)
 
@@ -64,7 +64,7 @@ An **LP vault** is the counterparty to every trade, so no market is ever empty, 
 5. **Predictions.** For each feed and print, `blocks_predict` opens Yes/No markets on a pm-AMM whose liquidity shrinks as √(days left), so prices converge on the print. They resolve from the council's round, or void at $0.50 a share if the print never comes.
 6. **Hedging.** `blocks_shield` stores an attested value range (only the range and a hash go on-chain) and opens the owner's short by CPI into `blocks_perps`, sized to the house.
 
-**Why it's different:** carry gives holders a reason to hold a slow index, skew funding pays people to take the unpopular side, the vault means no market ever has an empty book, and the council replaces a single trusted feed. Housing is the core, and the same engine already lists a real-world perp on US restaurant & bar sales.
+**Why it's different:** carry gives holders a reason to hold a slow index, skew funding pays people to take the unpopular side, the vault means no market ever has an empty book, and the council replaces a single trusted feed. Housing is the core, and the same engine already runs 15 more perps on rents and real-world prices.
 
 <div align="center">
 <img src="docs/assets/readme/overview.svg" alt="Traders, forecasters and homeowners all trade against Atomis on Solana; an LP vault is the counterparty and public housing data feeds the oracle" width="100%"/>
@@ -76,7 +76,7 @@ An **LP vault** is the counterparty to every trade, so no market is ever empty, 
 
 ## 🌟 Overview
 
-**Atomis** lists **201 home-price perps** (200 metros plus the US national index), **6 rent perps**, and two prediction markets per feed per monthly print, all settled by one on-chain oracle. Beside the housing markets sits a **Real-World Perps** tab: **US restaurant & bar sales (FRED, +7.05% YoY)** trades today, and macro perps on gasoline, eggs, used cars, airfares, hotels, electricity and housing starts are next in the pipeline. Housing is the core because it is the largest asset class and the only one that pays a natural yield: rent. It addresses three problems that have kept housing off every trading screen.
+**Atomis** lists **216 perpetual markets** on one on-chain oracle, each with two prediction markets per monthly print. **201 are housing**: 200 metros plus the US national index. Next to them sit **6 rent perps** (Zillow ZORI, funding from skew only) and a **Real-World Perps** tab with **9 macro perps**: US restaurant & bar sales (+7.05% YoY), eating out (+4.0%), gasoline (+37.5%), eggs (−33.5%), used cars (−3.3%), airfares (+22.9%), hotels (+5.1%), electricity (+1.1%) and housing starts (+2.8%). Housing is the core because it is the largest asset class and the only one that pays a natural yield: rent. It addresses three problems that have kept housing off every trading screen.
 
 ### 1. **No Way to Get In or Out**
 REITs are mostly commercial property and move with the stock market. A CME housing contract was about $62,500 and expired quarterly. **Atomis opens a position in any of 201 cities from $1, long or short, with no expiry**, and an LP vault fills every market order instantly, so a market is never empty.
@@ -105,7 +105,7 @@ A family with 80% of its net worth in one house in one city has nothing to sell 
 
 | | REITs / housing ETFs | Order-book perp DEXs | Prediction markets | **Atomis** |
 | --- | --- | --- | --- | --- |
-| **Exposure** | Commercial property, stock-correlated | Crypto and equities | One-off binary events | **201 US home-price markets + rents** |
+| **Exposure** | Commercial property, stock-correlated | Crypto and equities | One-off binary events | **201 US housing markets + 6 rent + 9 real-world perps** |
 | **Long and short** | Long (shorting is costly) | ✅ | Yes/No only | ✅ **1–5×** |
 | **Pays you to hold** | Dividend | Funding from premium only | ❌ | ✅ **Rent carry as funding** |
 | **Liquidity** | Exchange market makers | Needs a maker per market | Per-market AMM or book | **LP vault per market, always fills** |
@@ -124,6 +124,7 @@ A family with 80% of its net worth in one house in one city has nothing to sell 
 - **Partial liquidation.** An underwater position loses 25% per keeper call, not everything; half the 1% liquidation fee feeds an insurance fund that sits ahead of LP capital.
 - **pm-AMM print markets.** Paradigm's prediction-market AMM with liquidity that shrinks as `L·√(days left)`, so prices converge on the print as release day nears.
 - **Parlays and sealed bets.** 2–4 legs on different cities (correlated legs refused), priced at the *less favourable* of the live and reference price. Sealed bets commit a hash, then reveal at ≥ 98% of the reference fill.
+- **Hands-free settlement.** When a print lands, every market on that round resolves and every winner is paid to their wallet by a permissionless `redeem_for`; nobody clicks Redeem.
 - **Owner Shield.** An attested home-value range (hi ≤ 2·lo) opens a short on the owner's city by CPI into the perps program, in one transaction.
 - **A council, not a feed.** Five staked appraisers commit `hash(value‖yield‖source‖salt)`, then reveal; the stake-and-reputation-weighted median is written with the sha256 of the source file. A move larger than 5% pauses the feed. The admin **cannot** write a price.
 
@@ -143,7 +144,7 @@ A family with 80% of its net worth in one house in one city has nothing to sell 
 | | **Partial liquidation** | 25% per step, not a wipe-out |
 | **Predict** | **Buy YES / NO** | Bet that the next print rises, or clears a strike |
 | | **Sell before expiry** | Exit any time at the pm-AMM price |
-| | **Redeem** | $1 per winning share; $0.50 per share if the print never arrives (void) |
+| | **Automatic payout** | Winners are paid $1 per share straight to their wallet when the print lands, no click; $0.50 per share if the print never arrives (void) |
 | | **Parlays** | 2–4 legs on different cities, up to 25× payout |
 | | **Sealed bets** | Commit hidden, reveal later at a fair fill |
 | **Earn** | **Deposit / withdraw LP** | Be the counterparty; earn fees, funding and the skew premium |
@@ -154,7 +155,7 @@ A family with 80% of its net worth in one house in one city has nothing to sell 
 
 ### 🌍 Beyond Housing
 
-The engine knows nothing about houses: it needs a public index and a carry. **US restaurant & bar sales (FRED)** already trades as a perp under a *Real-World Perps* tab next to *Housing Perps*, and a pipeline for gasoline, eggs, used cars, airfares, hotels, electricity and housing starts is drafted. Housing is the beachhead because it is the largest asset class and the only one with a natural carry: rent.
+The engine knows nothing about houses: it needs a public monthly index and, optionally, a carry. Beside the housing markets, Atomis already lists **6 rent perps** and **9 real-world perps** (US restaurant & bar sales, eating out, gasoline, eggs, used cars, airfares, hotels, electricity, housing starts from Census, BLS and FRED series). They have no natural yield, so their funding comes from skew alone, and each has its own oracle move limit. Every one also gets print markets. Housing is the beachhead because it is the largest asset class and the only one with a natural carry: rent.
 
 ### ⚡ Why Solana
 
@@ -173,7 +174,7 @@ Funding is cranked every 8 hours across 200+ markets, positions start at $1, and
 ### **Quick Start Guide**
 
 1. **Start the chain:** `./scripts/localnet.sh` runs a local validator with all four programs.
-2. **Bootstrap markets:** `cd keepers && npx tsx src/bootstrap.ts && npx tsx src/publish.ts` creates the council, 201 feeds, the perp markets with LP capital and the demo USDC mint.
+2. **Bootstrap markets:** `cd keepers && npx tsx src/bootstrap.ts && npx tsx src/publish.ts` creates the council, the feeds, 216 perp markets with LP capital and the demo USDC mint.
 3. **Open the app:** `cd app && npm run sync && npm run dev`, then go to `http://localhost:3000` and click **Launch app**.
 4. **Connect a wallet:** Phantom or Solflare with a custom RPC of `http://127.0.0.1:8899`.
 5. **Get funds:** the **Faucet** button sends SOL for fees and 1,000 demo USDC.
@@ -206,6 +207,18 @@ Funding is cranked every 8 hours across 200+ markets, positions start at $1, and
 - **Admin:** a single key on localnet; `keepers/src/handover.ts` moves it to a Squads v4 multisig with `set_admin` before any public deployment.
 
 </details>
+<details>
+<summary><b>Localnet test evidence (8 Dec 2026, logs in <code>validation/localnet/</code>)</b></summary>
+<br/>
+
+- **Rust suite:** 101 tests pass across oracle (16), perps (32), predict (27), shield (19), automatic payout (5), royalty routing (1) and end-to-end (1).
+- **Full end-to-end script:** `scripts/e2e-local.sh` replays real Austin months through the council. Each print resolved both markets for that round within 2–5 s, opened the next round's markets, and finished `E2E OK`. A 2× long ($99.90 collateral) and a homeowner hedge ($200 at 1×) opened against the vault.
+- **Automatic payout, no click:** two wallets each staked $20, one on YES and one on NO, on the same Miami print market. When the print landed, the keeper resolved it and logged `paid 2 holder(s)`, and the shares accounts closed.
+- **Winning parlay:** a $5 two-leg parlay (Miami NO + New York NO, both −2.2% / −0.8% that month) settled about 30 s after the print and paid **$19.40** straight to the wallet (990.00 → 1,004.40 USDC).
+- **Laptop-off test:** a $10 NO bet was placed, then all keepers were stopped for 185 s while the print was published by hand. The market stayed unresolved. On restart it **resolved in 2 s and paid 19.93 USDC in 4 s** (1,000.06 → 1,009.98).
+- **Data watcher:** the autopilot re-ran the indexer across 221 series, found no new data (latest Zillow as-of 31 Oct 2026), skipped the council round, and scheduled the next check. From the 16th it checks hourly.
+
+</details>
 
 ---
 
@@ -215,7 +228,7 @@ We started from one question: why has no one ever made housing tradable, when th
 
 We did the economics first, because it was the risky part. The Python indexer downloads Zillow ZHVI and ZORI, Realtor.com, FHFA and Case-Shiller, hashes every file with sha256, and builds a value and a gross rental yield for 200 metros plus the US. Then we backtested the on-chain funding formula over **26 years of real history**: would a 1× long have made money? Would 3× have been liquidated in 2008? Does Shield actually protect an owner? The answers (below) told us the carry was real and that 3× survives normal history but not 2006–12, which is why margin scales with volatility.
 
-On top of the data we wrote four Anchor programs. `blocks_oracle` is a staked council that commits and reveals values and stores the weighted median with the source hash. `blocks_perps` prices the mark from skew, charges funding as premium minus carry, holds an LP vault and an insurance fund, and liquidates in 25% steps. `blocks_predict` runs Paradigm's pm-AMM with time-decaying liquidity, sealed bets and parlays. `blocks_shield` registers attested value ranges and opens the owner's hedge by CPI. TypeScript keepers crank funding, liquidate, open and resolve print markets, settle parlays and route royalties.
+On top of the data we wrote four Anchor programs. `blocks_oracle` is a staked council that commits and reveals values and stores the weighted median with the source hash. `blocks_perps` prices the mark from skew, charges funding as premium minus carry, holds an LP vault and an insurance fund, and liquidates in 25% steps. `blocks_predict` runs Paradigm's pm-AMM with time-decaying liquidity, sealed bets and parlays. `blocks_shield` registers attested value ranges and opens the owner's hedge by CPI. TypeScript keepers crank funding, liquidate, open and resolve print markets, settle parlays and route royalties, and an autopilot keeps them running: it watches for Zillow's monthly release on the 16th, publishes the print through the council, resolves every market and pays every winner straight to their wallet. If the machine was off, it catches up the moment it restarts.
 
 The app is a full trading terminal: a ranked market list with Miami, San Francisco and New York pinned first, a candle chart and an order card ("Miami goes up / goes down", Boost, liquidation sentence, what-if), Kalshi-style print markets with a parlay slip, an Earn vault page, Shield, a Portfolio dashboard and an Oracle page where every number links to its source.
 
@@ -331,7 +344,7 @@ sequenceDiagram
     PM->>PM: pm-AMM: solve y(d') = y(d) + c, shares = d' − d
     O-->>O: council finalizes target round
     K->>PM: resolve (or void after 45 days)
-    B->>PM: redeem → $1 per winning share ($0.50 if void)
+    K->>PM: redeem_for(every holder) → $1 per winning share to their wallet ($0.50 if void)
 ```
 
 **Parlays:** each leg is priced at the higher of its live and reference probability (the lower odds), legs on the same feed are refused, and the pool reserves every potential payout before it accepts a stake.
@@ -528,7 +541,7 @@ No single party sets a price, holds user funds, or has to stay online for the sy
 | **Admin** | One admin key | **Cannot write a price.** Can tune market parameters (fees, caps, cash rate) and council membership; methodology changes wait 7 days; a paused feed resumes only after 24 hours with the value unchanged, with a loud `AdminResumed` event | Single key on localnet; `handover.ts` moves it to a Squads v4 multisig |
 | **Funds** | Program-owned PDA vaults | No instruction lets the admin withdraw trader collateral, LP capital or bettor funds. The only outflows are trader payouts, LP withdrawals, the reserve-checked royalty share of fees, and a print-market creator's surplus after every winner is owed | |
 | **Funding, liquidation** | **Anyone** | `crank_funding` and `liquidate` are permissionless; liquidators keep half the 1% fee | We run the default keeper |
-| **Print markets** | **Anyone** | `create_market` is permissionless: the creator seeds the pm-AMM and earns its fees; `resolve` and `settle_parlay` need no signer | Our keeper opens the default markets |
+| **Print markets** | **Anyone** | `create_market` is permissionless: the creator seeds the pm-AMM and earns its fees; `resolve`, `settle_parlay` and `redeem_for` need no signer, and `redeem_for` can only pay the holder's own account | Our keeper opens the default markets |
 | **Data** | Anyone | The indexer is open source and every source file is hashed, so anyone can recompute a print and compare | |
 | **Owner Shield attestor** | One dev key | Program enforces hi ≤ 2·lo and an owner signature | Dev key, no title check; multiple attestors or a range proof is roadmap |
 | **Frontend** | Anyone | Open source, reads the chain directly; any host can serve it | |
@@ -556,7 +569,7 @@ All figures come from real public files processed by the indexer (`indexer/out/t
 
 | Metric | Value |
 | --- | --- |
-| Markets | **201** home-price perps (200 metros + US) and **6** rent perps |
+| Markets | **216** perps: 201 housing (200 metros + US), 6 rent, 9 real-world; 2 print markets per feed per round |
 | Rising / falling over the last year | **154 / 46** |
 | Median gross rental yield | **5.87%** (range 2.99% to 9.73%) |
 | Positive carry at 3.80% | **193 / 201** |
@@ -658,6 +671,7 @@ pub fn reveal_bet(ctx: Context<RevealBet>, /* side, amount, min_shares, salt */)
 pub fn resolve(ctx: Context<Resolve>) -> Result<()>;      // from the oracle's target round
 pub fn void_market(ctx: Context<Resolve>) -> Result<()>;  // print never arrived (45-day grace)
 pub fn redeem(ctx: Context<Redeem>) -> Result<()>;        // $1 per winning share, $0.50 if void
+pub fn redeem_for(ctx: Context<RedeemFor>) -> Result<()>; // permissionless: keeper pays the owner's own USDC account
 pub fn create_parlay(ctx: Context<CreateParlay>, nonce: u64, picks: Vec<bool>, stake: u64) -> Result<()>;
 pub fn settle_parlay(ctx: Context<SettleParlay>) -> Result<()>;
 ```
@@ -713,7 +727,8 @@ await predict.methods
 - Python indexer: download, sha256, value and yield per metro, backtest
 
 **Verification**
-- **90** Rust tests (oracle 16, perps 29, predict 25, shield 19, end-to-end 1)
+- **101** Rust tests (oracle 16, perps 32, predict 27, shield 19, automatic payout 5, royalty routing 1, end-to-end 1)
+- Localnet runs of the autopilot: winning parlay paid with no click, and a 3-minute keeper outage that caught up and paid the winner 2 s after restart
 - End-to-end localnet script (`scripts/e2e-local.sh`) driving every flow through the real programs
 - Keepers and app type-check; every data file is sha256-hashed; simulated feeds are labelled in the app and data
 
@@ -743,7 +758,7 @@ cd <repo>
 ### 13.3 Running the Programs and Tests
 
 ```bash
-cd blocks && cargo test         # 90 Rust tests
+cd blocks && cargo test         # 101 Rust tests
 ./scripts/e2e-local.sh          # end-to-end on a local validator
 ```
 
@@ -807,7 +822,7 @@ This project is licensed under the **MIT License**. See [LICENSE](LICENSE).
 - **Robert Shiller** for the case for housing derivatives and rent-based funding
 - **Zillow Research, FHFA, Realtor.com and FRED** for publishing the data openly
 - **Helius and OrbitFlare** for RPC
-- **React Bits** for UI components (MIT + Commons Clause)
+- **React Bits** for UI components ([MIT + Commons Clause](https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md))
 
 ---
 
