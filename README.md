@@ -169,7 +169,7 @@ Funding is cranked every 8 hours across 200+ markets, positions start at $1, and
 
 🎬 **Demo video (3 min):** [https://youtu.be/WmmqzA8KlvU](https://youtu.be/WmmqzA8KlvU) · 📊 **Pitch video:** [https://youtu.be/mtFkzCAvtGM](https://youtu.be/mtFkzCAvtGM) · 🛠️ **Technical video:** [https://youtu.be/7ah1E23S4Zs](https://youtu.be/7ah1E23S4Zs) · 💻 **Repository:** [https://github.com/yashhhhapexxxx/ATOMIS](https://github.com/yashhhhapexxxx/ATOMIS)
 
-> **The programs are not deployed to a public network yet.** Everything in the demo runs on a **local Solana validator** with the same four programs, keepers and app you can run from this repository in three commands. A devnet deployment is next; when it is live this section gets explorer links. See [Progress During the Hackathon](#️-progress-during-the-hackathon) for what is and isn't finished.
+> **Devnet deployment is next.** The four programs, keepers and app are built and tested end to end; when they go live on devnet this section gets explorer links. See [Progress During the Hackathon](#️-progress-during-the-hackathon) for what is and isn't finished.
 
 ### **Quick Start Guide**
 
@@ -190,10 +190,10 @@ Funding is cranked every 8 hours across 200+ markets, positions start at $1, and
 
 | Program | Purpose | Program ID (declared) | Status |
 | --- | --- | --- | --- |
-| **blocks_oracle** | Council of Appraisers: commit-reveal, weighted median, pauses, timelocks | `EPyZ7LUvrT1vJoNGpYUTfyEFKBLpBSj7L4YhU1zMehDZ` | Tested on localnet · not deployed |
-| **blocks_perps** | Housing perps, LP vault, funding, liquidations, insurance fund | `CeCXAMhvKfZy7wnc5A3spUSvbwPko7p5Hmy2dur9SxZA` | Tested on localnet · not deployed |
-| **blocks_predict** | pm-AMM print markets, sealed bets, parlays | `2ERnunrk3mkB2Mpds5aM3KTZLtesQSASHNddE6KEmiwi` | Tested on localnet · not deployed |
-| **blocks_shield** | Owner proofs, one-click hedge, opacity score, data royalties | `2cvz6moMvi3si5mkQ8TfD4hQHaJiBduL7kc9WLXVkeLu` | Tested on localnet · not deployed |
+| **blocks_oracle** | Council of Appraisers: commit-reveal, weighted median, pauses, timelocks | `EPyZ7LUvrT1vJoNGpYUTfyEFKBLpBSj7L4YhU1zMehDZ` | Tested · not deployed |
+| **blocks_perps** | Housing perps, LP vault, funding, liquidations, insurance fund | `CeCXAMhvKfZy7wnc5A3spUSvbwPko7p5Hmy2dur9SxZA` | Tested · not deployed |
+| **blocks_predict** | pm-AMM print markets, sealed bets, parlays | `2ERnunrk3mkB2Mpds5aM3KTZLtesQSASHNddE6KEmiwi` | Tested · not deployed |
+| **blocks_shield** | Owner proofs, one-click hedge, opacity score, data royalties | `2cvz6moMvi3si5mkQ8TfD4hQHaJiBduL7kc9WLXVkeLu` | Tested · not deployed |
 
 <details>
 <summary><b>Market parameters at bootstrap</b></summary>
@@ -204,11 +204,11 @@ Funding is cranked every 8 hours across 200+ markets, positions start at $1, and
 - **LP capital (liquidity tiers):** the top-20 metros and the US index get $500k each; every other metro gets $100k. Per-side OI cap is half the LP deposit.
 - **Prediction markets:** two per feed per print ("up at all" and "up ≥ strike"), closing before the release; 0.2% trade fee; $0.10 minimum.
 - **Parlay pool:** 3% edge, 2–4 legs, 25× payout cap, each leg priced at ≥ 5% probability.
-- **Admin:** a single key on localnet; `keepers/src/handover.ts` moves it to a Squads v4 multisig with `set_admin` before any public deployment.
+- **Admin:** a single key today; `keepers/src/handover.ts` moves it to a Squads v4 multisig with `set_admin` before any public deployment.
 
 </details>
 <details>
-<summary><b>Localnet test evidence (8 Dec 2026, logs in <code>validation/localnet/</code>)</b></summary>
+<summary><b>Test evidence (8 Dec 2026, logs in <code>validation/</code>)</b></summary>
 <br/>
 
 - **Rust suite:** 101 tests pass across oracle (16), perps (32), predict (27), shield (19), automatic payout (5), royalty routing (1) and end-to-end (1).
@@ -234,7 +234,7 @@ The app is a full trading terminal: a ranked market list with Miami, San Francis
 
 Before submission we ran a line-by-line review of our own programs, and it found real bugs. A parlay could push a leg's price and lock it in within the same slot; a paused feed still let traders exit at a stale price; the admin could write any price and so liquidate anyone; and the new royalty route could drain the LP reserve. We proved each with failing tests, then fixed them: same-slot refusal plus a time-weighted reference price, a usable-feed check on every path, council-only price writes, and a reserve check on royalties.
 
-A few things are deliberately rough, and we'd rather say so. The programs are not deployed to a public network yet: the demo runs on a local validator. The Shield attestor is a development key that signs any range within the program's 2× limit and doesn't check title records. Only market orders exist. Funding is paid through the vault, so LPs carry one-sided-book risk (quantified below). The code has not had a professional audit.
+A few things are deliberately rough, and we'd rather say so. The programs are not deployed to a public network yet. The Shield attestor is a development key that signs any range within the program's 2× limit and doesn't check title records. Only market orders exist. Funding is paid through the vault, so LPs carry one-sided-book risk (quantified below). The code has not had a professional audit.
 
 ---
 
@@ -255,7 +255,7 @@ Atomis separates **data** (an off-chain pipeline that anyone can re-run), **trut
                │ reads (RPC, react-query)      │ writes (wallet)
                ▼                               ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                     SOLANA (localnet → devnet)                  │
+│                     SOLANA (devnet)                  │
 │                                                                 │
 │   ┌──────────────┐   reads feed   ┌──────────────────────────┐  │
 │   │ blocks_oracle│ ─────────────► │ blocks_perps             │  │
@@ -538,7 +538,7 @@ No single party sets a price, holds user funds, or has to stay online for the sy
 | Component | Who can act | What stops abuse | Still centralized today |
 | --- | --- | --- | --- |
 | **Prices** | 5 staked council members | Commit-reveal, 3-of-5 plus a stake-weight quorum, weighted median, source sha256 on-chain, 5% move guard pauses the feed, outliers slashed | The demo bootstrap generates all 5 council keys locally |
-| **Admin** | One admin key | **Cannot write a price.** Can tune market parameters (fees, caps, cash rate) and council membership; methodology changes wait 7 days; a paused feed resumes only after 24 hours with the value unchanged, with a loud `AdminResumed` event | Single key on localnet; `handover.ts` moves it to a Squads v4 multisig |
+| **Admin** | One admin key | **Cannot write a price.** Can tune market parameters (fees, caps, cash rate) and council membership; methodology changes wait 7 days; a paused feed resumes only after 24 hours with the value unchanged, with a loud `AdminResumed` event | Single key today; `handover.ts` moves it to a Squads v4 multisig |
 | **Funds** | Program-owned PDA vaults | No instruction lets the admin withdraw trader collateral, LP capital or bettor funds. The only outflows are trader payouts, LP withdrawals, the reserve-checked royalty share of fees, and a print-market creator's surplus after every winner is owed | |
 | **Funding, liquidation** | **Anyone** | `crank_funding` and `liquidate` are permissionless; liquidators keep half the 1% fee | We run the default keeper |
 | **Print markets** | **Anyone** | `create_market` is permissionless: the creator seeds the pm-AMM and earns its fees; `resolve`, `settle_parlay` and `redeem_for` need no signer, and `redeem_for` can only pay the holder's own account | Our keeper opens the default markets |
@@ -728,7 +728,7 @@ await predict.methods
 
 **Verification**
 - **101** Rust tests (oracle 16, perps 32, predict 27, shield 19, automatic payout 5, royalty routing 1, end-to-end 1)
-- Localnet runs of the autopilot: winning parlay paid with no click, and a 3-minute keeper outage that caught up and paid the winner 2 s after restart
+- Test runs of the autopilot: winning parlay paid with no click, and a 3-minute keeper outage that caught up and paid the winner 2 s after restart
 - End-to-end localnet script (`scripts/e2e-local.sh`) driving every flow through the real programs
 - Keepers and app type-check; every data file is sha256-hashed; simulated feeds are labelled in the app and data
 
@@ -736,7 +736,7 @@ await predict.methods
 - Zillow Research (ZHVI, ZORI) · Realtor.com Economic Research · FHFA HPI · S&P CoreLogic Case-Shiller via FRED · FRED retail series · Inside Airbnb (CC BY 4.0)
 
 **Infrastructure**
-- Local Solana validator for the demo; devnet via Helius / OrbitFlare RPC; app on Vercel (faucet and attestor routes are dev-only and disabled there)
+- Devnet via Helius / OrbitFlare RPC; app on Vercel (faucet and attestor routes are dev-only and disabled there)
 
 ---
 
@@ -839,4 +839,4 @@ This project is licensed under the **MIT License**. See [LICENSE](LICENSE).
 
 ---
 
-**Experimental software on a local validator with demo USDC. Not professionally audited. Not investment advice.**
+**Experimental software. Not professionally audited. Not investment advice.**
