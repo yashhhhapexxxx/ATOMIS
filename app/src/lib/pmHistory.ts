@@ -4,6 +4,7 @@
 // logs, and decode the events emitted by the predict program. No program change is needed.
 import { useQuery } from "@tanstack/react-query";
 import { connection, programs, PublicKey } from "@/chain";
+import { poll } from "@/lib/poll";
 
 export interface HistPoint { t: number; p: number }
 export interface PmHistory { opening: HistPoint | null; trades: HistPoint[] }
@@ -68,7 +69,7 @@ export async function fetchPmHistory(marketKey: string): Promise<PmHistory> {
 export const usePmHistory = (marketKey: string | undefined) => useQuery({
   queryKey: ["pm-history", marketKey],
   enabled: !!marketKey,
-  refetchInterval: 30_000,
+  refetchInterval: poll(30_000),
   retry: 1,
   queryFn: () => fetchPmHistory(marketKey!),
 });

@@ -6,6 +6,7 @@ import { ComputeBudgetProgram, PublicKey, SystemProgram } from "@solana/web3.js"
 import { useMemo } from "react";
 import { programs } from "@/chain";
 import { useConfig } from "./data";
+import { poll } from "@/lib/poll";
 
 export const cuIx = () => ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 });
 export const TOKEN = TOKEN_PROGRAM_ID;
@@ -32,7 +33,7 @@ export function useUsdcBalance() {
   return useQuery({
     queryKey: ["wallet", "usdc", s?.owner.toBase58()],
     enabled: !!s?.usdcAta,
-    refetchInterval: 15_000,
+    refetchInterval: poll(15_000),
     queryFn: async () => {
       const b = await connection.getTokenAccountBalance(s!.usdcAta!).catch(() => null);
       return b ? Number(b.value.uiAmount ?? 0) : 0;

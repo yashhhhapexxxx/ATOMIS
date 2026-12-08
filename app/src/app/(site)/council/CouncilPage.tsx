@@ -12,6 +12,7 @@ import { cityName, fmtLevel, useChain, useHistory, useTiles, type Tile } from "@
 import { SourceBadge, SRC_LABEL } from "@/components/ui";
 import MarketIcon from "@/components/MarketIcon";
 import { AssetCell, BigStats, Chips, ListCard, PageHead, RowArrow, rowCls } from "@/components/kit";
+import { poll } from "@/lib/poll";
 
 const EASE = [0.32, 0.72, 0, 1] as const;
 const ago = (ts: number) => { const s = Date.now() / 1000 - ts; return s < 3600 ? `${Math.max(1, Math.round(s / 60))}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`; };
@@ -24,7 +25,7 @@ export default function CouncilPage() {
   const [kind, setKind] = useState<"all" | "home" | "rent" | "other">("all");
   const [open, setOpen] = useState<Tile | null>(null);
   const councilQuery = useQuery({
-    queryKey: ["oracle", "council"], refetchInterval: 30_000,
+    queryKey: ["oracle", "council"], refetchInterval: poll(30_000),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     queryFn: async () => programs().oracle.account.council.fetch(pda.council()) as Promise<any>,
   });
@@ -60,7 +61,7 @@ export default function CouncilPage() {
         </div>
       )}
 
-      <ListCard minWidth={820}
+      <ListCard minWidth={820} maxHeight="min(560px, 64svh)"
         toolbar={<>
           <Chips items={[["all", "All"], ["home", "Homes"], ["rent", "Rents"], ["other", "Real-World"]] as const} value={kind} onChange={setKind} />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find any feed" aria-label="Find any feed" className="ml-auto w-56" />

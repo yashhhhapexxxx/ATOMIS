@@ -136,7 +136,7 @@ export default function CandleChart({ data, symbol, exchange = null, priceFmt, a
             <span className="text-[11px] text-muted">over {vn} months</span>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-2">
           <div className="flex items-center gap-1 rounded-full border border-line p-1">
             {(["candles", "line"] as const).map((k) => (
               <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}

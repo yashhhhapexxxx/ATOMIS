@@ -21,7 +21,7 @@ import { useState, type ReactNode } from "react";
 import { RPC_URL } from "@/chain";
 
 export default function Providers({ children }: { children: ReactNode }) {
-  const [qc] = useState(() => new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } }));
+  const [qc] = useState(() => new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } } }));
   // Wallets are discovered through the Wallet Standard (Solflare, Phantom, Backpack…): no adapter list needed.
   return (
     <QueryClientProvider client={qc}>

@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { fx, num, programs, tileIdOf } from "@/chain";
 import { fundingRate, markPrice } from "@/chain/math";
+import { poll } from "@/lib/poll";
 
 export interface Source { url: string; file: string; sha256: string; fetched_at: number; attribution: string }
 export interface Tile {
@@ -70,7 +71,7 @@ export function effectiveMaxLev(m: any): number {
 
 export const useChain = () => useQuery({
   queryKey: ["chain"],
-  refetchInterval: 15_000,
+  refetchInterval: poll(15_000),
   retry: 1,
   queryFn: async () => {
     const p = programs();

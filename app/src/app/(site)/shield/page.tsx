@@ -14,6 +14,7 @@ import { commitmentOf, newSalt, shieldPda } from "@/lib/shield";
 import { SYS, TOKEN, useRefresh, useSigner, useUsdcBalance } from "@/lib/wallet";
 import MarketIcon from "@/components/MarketIcon";
 import { AssetCell, BigStats, Cta, ListCard, Notice, PageHead, RowArrow, SplitLayout, rowCls } from "@/components/kit";
+import { poll } from "@/lib/poll";
 
 const ConnectWallet = dynamic(() => import("@/components/ConnectWallet"), { ssr: false });
 
@@ -25,7 +26,7 @@ const short = (t: Tile) => cityName(t).replace(/,.*$/, "");
 function useShieldState(owner?: PublicKey) {
   return useQuery({
     queryKey: ["wallet", "shield", owner?.toBase58()],
-    refetchInterval: 20_000,
+    refetchInterval: poll(20_000),
     queryFn: async () => {
       const p = programs().shield;
       const [proofs, stats] = await Promise.all([
@@ -159,6 +160,7 @@ export default function ShieldPage() {
                 </tr>
               );
             })}
+            {list.length === 0 && <tr><td colSpan={7} className="px-5 py-12 text-center text-muted">{chain.isError ? "Could not read the cities from the chain. Refresh to try again." : tiles.isLoading || chain.isLoading ? "Loading…" : "No cities are live on this network yet."}</td></tr>}
           </ListCard>
 
           <div className="grid gap-4 md:grid-cols-3">

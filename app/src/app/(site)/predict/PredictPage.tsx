@@ -15,6 +15,7 @@ import PmInfoCard from "@/components/PmInfoCard";
 import MarketIcon from "@/components/MarketIcon";
 import { PageHead, AmountBox, AssetCell, BigStats, CTA_GRAD, Cta, InfoRows, ListCard, Notice, rowCls } from "@/components/kit";
 import { cuIx, SYS, TOKEN, useRefresh, useSigner } from "@/lib/wallet";
+import { poll } from "@/lib/poll";
 
 const EDGE = 0.03, MAX_MULT = 25, MIN_LEG_P = 0.05;
 const FEATURED = ["MIAMI-HOME", "SF-HOME", "NYC-HOME"];
@@ -26,7 +27,7 @@ function useMyActivity() {
   const s = useSigner();
   return useQuery({
     queryKey: ["pm-activity", s?.owner.toBase58()],
-    enabled: !!s, refetchInterval: 20_000,
+    enabled: !!s, refetchInterval: poll(20_000),
     queryFn: async () => {
       const p = programs().predict;
       const owner = s!.owner.toBase58();

@@ -18,6 +18,7 @@ import { epochOf, shieldPda } from "@/lib/shield";
 import { cuIx, SYS, TOKEN, useRefresh, useSigner, useUsdcBalance } from "@/lib/wallet";
 import { AssetCell } from "@/components/kit";
 import RollNumber from "@/components/home/yield/RollNumber";
+import { poll } from "@/lib/poll";
 
 const ConnectWallet = dynamic(() => import("@/components/ConnectWallet"), { ssr: false });
 
@@ -33,7 +34,7 @@ function useHoldings(owner?: PublicKey) {
   return useQuery({
     queryKey: ["wallet", "portfolio", owner?.toBase58()],
     enabled: !!owner,
-    refetchInterval: 20_000,
+    refetchInterval: poll(20_000),
     queryFn: async () => {
       const p = programs();
       const me = owner!.toBase58();
@@ -572,7 +573,7 @@ function SmallBtn({ children, busy, disabled, onClick }: { children: React.React
 function Transactions({ owner }: { owner: PublicKey }) {
   const q = useQuery({
     queryKey: ["wallet", "tx", owner.toBase58()],
-    refetchInterval: 30_000,
+    refetchInterval: poll(30_000),
     queryFn: () => connection.getSignaturesForAddress(owner, { limit: 25 }),
   });
   const cluster = CLUSTER === "localnet" ? `custom&customUrl=${encodeURIComponent(RPC_URL)}` : CLUSTER;

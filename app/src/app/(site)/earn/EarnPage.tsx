@@ -10,6 +10,7 @@ import { cityName, fmtLevel, pct, useChain, useTiles, usd, type LiveMarket, type
 import { useNow } from "@/lib/pm";
 import { PageHead, ActionCard, AmountBox, AssetCell, BigStats, Chips, CTA_GRAD, Cta, InfoRows, ListCard, Notice, PctChips, RowArrow, SplitLayout, Tabs, rowCls } from "@/components/kit";
 import { SYS, TOKEN, useRefresh, useSigner, useUsdcBalance } from "@/lib/wallet";
+import { poll } from "@/lib/poll";
 
 const ConnectWallet = dynamic(() => import("@/components/ConnectWallet"), { ssr: false });
 const LP_COOLDOWN = 7 * 86400;       // blocks_perps LP_COOLDOWN_SECS
@@ -31,7 +32,7 @@ function useVaults(owner?: PublicKey) {
   return useQuery({
     queryKey: ["vaults", markets.length, owner?.toBase58()],
     enabled: markets.length > 0,
-    refetchInterval: 20_000,
+    refetchInterval: poll(20_000),
     queryFn: async () => {
       const keys = markets.map((m) => new PublicKey(m.vault));
       const balances = new Map<string, number>();
@@ -138,9 +139,7 @@ export default function EarnPage() {
   };
 
   const head = <PageHead eyebrow="Earn · LP vaults" title="Be the house." sub="Be the other side of every trade. Earn fees and funding." />;
-  if (tiles.isLoading || chain.isLoading || chain.isError) return (
-    <div className="pf pf-wide">{head}<div className="pf-card pf-empty">{chain.isError ? "Could not read the vaults from the chain. Refresh to try again." : "Loading vaults…"}</div></div>
-  );
+
   const locked = selRow?.unlockAt != null && selRow.unlockAt > now;
 
   return (
@@ -183,7 +182,7 @@ export default function EarnPage() {
                 </tr>
               );
             })}
-            {shown.length === 0 && <tr><td colSpan={7} className="px-5 py-10 text-center text-muted">No vaults are live on this network yet. Vaults open with each new market; check back after the next release.</td></tr>}
+            {shown.length === 0 && <tr><td colSpan={7} className="px-5 py-12 text-center text-muted">{chain.isError ? "Could not read the vaults from the chain. Refresh to try again." : tiles.isLoading || chain.isLoading || v.isLoading ? "Loading vaults…" : "No vaults are live on this network yet. Vaults open with each new market; check back after the next release."}</td></tr>}
           </ListCard>
         }
           <div className="grid gap-4 md:grid-cols-2">

@@ -67,13 +67,13 @@ export function SplitLayout({ list, side }: { list: ReactNode; side: ReactNode }
 
 export interface Col { label: ReactNode; align?: "left" | "right"; className?: string }
 /** The listing shell: rounded white card, optional toolbar, header row, rows. */
-export function ListCard({ toolbar, cols, children, footer, minWidth = 860 }: { toolbar?: ReactNode; cols: Col[]; children: ReactNode; footer?: ReactNode; minWidth?: number }) {
+export function ListCard({ toolbar, cols, children, footer, minWidth = 860, maxHeight }: { toolbar?: ReactNode; cols: Col[]; children: ReactNode; footer?: ReactNode; minWidth?: number; maxHeight?: string }) {
   return (
     <div className="pf-card overflow-hidden">
       {toolbar && <div className="kit-toolbar">{toolbar}</div>}
-      <div className="overflow-x-auto">
+      <div className={`overflow-x-auto ${maxHeight ? "kit-scroll" : ""}`} style={maxHeight ? { maxHeight } : undefined} {...(maxHeight ? { "data-lenis-prevent": true } : {})}>
         <table className="w-full text-sm" style={{ minWidth }}>
-          <thead><tr className="border-b border-line text-[12px] text-[var(--text-3)]">
+          <thead className={maxHeight ? "kit-sticky" : undefined}><tr className="border-b border-line text-[12px] text-[var(--text-3)]">
             {cols.map((c, i) => <th key={i} className={`px-5 py-3 font-medium whitespace-nowrap ${c.align === "right" ? "text-right" : "text-left"} ${c.className ?? ""}`}>{c.label}</th>)}
           </tr></thead>
           <tbody>{children}</tbody>

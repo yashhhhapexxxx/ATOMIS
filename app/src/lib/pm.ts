@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fx, num, programs, tileIdOf } from "@/chain";
 import { leff, priceYes } from "@/chain/math";
 import { cityName, usd, type Tile } from "@/lib/data";
+import { poll } from "@/lib/poll";
 
 export interface PmView {
   key: string; feed: string; vault: string; roundTarget: number; strikeBps: number; expiryTs: number; refValue: number;
@@ -18,7 +19,7 @@ export interface PmView {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export const usePmMarkets = () => useQuery({
   queryKey: ["pm"],
-  refetchInterval: 15_000,
+  refetchInterval: poll(15_000),
   retry: 1,
   queryFn: async () => {
     const now = Date.now() / 1000;

@@ -10,6 +10,7 @@ import { usd, type LiveMarket } from "@/lib/data";
 import { SYS, TOKEN, useRefresh, useSigner, useUsdcBalance } from "@/lib/wallet";
 import { CTA_GRAD, Cta, InfoRows, Notice } from "@/components/kit";
 import Faucet from "@/components/Faucet";
+import { poll } from "@/lib/poll";
 
 const MAINT = 0.10;
 const FEE = 0.0005;
@@ -185,7 +186,7 @@ export function Positions({ m, city, bare, empty }: { m: LiveMarket; city: strin
   const [err, setErr] = useState<string | null>(null);
   const q = useQuery({
     queryKey: ["wallet", "pos", m.market, s?.owner.toBase58()],
-    enabled: !!s, refetchInterval: 15_000,
+    enabled: !!s, refetchInterval: poll(15_000),
     queryFn: async () => {
       const market = new PublicKey(m.market);
       const mk: any = await s!.p.perps.account.market.fetch(market);
