@@ -17,7 +17,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <Suspense fallback={<SiteFooter />}>
         <FooterAndTicker />
       </Suspense>
-      <LiveEvents />
+      <Suspense fallback={null}>
+        <LiveEvents />
+      </Suspense>
     </div>
   );
 }
