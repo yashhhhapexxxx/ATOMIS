@@ -18,7 +18,8 @@ export default function InfoDot({ label, children, align = "left" }: { label: st
   }, [open]);
   return (
     <span ref={box} className="info-dot">
-      <button type="button" aria-label={label} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+      {/* suppressHydrationWarning: password managers and form extensions add attributes to buttons after SSR */}
+      <button type="button" suppressHydrationWarning aria-label={label} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         <Info size={16} weight="bold" />
       </button>
       <AnimatePresence>

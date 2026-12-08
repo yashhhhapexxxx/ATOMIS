@@ -91,7 +91,7 @@ export default function ConnectWallet({ block = false, preview }: { block?: bool
           <AnimatePresence>
             {menu && (
               <motion.div className="wallet-menu" role="menu" initial={{ opacity: 0, y: -6, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: .98 }} transition={{ duration: .25, ease: EASE }}>
-                <p className="wallet-menu-label">Connected with {wallet?.adapter.name} · {CLUSTER}</p>
+                <p className="wallet-menu-label">Connected with {wallet?.adapter.name}</p>
                 <p className="wallet-menu-addr num">{short(addr)}</p>
                 <button role="menuitem" onClick={() => { navigator.clipboard?.writeText(addr); setCopied(true); setTimeout(() => setCopied(false), 1400); }}>
                   {copied ? <Check size={16} /> : <Copy size={16} />} {copied ? "Copied" : "Copy address"}

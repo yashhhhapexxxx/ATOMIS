@@ -178,10 +178,6 @@ export default function Nav() {
               </div>
 
               <motion.div className="menu-foot" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, delay: 0.35 }}>
-                <span className="menu-net" title="Solana cluster this app reads from">
-                  <span className={`h-2 w-2 rounded-full ${chain.isSuccess ? "bg-up" : chain.isError ? "bg-down" : "bg-gold"}`} />
-                  {CLUSTER}
-                </span>
                 <Faucet />
                 <a href="https://github.com/yashhhhapexxxx/ATOMIS" target="_blank" rel="noreferrer" className="menu-ext">
                   <GithubLogo size={16} weight="regular" /> Source code <ArrowUpRight size={12} />
