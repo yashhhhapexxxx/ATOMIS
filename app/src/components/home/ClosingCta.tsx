@@ -1,4 +1,5 @@
 "use client";
+import { ArrowRight } from "@phosphor-icons/react";
 
 import Link from "next/link";
 import { useRef } from "react";
@@ -6,8 +7,8 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import styles from "./cta/ClosingCta.module.css";
 
 const LINES: { words: string[]; offset: number; accent?: boolean }[] = [
-  { words: ["Pick", "a", "city."], offset: 0 },
-  { words: ["We'll", "pay", "you", "its", "rent."], offset: 3, accent: true },
+  { words: ["Start", "with", "one", "city."], offset: 0 },
+  { words: ["Earn", "its", "rent", "while", "you", "hold."], offset: 4 },
 ];
 
 const FOCUS =
@@ -54,7 +55,7 @@ export default function ClosingCta() {
             href="/council"
             className={`rounded text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline sm:text-base ${FOCUS}`}
           >
-            Talk to the team →
+            Talk to the team <ArrowRight size={14} className="inline-block align-[-2px]" aria-hidden />
           </Link>
 
           <h2
@@ -92,10 +93,10 @@ export default function ClosingCta() {
 
           <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row">
             <Link
-              href="/perps"
-              className={`rounded-full bg-white px-7 py-3 text-sm font-medium text-[#1a0f0a] transition hover:bg-white/90 ${FOCUS}`}
+              href="/markets?m=MIAMI-HOME"
+              className={`rounded-full bg-white px-7 py-3 text-sm font-medium text-[var(--dark)] transition hover:bg-white/90 ${FOCUS}`}
             >
-              Start trading
+              Trade Miami Home
             </Link>
             <Link
               href="/shield"
@@ -104,9 +105,6 @@ export default function ClosingCta() {
               Hedge my home
             </Link>
           </div>
-          <p className="mt-5 text-xs uppercase tracking-[1.4px] text-white/60">
-            Private by design · owners are verified by an attestor · only a value range goes on-chain, never the home&apos;s price
-          </p>
         </div>
       </div>
     </section>

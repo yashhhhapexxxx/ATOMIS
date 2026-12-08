@@ -1,4 +1,5 @@
 "use client";
+import { ArrowLeft, ArrowRight } from "@phosphor-icons/react";
 // Trading terminal: market header, chart, ranked market list and trade panel on one screen.
 // The pool (LP vault) is the counterparty, so the column an order-book exchange uses for depth
 // lists every market instead, ranked by open interest (highest first).
@@ -40,7 +41,7 @@ function HeaderStat({ label, value, tone, title }: { label: string; value: strin
   return (
     <div className="min-w-[96px]" title={title}>
       <div className={`text-[11px] text-muted ${title ? "underline decoration-dotted underline-offset-2" : ""}`}>{label}</div>
-      <div className={`num text-sm font-semibold mt-0.5 ${tone === "up" ? "text-up" : tone === "down" ? "text-down" : ""}`}>{value}</div>
+      <div className={`num text-sm font-semibold mt-1 ${tone === "up" ? "text-up" : tone === "down" ? "text-down" : ""}`}>{value}</div>
     </div>
   );
 }
@@ -119,7 +120,7 @@ export default function MarketsTerminal() {
         <div className="flex items-center gap-3 pr-2">
           <MarketIcon t={t} size={40} />
           <div>
-            <Link href="/markets" className="text-[11px] text-muted hover:text-text">← All markets</Link>
+            <Link href="/markets" className="text-[11px] text-muted hover:text-text"><ArrowLeft size={14} className="inline-block align-[-2px]" aria-hidden /> All markets</Link>
             <div className="text-xl font-extrabold tracking-tight">{marketName(t)}</div>
             <div className="text-[11px] text-muted num">{t.id} · USDC perp</div>
           </div>
@@ -143,7 +144,7 @@ export default function MarketsTerminal() {
           <div className="flex border-b border-line text-sm">
             {(["chart", "about"] as const).map((v) => (
               <button key={v} onClick={() => setView(v)}
-                className={`px-4 py-2.5 border-b-2 -mb-px ${view === v ? "border-accent font-semibold" : "border-transparent text-muted hover:text-text"}`}>
+                className={`px-4 py-3 border-b-2 -mb-px ${view === v ? "border-accent font-semibold" : "border-transparent text-muted hover:text-text"}`}>
                 {v === "chart" ? "Chart" : "About this market"}
               </button>
             ))}
@@ -171,7 +172,7 @@ export default function MarketsTerminal() {
                   : `Longs earn the city's rent yield (${bps(t.yield_bps)}) minus the ${(cash / 100).toFixed(2)}% cash rate, paid as funding every period. Crowded sides pay a skew premium.`}{" "}
                 Your counterparty is the LP vault, so there is no order book and no spread to cross.
               </p>
-              <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 num">
+              <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-2 num">
                 <dt className="text-muted">Latest print</dt><dd>{fmtLevel(t)} ({t.as_of})</dd>
                 <dt className="text-muted">Month on month</dt><dd>{pct(t.mom_pct)}</dd>
                 <dt className="text-muted">Oracle round</dt><dd>{feed?.round ?? "–"}</dd>
@@ -190,22 +191,22 @@ export default function MarketsTerminal() {
           <div className="flex text-sm border-b border-line">
             {(group === "other" ? (["other"] as const) : (["home", "rent"] as const)).map((k) => (
               <button key={k} onClick={() => setTab(k)}
-                className={`flex-1 py-2.5 border-b-2 -mb-px ${tab === k ? "border-accent font-semibold" : "border-transparent text-muted hover:text-text"}`}>
+                className={`flex-1 py-3 border-b-2 -mb-px ${tab === k ? "border-accent font-semibold" : "border-transparent text-muted hover:text-text"}`}>
                 {k === "home" ? "Homes" : k === "rent" ? "Rents" : "All real-world"}
               </button>
             ))}
           </div>
           <div className="p-2 border-b border-line">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search city…" aria-label="Search markets"
-              className="w-full bg-bg border border-line rounded-lg px-3 py-1.5 text-sm" />
+              className="w-full bg-bg border border-line rounded-lg px-3 py-2 text-sm" />
           </div>
-          <div className="grid grid-cols-[22px_1fr_auto] gap-2 px-3 py-1.5 text-[11px] text-muted"><span>#</span><span>Market</span><span className="text-right">OI · 1y</span></div>
+          <div className="grid grid-cols-[22px_1fr_auto] gap-2 px-3 py-2 text-[11px] text-muted"><span>#</span><span>Market</span><span className="text-right">OI · 1y</span></div>
           <ol className="overflow-y-auto flex-1 lg:max-h-[440px]">
             {ranked.map(({ t: x, live: lm }, i) => (
               <li key={x.id}>
                 <button onClick={() => select(x.id)}
                   className={`market-row w-full grid grid-cols-[22px_1fr_auto] gap-2 px-3 py-2 text-left text-sm ${x.id === t.id ? "bg-panel-2" : ""}`}>
-                  <span className="text-muted num text-xs pt-0.5">{i + 1}</span>
+                  <span className="text-muted num text-xs pt-1">{i + 1}</span>
                   <span className="min-w-0 flex items-center gap-2">
                     <MarketIcon t={x} size={22} />
                     <span className="min-w-0">
@@ -250,7 +251,7 @@ export default function MarketsTerminal() {
         <section className="space-y-2">
           <div className="flex items-baseline justify-between">
             <h2 className="font-bold">Predict {isOther(t) ? marketName(t) : city.replace(/,.*$/, "")}&apos;s next print</h2>
-            <Link href="/events" className="text-sm text-accent hover:underline">All predictions →</Link>
+            <Link href="/events" className="text-sm text-accent hover:underline">All predictions <ArrowRight size={14} className="inline-block align-[-2px]" aria-hidden /></Link>
           </div>
           {pmMarkets.length === 0 ? <p className="text-sm text-muted">No open prediction markets on this feed yet.</p>
             : <div className="grid sm:grid-cols-2 gap-3">{pmMarkets.map((m) => <PmCard key={m.key} m={m} city={city} unit={t.unit} />)}</div>}

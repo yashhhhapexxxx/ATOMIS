@@ -1,4 +1,4 @@
-.stage { position: relative; height: 220px; border-radius: 16px; background: radial-gradient(120% 90% at 50% 20%, #fbfbfb 0%, #f3f3f3 55%, #ececec 100%); overflow: hidden; box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px #00000008; }
+.stage { position: relative; height: 220px; border-radius: 16px; background: radial-gradient(120% 90% at 50% 20%, var(--bg) 0%, var(--surface-sunk) 55%, var(--line) 100%); overflow: hidden; box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px #00000008; }
 .float { position: absolute; inset: 0; display: grid; place-items: center; animation: float 6s ease-in-out infinite; will-change: transform; }
 .shadow { position: absolute; left: 50%; bottom: 26px; width: 160px; height: 18px; margin-left: -80px; border-radius: 50%; background: radial-gradient(closest-side, #0000002a, transparent); filter: blur(4px); animation: shadow 6s ease-in-out infinite; }
 @keyframes float { 0%,100% { transform: translateY(-8px); } 50% { transform: translateY(8px); } }
@@ -7,29 +7,29 @@
 /* Plates */
 .fan { position: relative; width: 200px; height: 150px; transform: perspective(700px) rotateX(48deg) rotateZ(-28deg); transform-style: preserve-3d; }
 .plate { position: absolute; left: 30px; top: 20px; width: 140px; height: 96px; border-radius: 14px; transform-origin: 20% 90%;
-  background: linear-gradient(135deg, #ffffff 0%, #e4e4e4 35%, #c9c9c9 60%, #f2f2f2 100%);
-  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 #a9a9a9, 0 6px 0 #b8b8b8, 0 14px 22px #00000024; }
-.plateGold { background: linear-gradient(135deg, #f6e9cf 0%, #d6b67f 35%, #af8e5b 62%, #ead3a6 100%);
-  box-shadow: inset 0 1px 0 #fff8e8, inset 0 -2px 0 #8a6a38, 0 6px 0 #9a7a48, 0 16px 26px #af8e5b4d; }
-.plateLabel { position: absolute; left: 14px; bottom: 12px; font-size: 9px; font-weight: 700; letter-spacing: 1.6px; color: #6f5328; }
-.plateChip { position: absolute; right: 14px; top: 14px; width: 18px; height: 14px; border-radius: 4px; background: linear-gradient(135deg,#fff3da,#c9a46a); box-shadow: inset 0 0 0 1px #8a6a3855; }
+  background: linear-gradient(135deg, #ffffff 0%, var(--line) 35%, var(--text-3) 60%, var(--surface-sunk) 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 var(--text-3), 0 6px 0 var(--text-3), 0 14px 22px #00000024; }
+.plateGold { background: linear-gradient(135deg, var(--brass-tint) 0%, var(--brass-on-dark) 35%, var(--brass) 62%, var(--brass-on-dark) 100%);
+  box-shadow: inset 0 1px 0 var(--brass-tint), inset 0 -2px 0 var(--brass-text), 0 6px 0 var(--brass-text), 0 16px 26px color-mix(in srgb, var(--brass) 30%, transparent); }
+.plateLabel { position: absolute; left: 14px; bottom: 12px; font-size: 9px; font-weight: 700; letter-spacing: 1.6px; color: var(--brass-text); }
+.plateChip { position: absolute; right: 14px; top: 14px; width: 18px; height: 14px; border-radius: 4px; background: linear-gradient(135deg,var(--brass-tint),var(--brass-on-dark)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brass-text) 33%, transparent); }
 
 /* Cubes */
 .cubes { position: relative; width: 180px; height: 170px; }
 .cube { position: absolute; width: 64px; height: 64px; transform-style: preserve-3d; }
 .face { position: absolute; inset: 0; border: 1px solid #ffffff99; backdrop-filter: blur(2px); }
-.top { transform: translateY(-18px) skewX(-40deg) scaleY(0.56) translateX(15px); transform-origin: bottom; background: linear-gradient(135deg, #fff6e2cc, #e7cfa2b3); }
-.front { background: linear-gradient(160deg, #f3dfb8b3 0%, #c9a46a99 60%, #af8e5bb3 100%); box-shadow: inset 0 1px 0 #ffffffcc, inset 0 0 18px #ffffff55; }
-.side { left: 64px; width: 30px; transform: skewY(-50deg); transform-origin: left; background: linear-gradient(180deg, #b8955fb3, #8a6a38b3); }
-.glow { position: absolute; left: 50%; top: 50%; width: 170px; height: 170px; margin: -85px 0 0 -85px; border-radius: 50%; background: radial-gradient(closest-side, #e9cf9c66, transparent); filter: blur(6px); }
+.top { transform: translateY(-18px) skewX(-40deg) scaleY(0.56) translateX(15px); transform-origin: bottom; background: linear-gradient(135deg, color-mix(in srgb, var(--brass-tint) 80%, transparent), color-mix(in srgb, var(--brass-on-dark) 70%, transparent)); }
+.front { background: linear-gradient(160deg, color-mix(in srgb, var(--brass-on-dark) 70%, transparent) 0%, color-mix(in srgb, var(--brass-on-dark) 60%, transparent) 60%, color-mix(in srgb, var(--brass) 70%, transparent) 100%); box-shadow: inset 0 1px 0 #ffffffcc, inset 0 0 18px #ffffff55; }
+.side { left: 64px; width: 30px; transform: skewY(-50deg); transform-origin: left; background: linear-gradient(180deg, color-mix(in srgb, var(--brass) 70%, transparent), color-mix(in srgb, var(--brass-text) 70%, transparent)); }
+.glow { position: absolute; left: 50%; top: 50%; width: 170px; height: 170px; margin: -85px 0 0 -85px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--brass-on-dark) 40%, transparent), transparent); filter: blur(6px); }
 
 /* Coins */
 .coins { position: relative; width: 220px; height: 140px; }
 .coin { position: absolute; width: 58px; height: 22px; border-radius: 50%;
-  background: radial-gradient(60% 70% at 40% 35%, #ffffff 0%, #e2e2e2 45%, #b9b9b9 100%);
-  box-shadow: inset 0 0 0 2px #f7f7f7, inset 0 0 0 3.5px #a8a8a8, 0 5px 0 #a3a3a3, 0 6px 0 #8f8f8f, 0 12px 16px #00000026; }
-.coinGold { background: radial-gradient(60% 70% at 40% 35%, #fff6df 0%, #dcbb84 45%, #a9874f 100%);
-  box-shadow: inset 0 0 0 2px #f7e5c0, inset 0 0 0 3.5px #8a6a38, 0 5px 0 #8f6e3c, 0 6px 0 #6f5328, 0 14px 20px #af8e5b55; }
+  background: radial-gradient(60% 70% at 40% 35%, #ffffff 0%, var(--line) 45%, var(--text-3) 100%);
+  box-shadow: inset 0 0 0 2px var(--surface-sunk), inset 0 0 0 3.5px var(--text-3), 0 5px 0 var(--text-3), 0 6px 0 var(--text-3), 0 12px 16px #00000026; }
+.coinGold { background: radial-gradient(60% 70% at 40% 35%, var(--brass-tint) 0%, var(--brass-on-dark) 45%, var(--brass) 100%);
+  box-shadow: inset 0 0 0 2px var(--brass-tint), inset 0 0 0 3.5px var(--brass-text), 0 5px 0 var(--brass-text), 0 6px 0 var(--brass-text), 0 14px 20px color-mix(in srgb, var(--brass) 33%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
   .float, .shadow { animation: none; }

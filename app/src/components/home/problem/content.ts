@@ -23,7 +23,3 @@ export const STEPS = [
     data: "CME HOUSING FUTURES OI PEAKED AT $109M (2007) · MERCED −70% IN 2006–09",
   },
 ] as const;
-
-export const EASE = [0.25, 0.8, 0.25, 1] as const;
-export const NUM_GRADIENT = "linear-gradient(135deg,#e0b45c 0%,#af8e5b 55%,#f6b8a0 100%)";
-export const BAR_GRADIENT = "linear-gradient(180deg,#e0b45c 0%,#af8e5b 100%)";

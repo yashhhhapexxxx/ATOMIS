@@ -12,8 +12,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { HistPoint } from "@/lib/data";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const UP = "var(--up, #17865b)";
-const DOWN = "var(--down, #cb4e4e)";
+const UP = "var(--up, var(--up))";
+const DOWN = "var(--down, var(--down))";
 const INK = (pct: number) => `color-mix(in srgb, var(--text) ${pct}%, transparent)`;
 
 interface Candle { o: number; h: number; l: number; c: number; t: number }
@@ -125,31 +125,31 @@ export default function CandleChart({ data, symbol, exchange = null, priceFmt, a
       <div className="flex shrink-0 flex-wrap items-end justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-[0.1em] text-muted">{symbol}</span>
-            {exchange && <span className="text-[10px] uppercase tracking-[0.1em] text-muted/60">· {exchange}</span>}
+            <span className="text-[10px] tracking-[0.1em] text-muted">{symbol}</span>
+            {exchange && <span className="text-[10px] tracking-[0.1em] text-muted/60">· {exchange}</span>}
           </div>
-          <div className="mt-1.5 flex items-baseline gap-2">
+          <div className="mt-2 flex items-baseline gap-2">
             <span className="num text-2xl font-semibold leading-none">{priceFmt(view[vn - 1].c)}</span>
             <span className="num text-xs" style={{ color: totalUp ? UP : DOWN }}>{totalUp ? "+" : "−"}{Math.abs(totalPct).toFixed(2)}%</span>
             <span className="text-[11px] text-muted">over {vn} months</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-0.5 rounded-full border border-line p-0.5">
+          <div className="flex items-center gap-1 rounded-full border border-line p-1">
             {(["candles", "line"] as const).map((k) => (
               <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}
-                className={`rounded-full px-2.5 py-1 text-[11px] ${kind === k ? "bg-panel-2 text-text" : "text-muted hover:text-text"}`}>
+                className={`rounded-full px-3 py-1 text-[11px] ${kind === k ? "bg-panel-2 text-text" : "text-muted hover:text-text"}`}>
                 {k === "candles" ? "Candles" : "Line"}
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-0.5 rounded-full border border-line p-0.5">
+          <div className="flex items-center gap-1 rounded-full border border-line p-1">
             {TIMEFRAMES.map((tf) => {
               const on = tf === timeframe;
               return (
                 <button key={tf} type="button" aria-pressed={on}
                   onClick={() => { setTimeframe(tf); setVisible(TF_COUNT[tf]); setHover(null); setYScale(1); }}
-                  className={`relative rounded-full px-2.5 py-1 text-[11px] tracking-[0.06em] transition-colors ${on ? "text-text" : "text-muted hover:text-text"}`}>
+                  className={`relative rounded-full px-3 py-1 text-[11px] tracking-[0.06em] transition-colors ${on ? "text-text" : "text-muted hover:text-text"}`}>
                   {on && (
                     <motion.span layoutId={`cc-tf-${symbol}`} className="absolute inset-0 rounded-full bg-panel-2"
                       transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 38 }} />
@@ -221,10 +221,10 @@ export default function CandleChart({ data, symbol, exchange = null, priceFmt, a
 
         {hover !== null && (
           <div role="status"
-            className="card pointer-events-none absolute top-1 z-10 min-w-[150px] px-3 py-2.5"
+            className="card pointer-events-none absolute top-1 z-10 min-w-[150px] px-3 py-3"
             style={{ left: `${(xMid(hover) / VW) * 100}%`, transform: tipLeft ? "translateX(calc(-100% - 12px))" : "translateX(12px)" }}>
             <div className="text-[10px] text-muted">{fmtStamp(active.t)} print</div>
-            <div className="mt-1.5 flex flex-col gap-1">
+            <div className="mt-2 flex flex-col gap-1">
               {([["Previous", active.o], ["This print", active.c]] as const).map(([label, v]) => (
                 <div key={label} className="flex items-center justify-between gap-4">
                   <span className="text-[10px] text-muted">{label}</span>

@@ -14,8 +14,8 @@ const BY_ID: Record<string, { g: Glyph; c: string }> = {
   "US-AIRFARE": { g: "plane", c: "#0284c7" },
   "US-POWER": { g: "bolt", c: "#eab308" },
   "US-STARTS": { g: "crane", c: "#ea580c" },
-  "US-DINING": { g: "fork", c: "#dc2626" },
-  "US-EATOUT": { g: "cup", c: "#be123c" },
+  "US-DINING": { g: "fork", c: "var(--down)" },
+  "US-EATOUT": { g: "cup", c: "var(--predict)" },
   "US-HOME": { g: "flag", c: "#1d4ed8" },
 };
 

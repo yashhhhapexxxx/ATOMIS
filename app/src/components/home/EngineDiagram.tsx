@@ -5,18 +5,18 @@ import { animate, motion, useInView, useReducedMotion } from "framer-motion";
 import s from "./engine/engine.module.css";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const GOLD = "#af8e5b";
+const GOLD = "var(--brass)";
 
 function RentStrip() {
   return (
     <svg viewBox="0 0 240 64" aria-hidden="true">
       <rect x="20" y="20" width="62" height="24" rx="12" fill="rgba(255,255,255,.06)" stroke={GOLD} />
-      <text x="51" y="36" textAnchor="middle" fontSize="10" fill="#e4c999" letterSpacing="1.4">SHORT</text>
+      <text x="51" y="36" textAnchor="middle" fontSize="10" fill="var(--brass-on-dark)" letterSpacing="1.4">SHORT</text>
       <rect x="158" y="20" width="62" height="24" rx="12" fill={GOLD} />
-      <text x="189" y="36" textAnchor="middle" fontSize="10" fill="#1a120b" letterSpacing="1.4" fontWeight="600">LONG</text>
-      <line x1="88" y1="32" x2="150" y2="32" stroke="#e4c999" className={s.flow} />
-      <path d="M146 28l6 4-6 4" fill="none" stroke="#e4c999" />
-      <text x="119" y="24" textAnchor="middle" fontSize="9" fill="#e4c999">+ rent</text>
+      <text x="189" y="36" textAnchor="middle" fontSize="10" fill="var(--dark)" letterSpacing="1.4" fontWeight="600">LONG</text>
+      <line x1="88" y1="32" x2="150" y2="32" stroke="var(--brass-on-dark)" className={s.flow} />
+      <path d="M146 28l6 4-6 4" fill="none" stroke="var(--brass-on-dark)" />
+      <text x="119" y="24" textAnchor="middle" fontSize="9" fill="var(--brass-on-dark)">+ rent</text>
     </svg>
   );
 }
@@ -24,8 +24,8 @@ function RentStrip() {
 function SkewStrip() {
   return (
     <svg viewBox="0 0 240 64" aria-hidden="true">
-      <text x="24" y="22" fontSize="9" fill="#e4c999" letterSpacing="1.2">CROWDED 70% · PAYS</text>
-      <text x="216" y="22" textAnchor="end" fontSize="9" fill="#bfb3a3" letterSpacing="1.2">FEE 0</text>
+      <text x="24" y="22" fontSize="9" fill="var(--brass-on-dark)" letterSpacing="1.2">CROWDED 70% · PAYS</text>
+      <text x="216" y="22" textAnchor="end" fontSize="9" fill="var(--text-2)" letterSpacing="1.2">FEE 0</text>
       <rect x="24" y="30" width="192" height="8" rx="4" fill="rgba(255,255,255,.1)" />
       <rect x="24" y="30" width="134" height="8" rx="4" fill={GOLD} />
       <line x1="158" y1="26" x2="158" y2="42" stroke="#fff" strokeOpacity=".7" />
@@ -45,8 +45,8 @@ function HexStrip() {
       {nodes.map(([x, y], i) => (
         <polygon key={i} points={hex(x, y)} fill={i === 2 ? GOLD : "rgba(255,255,255,.05)"} stroke={GOLD} strokeOpacity={0.8} />
       ))}
-      <text x="30" y="36" fontSize="9" fill="#e4c999" letterSpacing="1.2">YES</text>
-      <text x="190" y="36" fontSize="9" fill="#bfb3a3" letterSpacing="1.2">NO</text>
+      <text x="30" y="36" fontSize="9" fill="var(--brass-on-dark)" letterSpacing="1.2">YES</text>
+      <text x="190" y="36" fontSize="9" fill="var(--text-2)" letterSpacing="1.2">NO</text>
     </svg>
   );
 }
@@ -112,7 +112,7 @@ export default function EngineDiagram() {
             <motion.div className={s.tile} initial={false}
               animate={on && !reduce ? { scale: [1, 1.06, 1] } : {}} transition={{ duration: 1.2, delay: 0.6, ease: EASE }}>
               <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
-                <defs><linearGradient id="eg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#d9d9d9" /><stop offset="1" stopColor={GOLD} /></linearGradient></defs>
+                <defs><linearGradient id="eg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="var(--line)" /><stop offset="1" stopColor={GOLD} /></linearGradient></defs>
                 <path d="M8 28 L28 10 L48 28 V46 H8 Z" fill="none" stroke="url(#eg-g)" strokeWidth="3" strokeLinejoin="round" />
                 <path d="M20 36 h16 M28 28 v16" stroke="url(#eg-g)" strokeWidth="3" strokeLinecap="round" />
               </svg>

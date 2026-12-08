@@ -1,4 +1,5 @@
 "use client";
+import { ArrowUpRight } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { bps, pct, usd } from "@/lib/data";
@@ -52,7 +53,7 @@ export default function Numbers() {
         <div className="card p-4">
           <h2 className="font-bold mb-1">What longs earn: rent yield across {s.metros} cities</h2>
           <p className="text-xs text-muted mb-3">Gross yield = Zillow rent × 12 ÷ Zillow home value. Net carry to longs = yield − {bps(s.usdc_rate_bps)} USDC rate.</p>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             {s.yield_buckets.map((b) => (
               <div key={b.label} className="flex items-center gap-2 text-sm num">
                 <span className="w-16 text-muted">{b.label}</span>
@@ -102,7 +103,7 @@ export default function Numbers() {
           <table className="w-full text-sm num">
             <thead className="text-xs text-muted"><tr className="[&>th]:text-left [&>th]:font-normal [&>th]:py-1"><th>City</th><th>Peak</th><th>Trough</th><th>Fall</th></tr></thead>
             <tbody>{s.drawdowns_worst.map((d) => (
-              <tr key={d.id} className="border-t border-line [&>td]:py-1.5">
+              <tr key={d.id} className="border-t border-line [&>td]:py-2">
                 <td><Link className="hover:text-accent" href={`/markets?m=${encodeURIComponent(d.id)}`}>{d.name}</Link></td>
                 <td>{d.peak.slice(0, 7)} · {usd(d.peak_v)}</td><td>{d.trough.slice(0, 7)} · {usd(d.trough_v)}</td>
                 <td className="text-down">{pct(d.dd_pct, 1)}</td>
@@ -118,7 +119,7 @@ export default function Numbers() {
           <tbody>{LESSONS.map((l) => (
             <tr key={l.who + l.what} className="border-t border-line align-top [&>td]:py-2 [&>td]:pr-3">
               <td className="font-semibold w-56">{l.who}</td>
-              <td className="text-muted">{l.what} {l.src && <a href={l.src} target="_blank" rel="noreferrer" className="text-accent text-xs">source ↗</a>}</td>
+              <td className="text-muted">{l.what} {l.src && <a href={l.src} target="_blank" rel="noreferrer" className="text-accent text-xs">source <ArrowUpRight size={12} className="inline-block align-[-2px]" aria-hidden /></a>}</td>
               <td className="text-up">{l.fix}</td>
             </tr>))}
           </tbody>
@@ -133,7 +134,7 @@ function Table({ title, rows, col }: { title: string; rows: Row[]; col: (r: Row)
     <div className="card p-4">
       <h3 className="font-bold mb-2">{title}</h3>
       <table className="w-full text-sm num"><tbody>{rows.map((r) => (
-        <tr key={r.id} className="border-t border-line [&>td]:py-1.5">
+        <tr key={r.id} className="border-t border-line [&>td]:py-2">
           <td><Link className="hover:text-accent" href={`/markets?m=${encodeURIComponent(r.id)}`}>{r.name}</Link></td>
           <td className="text-right text-muted">{usd(r.level)}</td>
           <td className="text-right">{col(r)}</td>

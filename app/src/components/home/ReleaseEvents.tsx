@@ -9,8 +9,8 @@ const NeuroNoise = dynamic(
   { ssr: false },
 );
 
-const BACK = "#0d0806";
-const MID = "#c9893a";
+const BACK = "#141B26"; // shader needs literal colours: ink
+const MID = "#B5832A"; // brass
 const FRONT = "#ffd3a8";
 const GOLD_BORDER = "rgba(255,196,170,0.18)";
 
@@ -65,11 +65,11 @@ function MarketCard({ text, delay, show, reduce }: { text: string; delay: number
       initial={reduce ? false : { opacity: 0, y: 10, scale: 0.96 }}
       animate={show || reduce ? { opacity: 1, y: 0, scale: 1 } : undefined}
       transition={{ delay, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="rounded-xl bg-white/5 px-3 py-2.5 backdrop-blur-md"
+      className="rounded-xl bg-surface/5 px-3 py-3 backdrop-blur-md"
       style={{ border: `1px solid ${GOLD_BORDER}` }}
     >
       <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="font-mono text-[9px] uppercase tracking-widest text-white/40">Example</span>
+        <span className="font-mono text-[9px] text-white/40">Example</span>
         <span className="font-mono text-[11px] tabular-nums" style={{ color: FRONT }}>
           YES {price}¢
         </span>
@@ -87,11 +87,11 @@ function Timeline({ reduce }: { reduce: boolean }) {
   return (
     <div ref={ref} className="relative mt-12 md:mt-16">
       {/* rail: vertical on mobile, horizontal on md+ */}
-      <div aria-hidden className="absolute left-[7px] top-2 bottom-2 w-px bg-white/10 md:left-0 md:right-0 md:top-[7px] md:bottom-auto md:h-px md:w-auto" />
+      <div aria-hidden className="absolute left-[7px] top-2 bottom-2 w-px bg-surface/10 md:left-0 md:right-0 md:top-[7px] md:bottom-auto md:h-px md:w-auto" />
       <motion.div
         aria-hidden
         className="absolute left-[7px] top-2 hidden h-px origin-left md:left-0 md:right-0 md:top-[7px] md:block"
-        style={{ background: "linear-gradient(90deg, #e0b45c, #f6b8a0)" }}
+        style={{ background: "linear-gradient(90deg, var(--brass-on-dark), var(--down-on-dark))" }}
         initial={reduce ? false : { scaleX: 0 }}
         animate={inView || reduce ? { scaleX: 1 } : undefined}
         transition={{ duration: step * NODES.length, ease: "linear" }}
@@ -132,7 +132,7 @@ function Timeline({ reduce }: { reduce: boolean }) {
                   transition={{ delay: d, duration: 1.8, repeat: Infinity, ease: "easeOut" }}
                 />
               )}
-              <p className="font-mono text-[11px] uppercase tracking-widest" style={{ color: n.next ? FRONT : "rgba(255,255,255,0.85)" }}>
+              <p className="font-mono text-[11px]" style={{ color: n.next ? FRONT : "rgba(255,255,255,0.85)" }}>
                 {n.label} <span className="text-white/40">· {n.cadence}</span>
               </p>
               <div className="mt-3 flex flex-col gap-2">
@@ -183,12 +183,12 @@ export default function ReleaseEvents() {
           />
         )}
 
-        <p className="font-mono text-[11px] uppercase tracking-widest" style={{ color: FRONT }}>
+        <p className="font-mono text-[11px]" style={{ color: FRONT }}>
           Every data release is an event
         </p>
         <h2 id="release-events-title" className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight md:text-4xl lg:text-5xl">
           Monthly data.{" "}
-          <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, #e0b45c, #f6b8a0)" }}>
+          <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--brass-on-dark), var(--down-on-dark))" }}>
             Action every day.
           </span>
         </h2>
@@ -203,18 +203,13 @@ export default function ReleaseEvents() {
           {STATS.map((s) => (
             <div key={s.label} className="flex flex-col gap-2 border-l border-white/10 px-4 pt-8 pb-4 md:px-6">
               <dt className="order-2 text-sm leading-snug text-white/60">{s.label}</dt>
-              <dd className="order-1 text-4xl font-semibold tracking-tight tabular-nums md:text-5xl lg:text-6xl" style={{ color: "#fff8e6" }}>
+              <dd className="order-1 text-4xl font-semibold tracking-tight tabular-nums md:text-5xl lg:text-6xl" style={{ color: "var(--brass-tint)" }}>
                 <CountUp stat={s} run={statsInView} reduce={reduce} />
               </dd>
-              <dd className="order-3 font-mono text-[10px] uppercase leading-relaxed tracking-wider text-white/35">{s.detail}</dd>
+              <dd className="order-3 font-mono text-[10px] leading-relaxed text-white/35">{s.detail}</dd>
             </div>
           ))}
         </dl>
-
-        <p className="mt-10 font-mono text-[10px] uppercase leading-relaxed tracking-widest text-white/40">
-          Housing prices are forecastable: one-year R² ≈ 0.5 (Case &amp; Shiller 1989) · Polymarket and Kalshi already list
-          housing markets · Brier-scored forecasts, duels and parlays on every print
-        </p>
       </section>
     </div>
   );

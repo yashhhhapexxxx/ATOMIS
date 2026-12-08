@@ -5,8 +5,8 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const MAX = 10;
-const GOLD = "linear-gradient(90deg, #d9d9d9 0%, #af8e5b 100%)";
-const GREY = "#c9cbc6";
+const GOLD = "linear-gradient(90deg, var(--line) 0%, var(--brass) 100%)";
+const GREY = "var(--line)";
 
 type Row = { name: string; value: number; tag?: string; caption?: string; winner?: boolean; icon: "blocks" | "bond" | "bank" | "chart" };
 
@@ -26,16 +26,16 @@ const HIST = [
   { label: "8%+", n: 8 },
 ];
 
-const micro = "text-[11px] font-semibold uppercase tracking-[1.4px] text-muted";
+const micro = "text-[11px] font-semibold tracking-[1.4px] text-muted";
 
 function Icon({ kind, gold }: { kind: Row["icon"]; gold?: boolean }) {
-  const stroke = gold ? "#8a6a38" : "#17211d";
+  const stroke = gold ? "var(--brass-text)" : "var(--text)";
   const p = { fill: "none", stroke, strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
     <span
       aria-hidden
       className="grid h-11 w-11 shrink-0 place-items-center rounded-xl"
-      style={{ background: gold ? "linear-gradient(135deg,#f4efe6,#e6d6bb)" : "#f1f1ef" }}
+      style={{ background: gold ? "linear-gradient(135deg,var(--surface-sunk),var(--line))" : "var(--surface-sunk)" }}
     >
       <svg width="22" height="22" viewBox="0 0 24 24">
         {kind === "blocks" && (<><path {...p} d="M3 21h18M5 21V10l4-3v14M9 21V5l6-2v18M15 21V9l4 2v10" /><path {...p} d="M12 8h.01M12 12h.01M12 16h.01" /></>)}
@@ -53,7 +53,7 @@ function Bar({ value, winner, index, show, reduce }: { value: number; winner?: b
     <div
       role="img"
       aria-label={`${value}% yield on a 0 to ${MAX}% scale`}
-      className="relative h-[6px] w-full overflow-hidden rounded-full bg-[#ececea]"
+      className="relative h-[6px] w-full overflow-hidden rounded-full bg-[var(--line)]"
     >
       <motion.div
         className="absolute inset-y-0 left-0 rounded-full"
@@ -73,11 +73,11 @@ export default function YieldCompare() {
   const histMax = Math.max(...HIST.map((h) => h.n));
 
   return (
-    <section aria-labelledby="yield-compare-title" className="w-full bg-[#f7f7f5] py-24 md:py-36 text-text">
+    <section aria-labelledby="yield-compare-title" className="w-full bg-[var(--surface-sunk)] py-24 md:py-36 text-text">
       <div className="mx-auto max-w-[1180px] px-5 md:px-8">
         <div className="grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-end">
           <div>
-            <span className="inline-flex items-center rounded-full border border-line bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[1.4px] text-text">
+            <span className="inline-flex items-center rounded-full border border-line bg-surface px-4 py-2 text-[11px] font-semibold tracking-[1.4px] text-text">
               Atomis vs price-only
             </span>
             <h2 id="yield-compare-title" className="mt-6 text-[clamp(2.4rem,5.6vw,4.6rem)] font-light leading-[1.02] tracking-[-0.035em]">
@@ -95,8 +95,8 @@ export default function YieldCompare() {
           {ROWS.map((r, i) => (
             <div
               key={r.name}
-              className="grid grid-cols-1 items-center gap-4 rounded-[20px] bg-white px-5 py-5 md:grid-cols-[minmax(260px,1.1fr)_2fr_auto] md:gap-8 md:px-7 md:py-6"
-              style={{ boxShadow: r.winner ? "0 10px 40px #af8e5b1f, inset 0 0 0 1px #e8dcc8" : "0 1px 0 #00000008" }}
+              className="grid grid-cols-1 items-center gap-4 rounded-[20px] bg-surface px-5 py-5 md:grid-cols-[minmax(260px,1.1fr)_2fr_auto] md:gap-8 md:px-7 md:py-6"
+              style={{ boxShadow: r.winner ? "0 10px 40px color-mix(in srgb, var(--brass) 12%, transparent), inset 0 0 0 1px var(--line)" : "0 1px 0 #00000008" }}
             >
               <div className="flex items-center gap-4">
                 <Icon kind={r.icon} gold={r.winner} />
@@ -104,7 +104,7 @@ export default function YieldCompare() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[16px] font-medium">{r.name}</span>
                     {r.tag && (
-                      <span className="rounded-full bg-[#f3ece0] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[1.2px] text-[#8a6a38]">
+                      <span className="rounded-full bg-[var(--surface-sunk)] px-2 py-1 text-[10px] font-semibold tracking-[1.2px] text-[var(--brass-text)]">
                         {r.tag}
                       </span>
                     )}
@@ -116,7 +116,7 @@ export default function YieldCompare() {
                 <Bar value={r.value} winner={r.winner} index={i} show={inView} reduce={reduce} />
                 <span
                   className="num min-w-[4.5ch] text-right text-[clamp(1.6rem,3vw,2.4rem)] font-light tracking-[-0.03em]"
-                  style={{ color: r.winner ? "#8a6a38" : undefined }}
+                  style={{ color: r.winner ? "var(--brass-text)" : undefined }}
                 >
                   {r.value === 0 ? "0%" : `${r.value}%`}
                 </span>
@@ -126,22 +126,22 @@ export default function YieldCompare() {
         </div>
 
         <div className="mt-8 grid gap-3 md:grid-cols-3">
-          <div className="rounded-[20px] bg-white p-6">
+          <div className="rounded-[20px] bg-surface p-6">
             <div className={micro}>Top city</div>
             <div className="num mt-4 text-[2.4rem] font-light leading-none tracking-[-0.03em]">9.73%</div>
             <p className="mt-3 text-[13px] text-muted">Binghamton, NY gross rent yield</p>
           </div>
-          <div className="rounded-[20px] bg-white p-6">
+          <div className="rounded-[20px] bg-surface p-6">
             <div className={micro}>Beat treasuries</div>
             <div className="num mt-4 text-[2.4rem] font-light leading-none tracking-[-0.03em]">
               193 <span className="text-muted">/ 201</span>
             </div>
             <p className="mt-3 text-[13px] text-muted">markets yield more than 3.80%</p>
           </div>
-          <div className="rounded-[20px] bg-white p-6">
+          <div className="rounded-[20px] bg-surface p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className={micro}>Backtest 2015–26</div>
-              <span className="rounded-full border border-line px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[1.2px] text-muted">
+              <span className="rounded-full border border-line px-2 py-1 text-[9.5px] font-semibold tracking-[1.2px] text-muted">
                 Backtest · not guaranteed
               </span>
             </div>
@@ -152,17 +152,17 @@ export default function YieldCompare() {
           </div>
         </div>
 
-        <figure className="mt-3 rounded-[20px] bg-white p-6">
+        <figure className="mt-3 rounded-[20px] bg-surface p-6">
           <figcaption className={micro}>Rent yield across 200 cities</figcaption>
           <div className="mt-5 flex h-24 items-end gap-2 md:gap-3">
             {HIST.map((h, i) => (
-              <div key={h.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+              <div key={h.label} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
                 <span className="num text-[11px] text-muted">{h.n}</span>
                 <motion.div
                   role="img"
                   aria-label={`${h.n} cities with ${h.label} rent yield`}
                   className="w-full rounded-t-md"
-                  style={{ height: `${(h.n / histMax) * 70}%`, background: h.label === "5–6%" ? GOLD : "#e3e3e0", transformOrigin: "bottom" }}
+                  style={{ height: `${(h.n / histMax) * 70}%`, background: h.label === "5–6%" ? GOLD : "var(--line)", transformOrigin: "bottom" }}
                   initial={reduce ? false : { scaleY: 0 }}
                   whileInView={{ scaleY: 1 }}
                   viewport={{ once: true, amount: 0.5 }}
@@ -174,8 +174,8 @@ export default function YieldCompare() {
           </div>
         </figure>
 
-        <p className="mt-8 text-[10.5px] font-medium uppercase leading-relaxed tracking-[1.2px] text-muted">
-          Rent yield: Zillow ZORI × 12 ÷ ZHVI, Oct 2026 · Treasuries 3.3% · Bank savings: national average · Backtest: real Zillow history, 93.6% of 25,995 rolling 12-month windows profitable · Past results do not predict future returns
+        <p className="mt-8 text-[10.5px] font-medium leading-relaxed tracking-[1.2px] text-muted">
+          Sources: Zillow ZORI and ZHVI, Oct 2026. Past results do not predict future returns.
         </p>
       </div>
     </section>

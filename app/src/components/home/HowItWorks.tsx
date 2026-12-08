@@ -103,13 +103,13 @@ export default function HowItWorks() {
   const on = lit || reduce;
 
   return (
-    <section aria-labelledby="how-title" className="w-full bg-[#f7f7f7] py-24 text-text md:py-36">
+    <section aria-labelledby="how-title" className="w-full bg-[var(--surface-sunk)] py-24 text-text md:py-36">
       <div className="mx-auto max-w-[1180px] px-5 text-center md:px-8">
-        <span className="inline-flex items-center rounded-full border border-line bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[1.4px]">
+        <span className="inline-flex items-center rounded-full border border-line bg-surface px-4 py-2 text-[11px] font-semibold tracking-[1.4px]">
           How it works
         </span>
         <h2 id="how-title" className="mt-6 text-[clamp(2.4rem,5.6vw,4.6rem)] font-light leading-[1.02] tracking-[-0.035em]">
-          Pick a city. <span className="text-[#9a9a9a]">Earn twice.</span>
+          Pick a city. <span className="text-[var(--text-3)]">Earn twice.</span>
         </h2>
         <p className="mx-auto mt-5 max-w-[560px] text-[15px] leading-relaxed text-muted">
           Go long any of 201 US housing markets from $1. Collect the city&apos;s rent through funding, and trade every monthly print on the side.
@@ -119,10 +119,10 @@ export default function HowItWorks() {
           {STEPS.map((st, i) => (
             <li key={st.tag} className="relative flex justify-center">
               {i > 0 && (
-                <span aria-hidden className="absolute left-0 right-1/2 top-1/2 mr-8 h-px -translate-y-1/2 bg-[#e2e2e2]">
+                <span aria-hidden className="absolute left-0 right-1/2 top-1/2 mr-8 h-px -translate-y-1/2 bg-[var(--line)]">
                   <motion.span
                     className="absolute inset-0 origin-left"
-                    style={{ background: "linear-gradient(90deg,#d9d9d9,#af8e5b)" }}
+                    style={{ background: "linear-gradient(90deg,var(--line),var(--brass))" }}
                     initial={reduce ? false : { scaleX: 0 }}
                     animate={{ scaleX: on ? 1 : 0 }}
                     transition={{ duration: 0.5, ease: EASE, delay: i * 0.45 - 0.25 }}
@@ -130,10 +130,10 @@ export default function HowItWorks() {
                 </span>
               )}
               {i < STEPS.length - 1 && (
-                <span aria-hidden className="absolute left-1/2 right-0 top-1/2 ml-8 h-px -translate-y-1/2 bg-[#e2e2e2]">
+                <span aria-hidden className="absolute left-1/2 right-0 top-1/2 ml-8 h-px -translate-y-1/2 bg-[var(--line)]">
                   <motion.span
                     className="absolute inset-0 origin-left"
-                    style={{ background: "linear-gradient(90deg,#d9d9d9,#af8e5b)" }}
+                    style={{ background: "linear-gradient(90deg,var(--line),var(--brass))" }}
                     initial={reduce ? false : { scaleX: 0 }}
                     animate={{ scaleX: on ? 1 : 0 }}
                     transition={{ duration: 0.5, ease: EASE, delay: i * 0.45 + 0.1 }}
@@ -141,12 +141,12 @@ export default function HowItWorks() {
                 </span>
               )}
               <motion.span
-                className="num relative grid h-12 w-12 place-items-center rounded-[14px] bg-white text-[17px] font-light"
-                initial={reduce ? false : { boxShadow: "0 0 0 1px #e6e6e6, 0 2px 6px #00000008", color: "#9a9a9a" }}
+                className="num relative grid h-12 w-12 place-items-center rounded-[14px] bg-surface text-[17px] font-light"
+                initial={reduce ? false : { boxShadow: "0 0 0 1px var(--line), 0 2px 6px #00000008", color: "var(--text-3)" }}
                 animate={
                   on
-                    ? { boxShadow: "0 0 0 1px #e0cba6, 0 8px 24px #af8e5b38", color: "#8a6a38" }
-                    : { boxShadow: "0 0 0 1px #e6e6e6, 0 2px 6px #00000008", color: "#9a9a9a" }
+                    ? { boxShadow: "0 0 0 1px var(--brass-on-dark), 0 8px 24px color-mix(in srgb, var(--brass) 22%, transparent)", color: "var(--brass-text)" }
+                    : { boxShadow: "0 0 0 1px var(--line), 0 2px 6px #00000008", color: "var(--text-3)" }
                 }
                 transition={{ duration: 0.5, ease: EASE, delay: i * 0.45 }}
               >
@@ -161,7 +161,7 @@ export default function HowItWorks() {
           {STEPS.map((st, i) => (
             <motion.article
               key={st.tag}
-              className="flex flex-col rounded-[22px] bg-white p-5 md:p-6"
+              className="flex flex-col rounded-[22px] bg-surface p-5 md:p-6"
               style={{ boxShadow: "0 1px 0 #00000008, 0 10px 40px #0000000a" }}
               initial={reduce ? false : { opacity: 0, y: 32 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -169,10 +169,10 @@ export default function HowItWorks() {
               transition={{ duration: 0.8, ease: EASE, delay: i * 0.12 }}
             >
               <div className="flex items-center gap-2">
-                <span className="num grid h-6 w-6 place-items-center rounded-md bg-[#f3ece0] text-[11px] text-[#8a6a38] md:hidden" aria-hidden>
+                <span className="num grid h-6 w-6 place-items-center rounded-md bg-[var(--surface-sunk)] text-[11px] text-[var(--brass-text)] md:hidden" aria-hidden>
                   {i + 1}
                 </span>
-                <span className="w-fit rounded-full bg-[#f3ece0] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[1.2px] text-[#8a6a38]">
+                <span className="w-fit rounded-full bg-[var(--surface-sunk)] px-3 py-1 text-[10px] font-semibold tracking-[1.2px] text-[var(--brass-text)]">
                   {st.tag}
                 </span>
               </div>

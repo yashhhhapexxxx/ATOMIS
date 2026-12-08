@@ -1,4 +1,5 @@
 "use client";
+import { ArrowDown, ArrowRight } from "@phosphor-icons/react";
 // Market listing (kit layout): big stats, then the ranked table with a trade card on the right.
 // Pinned headline markets first, then highest-first by the chosen column. Click a row to trade it here;
 // the arrow opens the full terminal (chart, about, positions).
@@ -88,7 +89,7 @@ export default function MarketsList() {
   return (
     <div className="space-y-7">
       <PageHead eyebrow="Markets" title={<>Trade the <GoldShine>real economy.</GoldShine></>}
-        sub="24/7, in USDC. Perpetual futures on US home prices, rents and everyday prices. Settled on Solana against an on-chain oracle." />
+        sub="Perpetual futures on US home prices and rents. 24/7, in USDC." />
       <BigStats items={[
         { label: "Markets", value: groupTiles.length },
         { label: "Open interest", value: totalOi, prefix: "$", compact: true, decimals: 1 },
@@ -100,7 +101,7 @@ export default function MarketsList() {
       <nav className="flex gap-8 border-b border-line" aria-label="Perp groups">
         {([["housing", "Housing Perps"], ["other", "Real-World Perps"]] as const).map(([g, title]) => (
           <button key={g} onClick={() => reset(() => { setGroup(g); setSub("all"); setSort("featured"); setSel(null); })} aria-pressed={group === g}
-            className={`-mb-px border-b-2 pb-3 text-2xl font-extrabold tracking-tight transition ${group === g ? "border-[#af8e5b] text-text" : "border-transparent text-muted hover:text-text"}`}>
+            className={`-mb-px border-b-2 pb-3 text-2xl font-extrabold tracking-tight transition ${group === g ? "border-[var(--brass)] text-text" : "border-transparent text-muted hover:text-text"}`}>
             {title} <span className="num align-middle text-sm font-semibold text-muted">{all.filter((t) => (g === "other" ? isOther(t) : !isOther(t))).length}</span>
           </button>
         ))}
@@ -113,7 +114,7 @@ export default function MarketsList() {
               {group === "housing" && <Chips items={[["all", "All"], ["home", "Home prices"], ["rent", "Rents"]] as const} value={sub} onChange={(k) => reset(() => setSub(k))} />}
               {sort !== "featured" && <button onClick={() => reset(() => setSort("featured"))} className="chip hover:text-text">Featured order ✕</button>}
               <input value={q} onChange={(e) => reset(() => setQ(e.target.value))} placeholder="Search markets" aria-label="Search markets"
-                className="ml-auto w-56 rounded-full border border-line bg-white px-4 py-1.5 text-sm" />
+                className="ml-auto w-56 rounded-full border border-line bg-surface px-4 py-2 text-sm" />
             </>}
             minWidth={1000}
             cols={[
@@ -131,8 +132,8 @@ export default function MarketsList() {
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted num">{(page - 1) * PAGE + 1}–{Math.min(page * PAGE, rows.length)} of {rows.length}</span>
                 <div className="flex gap-1">
-                  <button className="rounded-lg border border-line px-3 py-1.5 text-xs disabled:opacity-40" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
-                  <button className="rounded-lg border border-line px-3 py-1.5 text-xs disabled:opacity-40" disabled={page === pages} onClick={() => setPage(page + 1)}>Next</button>
+                  <button className="rounded-lg border border-line px-3 py-2 text-xs disabled:opacity-40" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
+                  <button className="rounded-lg border border-line px-3 py-2 text-xs disabled:opacity-40" disabled={page === pages} onClick={() => setPage(page + 1)}>Next</button>
                 </div>
               </div>
             ) : undefined}
@@ -146,7 +147,7 @@ export default function MarketsList() {
                 <tr key={t.id} className={rowCls(active)} onClick={() => setSel(t.id)}>
                   <td className="px-5 py-4 text-muted num">{(page - 1) * PAGE + i + 1}</td>
                   <td className="px-5 py-4">
-                    <AssetCell t={t} title={<span className="flex items-center gap-2">{t.id}{pinned && <span className="rounded-full bg-[#fcf1f1] px-2 py-0.5 text-[10px] font-semibold text-[#b9707f]">Featured</span>}</span>}
+                    <AssetCell t={t} title={<span className="flex items-center gap-2">{t.id}{pinned && <span className="rounded-full bg-[var(--predict-tint)] px-2 py-1 text-[10px] font-semibold text-[var(--predict)]">Featured</span>}</span>}
                       sub={`${marketName(t)} ${isOther(t) ? "Perp" : t.kind === "rent" ? "Rent Perp" : "Home Perp"}`} />
                   </td>
                   <td className="px-5 py-4 text-right num font-semibold">{fmtLevel(t, lm?.index ?? t.level)}</td>
@@ -165,12 +166,12 @@ export default function MarketsList() {
         }
         side={selT && (
           <div className="space-y-3">
-            <div className="flex items-center justify-between rounded-[22px] border border-line bg-white px-5 py-4">
+            <div className="flex items-center justify-between rounded-[22px] border border-line bg-surface px-5 py-4">
               <AssetCell t={selT} title={marketName(selT)} sub={<span className="num">{fmtLevel(selT, selM?.index ?? selT.level)} · <span className={(selT.yoy_pct ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(selT.yoy_pct, 1)} 1Y</span></span>} />
-              <Link href={`/markets?m=${encodeURIComponent(selT.id)}`} className="text-sm font-semibold text-[#8a6a38] hover:underline">Chart →</Link>
+              <Link href={`/markets?m=${encodeURIComponent(selT.id)}`} className="text-sm font-semibold text-[var(--brass-text)] hover:underline">Chart <ArrowRight size={14} className="inline-block align-[-2px]" aria-hidden /></Link>
             </div>
             {selM ? <TradePanel key={selT.id} m={selM} city={marketName(selT)} /> :
-              <div className="rounded-[22px] border border-line bg-white p-6 text-sm text-muted">This market isn&apos;t live on this cluster yet.</div>}
+              <div className="rounded-[22px] border border-line bg-surface p-6 text-sm text-muted">This market isn&apos;t live on this cluster yet.</div>}
           </div>
         )}
       />
@@ -181,7 +182,7 @@ export default function MarketsList() {
 function SortBtn({ k, label, sort, setSort }: { k: SortKey; label: string; sort: SortKey; setSort: (k: SortKey) => void }) {
   return (
     <button onClick={() => setSort(k)} className={`inline-flex items-center gap-1 hover:text-text ${sort === k ? "text-text" : ""}`}>
-      {label}{sort === k && <span aria-hidden>↓</span>}
+      {label}{sort === k && <ArrowDown size={12} className="ml-1 inline-block align-[-1px]" aria-hidden />}
     </button>
   );
 }

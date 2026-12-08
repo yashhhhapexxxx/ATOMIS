@@ -1,4 +1,6 @@
 "use client";
+import { Plus, ArrowRight, ArrowUpRight, ChartPieSlice, House, ShieldCheck, TrendUp } from "@phosphor-icons/react";
+const ICONS: Record<string, React.ReactNode> = { markets: <TrendUp size={18} />, earn: <Plus size={18} />, predict: <ChartPieSlice size={18} /> };
 // /portfolio: everything the connected wallet holds across the four programs, read on-chain.
 // Layout: title card, stat strip, Overview / Assets / Analytics / Transactions, asset management links.
 // Perps positions (live PnL + rent/funding), prediction shares and parlays, LP vault shares, Shield proofs
@@ -16,7 +18,7 @@ import { cuIx, SYS, TOKEN, useRefresh, useSigner, useUsdcBalance } from "@/lib/w
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { AssetCell, CTA_GRAD, DARK_GOLD, ListCard, Notice } from "@/components/kit";
 
-const WalletMultiButton = dynamic(() => import("@solana/wallet-adapter-react-ui").then((m) => m.WalletMultiButton), { ssr: false });
+const ConnectWallet = dynamic(() => import("@/components/ConnectWallet"), { ssr: false });
 
 const LP_COOLDOWN = 7 * 86400;
 const isOther = (t: Tile) => t.kind === "macro" || t.id === "US-DINING";
@@ -177,52 +179,52 @@ export default function PortfolioPage() {
   const health = perps.length ? Math.round(Math.min(...perps.map((p) => Math.max(0, Math.min(100, ((p.equity / Math.max(1e-9, 0.1 * p.size)) - 1) / 9 * 100))))) : null;
   const exposure = [...perps.map((p) => ({ k: p.key, name: nameOf(p.t), v: p.size, long: p.isLong }))].sort((a, b) => b.v - a.v).slice(0, 12);
   const alloc = [
-    { k: "Cash", v: cash, c: "#eadfcf" },
-    { k: "Perps", v: Math.max(0, perpsEq), c: "#af8e5b" },
-    { k: "Predictions", v: predEq, c: "#e8aab6" },
-    { k: "LP vaults", v: lpEq, c: "#2b2118" },
+    { k: "Cash", v: cash, c: "var(--line)" },
+    { k: "Perps", v: Math.max(0, perpsEq), c: "var(--brass)" },
+    { k: "Predictions", v: predEq, c: "var(--predict)" },
+    { k: "LP vaults", v: lpEq, c: "var(--dark)" },
   ];
   const allocTotal = alloc.reduce((x, a) => x + a.v, 0);
 
   return (
     <div className="mx-auto max-w-[1180px] space-y-5">
       {/* 1. title card */}
-      <section className="rounded-[22px] border border-line bg-white px-6 py-5">
+      <section className="rounded-[22px] border border-line bg-surface px-6 py-5">
         <h1 className="text-2xl font-extrabold tracking-tight">Your Portfolio</h1>
-        <p className="mt-0.5 text-sm text-muted">{s ? `${s.owner.toBase58().slice(0, 4)}…${s.owner.toBase58().slice(-4)} · perps, predictions, vaults and Shield in one place.` : "Connect your wallet to view your portfolio."}</p>
+        <p className="mt-1 text-sm text-muted">{s ? `${s.owner.toBase58().slice(0, 4)}…${s.owner.toBase58().slice(-4)} · perps, predictions, vaults and Shield in one place.` : "Connect your wallet to view your portfolio."}</p>
       </section>
 
       {/* 2. stat strip */}
-      <section className="grid gap-3 rounded-[22px] border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="grid gap-3 rounded-[22px] border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
         <StripStat label="Your deposits" value={s ? usd(deposits, 2) : "$0"} sub={s ? `cash ${usd(cash, 2)}` : undefined} />
         <StripStat label="Your earnings" value={`${earnings >= 0 ? "+" : "−"}${usd(Math.abs(earnings), 2)}`} tone={earnings >= 0 ? "up" : "down"} sub="PnL + rent, unrealised" />
         <StripStat label="Projected annual yield" value={`${yieldYr >= 0 ? "" : "−"}${usd(Math.abs(yieldYr), 2)}/yr`} tone={yieldYr >= 0 ? "up" : "down"} sub="funding at today's rates" />
-        <div className="rounded-2xl bg-[#fdfaf6] px-4 py-3">
-          <div className="text-[11px] font-semibold uppercase tracking-[1.2px] text-muted">Position health</div>
+        <div className="rounded-2xl bg-[var(--bg)] px-4 py-3">
+          <div className="text-[11px] font-semibold tracking-[1.2px] text-muted">Position health</div>
           <div className="mt-2 flex items-center gap-3">
-            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#f3e6df]"><div className="h-full rounded-full" style={{ width: `${health ?? 0}%`, background: (health ?? 100) < 30 ? "#cb4e4e" : CTA_GRAD }} /></div>
+            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--predict-tint)]"><div className="h-full rounded-full" style={{ width: `${health ?? 0}%`, background: (health ?? 100) < 30 ? "var(--down)" : CTA_GRAD }} /></div>
             <span className="num text-sm font-bold">{health == null ? "—" : health}</span>
           </div>
         </div>
       </section>
 
       {!s ? (
-        <section className="rounded-[22px] border border-line bg-white p-12 text-center">
+        <section className="rounded-[22px] border border-line bg-surface p-12 text-center">
           <p className="text-muted">Nothing is stored by us. Everything here is read from the chain.</p>
-          <div className="mt-4 flex justify-center [&_button]:!rounded-2xl"><WalletMultiButton /></div>
+          <div className="mt-4 flex justify-center"><ConnectWallet /></div>
         </section>
       ) : (
         <>
           {/* 3. tabs */}
-          <nav className="flex gap-1 rounded-2xl border border-line bg-white p-1.5" aria-label="Portfolio views">
-            {([["overview", "◎ Overview"], ["assets", "◷ Assets"], ["analytics", "↗ Analytics"], ["tx", "≡ Transactions"]] as const).map(([k, l]) => (
-              <button key={k} onClick={() => setView(k)} className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${view === k ? "bg-[#2b2118] text-[#f8f1e7]" : "text-muted hover:text-text"}`}>{l}</button>
+          <nav className="flex gap-1 rounded-2xl border border-line bg-surface p-2" aria-label="Portfolio views">
+            {([["overview", "Overview"], ["assets", "Assets"], ["analytics", "Analytics"], ["tx", "Transactions"]] as const).map(([k, l]) => (
+              <button key={k} onClick={() => setView(k)} className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${view === k ? "bg-[var(--primary)] text-[var(--on-primary)]" : "text-muted hover:text-text"}`}>{l}</button>
             ))}
             {h.isFetching && <span className="ml-auto self-center pr-2 text-xs text-muted">Refreshing…</span>}
           </nav>
 
           <Notice msg={msg} />
-          {h.isError && <p className="rounded-xl bg-[#fcecee] px-4 py-2 text-sm text-down">Could not read the chain: {humanError(h.error)}</p>}
+          {h.isError && <p className="rounded-xl bg-[var(--predict-tint)] px-4 py-2 text-sm text-down">Could not read the chain: {humanError(h.error)}</p>}
 
           {view === "overview" && (
             <>
@@ -240,10 +242,10 @@ export default function PortfolioPage() {
                   <div className="text-sm font-semibold">Position health</div>
                   <div className="mt-4 flex justify-center"><HealthGauge v={health} /></div>
                   <div className="mt-3 text-center text-sm text-white/70">{health == null ? "No open perps." : health >= 60 ? "Comfortably above maintenance margin." : health >= 30 ? "Watch your margin." : "Close to liquidation. Add margin or reduce size."}</div>
-                  <Link href="/markets" className="mt-4 block text-center text-xs font-semibold text-[#e0b45c] hover:underline">Manage positions →</Link>
+                  <Link href="/markets" className="mt-4 block text-center text-xs font-semibold text-[var(--brass-on-dark)] hover:underline">Manage positions <ArrowRight size={14} className="inline-block align-[-2px]" aria-hidden /></Link>
                 </div>
                 {/* exposure bars */}
-                <div className="rounded-[22px] border border-line bg-white p-6">
+                <div className="rounded-[22px] border border-line bg-surface p-6">
                   <div className="flex items-baseline justify-between"><span className="text-sm font-semibold">Exposure by market</span><span className="num text-xs text-muted">{usd(perps.reduce((x, p) => x + p.size, 0))} notional</span></div>
                   <Bars data={exposure} />
                 </div>
@@ -257,7 +259,7 @@ export default function PortfolioPage() {
             <>
               <AllocationCard alloc={alloc} total={allocTotal} />
 
-              <Section title={`Perp positions (${perps.length})`} icon="↗" tone="#17865b" empty={perps.length === 0} emptyText="No open perps." emptyHref="/markets" emptyCta="Browse markets">
+              <Section title={`Perp positions (${perps.length})`} icon={<TrendUp size={16} aria-hidden />} tone="var(--up)" empty={perps.length === 0} emptyText="No open perps." emptyHref="/markets" emptyCta="Browse markets">
                 <ListCard minWidth={880} cols={[{ label: "Market" }, { label: "Side" }, { label: "Size", align: "right" }, { label: "Entry → Mark", align: "right" }, { label: "PnL", align: "right" }, { label: "Rent / funding", align: "right" }, { label: "Margin", align: "right" }, { label: "" }]}>
                   {perps.map((p) => (
                     <tr key={p.key} className="border-b border-line/70 last:border-0">
@@ -274,7 +276,7 @@ export default function PortfolioPage() {
                 </ListCard>
               </Section>
 
-              <Section title={`Predictions (${preds.length + openParlays.length})`} icon="◔" tone="#b9707f" empty={preds.length + openParlays.length === 0} emptyText="No prediction shares." emptyHref="/predict" emptyCta="Make a prediction">
+              <Section title={`Predictions (${preds.length + openParlays.length})`} icon={<ChartPieSlice size={16} aria-hidden />} tone="var(--predict)" empty={preds.length + openParlays.length === 0} emptyText="No prediction shares." emptyHref="/predict" emptyCta="Make a prediction">
                 <ListCard minWidth={760} cols={[{ label: "Market" }, { label: "YES", align: "right" }, { label: "NO", align: "right" }, { label: "Price", align: "right" }, { label: "Value ≈", align: "right" }, { label: "Status" }, { label: "" }]}>
                   {preds.map((x) => (
                     <tr key={x.market} className="border-b border-line/70 last:border-0">
@@ -286,7 +288,7 @@ export default function PortfolioPage() {
                       <td className="px-5 py-4 text-sm">{!x.m ? "–" : x.m.voided ? "Voided · $0.50" : x.m.resolved ? (x.m.outcomeYes ? "Resolved YES" : "Resolved NO") : "Open"}</td>
                       <td className="px-5 py-4 text-right">{x.m?.resolved || x.m?.voided
                         ? <SmallBtn busy={busy === x.market} disabled={!!busy} onClick={() => redeem(x)}>Redeem</SmallBtn>
-                        : <Link href="/predict" className="text-sm font-semibold text-[#8a6a38] hover:underline">Trade →</Link>}</td>
+                        : <Link href="/predict" className="text-sm font-semibold text-[var(--brass-text)] hover:underline">Trade <ArrowRight size={14} className="inline-block align-[-2px]" aria-hidden /></Link>}</td>
                     </tr>
                   ))}
                   {openParlays.map((p) => (
@@ -294,13 +296,13 @@ export default function PortfolioPage() {
                       <td className="px-5 py-4 text-sm font-semibold" colSpan={4}>{p.n}-leg parlay <span className="font-normal text-muted">· {p.legs.map((l, i) => { const m = pmByKey.get(l); const t = m ? tileByFeed.get(m.feed) : undefined; return `${p.picks[i] ? "YES" : "NO"} ${nameOf(t)}`; }).join(" · ")}</span></td>
                       <td className="px-5 py-4 text-right num">{usd(p.stake, 2)} → {usd(p.payout, 2)}</td>
                       <td className="px-5 py-4 text-sm">Open</td>
-                      <td className="px-5 py-4 text-right"><Link href="/predict" className="text-sm font-semibold text-[#8a6a38] hover:underline">Settle →</Link></td>
+                      <td className="px-5 py-4 text-right"><Link href="/predict" className="text-sm font-semibold text-[var(--brass-text)] hover:underline">Settle <ArrowRight size={14} className="inline-block align-[-2px]" aria-hidden /></Link></td>
                     </tr>
                   ))}
                 </ListCard>
               </Section>
 
-              <Section title={`LP vaults (${lps.length})`} icon="⌂" tone="#8a6a38" empty={lps.length === 0} emptyText="No vault deposits." emptyHref="/earn" emptyCta="Become the house">
+              <Section title={`LP vaults (${lps.length})`} icon={<House size={16} aria-hidden />} tone="var(--brass-text)" empty={lps.length === 0} emptyText="No vault deposits." emptyHref="/earn" emptyCta="Become the house">
                 <ListCard minWidth={640} cols={[{ label: "Vault" }, { label: "Your value ≈", align: "right" }, { label: "Vault OI", align: "right" }, { label: "Unlocks", align: "right" }, { label: "" }]}>
                   {lps.map((x) => (
                     <tr key={x.market} className="border-b border-line/70 last:border-0">
@@ -308,13 +310,13 @@ export default function PortfolioPage() {
                       <td className="px-5 py-4 text-right num">{usd(x.value, 2)}</td>
                       <td className="px-5 py-4 text-right num text-muted">{x.m ? usd(x.m.oiLong + x.m.oiShort) : "–"}</td>
                       <td className="px-5 py-4 text-right text-sm">{x.unlockAt <= now ? <span className="text-up">Unlocked</span> : new Date(x.unlockAt * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</td>
-                      <td className="px-5 py-4 text-right"><Link href="/earn" className="text-sm font-semibold text-[#8a6a38] hover:underline">Manage →</Link></td>
+                      <td className="px-5 py-4 text-right"><Link href="/earn" className="text-sm font-semibold text-[var(--brass-text)] hover:underline">Manage <ArrowRight size={14} className="inline-block align-[-2px]" aria-hidden /></Link></td>
                     </tr>
                   ))}
                 </ListCard>
               </Section>
 
-              <Section title={`Shield (${proofs.length})`} icon="◈" tone="#af8e5b" empty={proofs.length + royalties.length === 0} emptyText="No Shield proofs on this wallet." emptyHref="/shield" emptyCta="Protect a home">
+              <Section title={`Shield (${proofs.length})`} icon={<ShieldCheck size={16} aria-hidden />} tone="var(--brass)" empty={proofs.length + royalties.length === 0} emptyText="No Shield proofs on this wallet." emptyHref="/shield" emptyCta="Protect a home">
                 <div className="space-y-3">
                   {proofs.length > 0 && (
                     <ListCard minWidth={640} cols={[{ label: "Home market" }, { label: "Attested range", align: "right" }, { label: "Hedged", align: "right" }, { label: "Data points", align: "right" }]}>
@@ -322,7 +324,7 @@ export default function PortfolioPage() {
                         <tr key={x.feed} className="border-b border-line/70 last:border-0">
                           <td className="px-5 py-4"><AssetCell t={x.t} title={nameOf(x.t)} sub={new Date(x.created * 1000).toLocaleDateString()} size={32} /></td>
                           <td className="px-5 py-4 text-right num">{usd(x.lo)} – {usd(x.hi)}</td>
-                          <td className="px-5 py-4 text-right num">{x.notional ? usd(x.notional) : <Link href="/shield" className="text-[#8a6a38] hover:underline">Open hedge →</Link>}</td>
+                          <td className="px-5 py-4 text-right num">{x.notional ? usd(x.notional) : <Link href="/shield" className="text-[var(--brass-text)] hover:underline">Open hedge <ArrowRight size={14} className="inline-block align-[-2px]" aria-hidden /></Link>}</td>
                           <td className="px-5 py-4 text-right num">{x.points}</td>
                         </tr>
                       ))}
@@ -350,19 +352,19 @@ export default function PortfolioPage() {
 
           {view === "analytics" && (
             <section className="grid gap-3 lg:grid-cols-2">
-              <div className="rounded-[22px] border border-line bg-white p-6">
+              <div className="rounded-[22px] border border-line bg-surface p-6">
                 <div className="text-sm font-semibold">Exposure by market</div>
                 <Bars data={exposure} />
               </div>
-              <div className="rounded-[22px] border border-line bg-white p-6">
+              <div className="rounded-[22px] border border-line bg-surface p-6">
                 <div className="text-sm font-semibold">PnL by position</div>
                 <PnlBars data={perps.map((p) => ({ k: p.key, name: nameOf(p.t), v: p.upnl + p.funding }))} />
               </div>
-              <div className="rounded-[22px] border border-line bg-white p-6 lg:col-span-2">
+              <div className="rounded-[22px] border border-line bg-surface p-6 lg:col-span-2">
                 <div className="text-sm font-semibold">Long vs short</div>
                 {(() => { const L = perps.filter((p) => p.isLong).reduce((x, p) => x + p.size, 0), S = perps.filter((p) => !p.isLong).reduce((x, p) => x + p.size, 0), T = L + S; return (
                   <>
-                    <div className="mt-4 flex h-4 overflow-hidden rounded-full bg-[#f3e6df]">{T > 0 && <><div className="bg-up" style={{ width: `${(L / T) * 100}%` }} /><div className="bg-down" style={{ width: `${(S / T) * 100}%` }} /></>}</div>
+                    <div className="mt-4 flex h-4 overflow-hidden rounded-full bg-[var(--predict-tint)]">{T > 0 && <><div className="bg-up" style={{ width: `${(L / T) * 100}%` }} /><div className="bg-down" style={{ width: `${(S / T) * 100}%` }} /></>}</div>
                     <div className="mt-2 flex justify-between text-sm num"><span className="text-up">Long {usd(L)}</span><span className="text-down">Short {usd(S)}</span></div>
                   </>
                 ); })()}
@@ -373,12 +375,12 @@ export default function PortfolioPage() {
           {view === "tx" && <Transactions owner={s.owner} />}
 
           {/* asset management */}
-          <section className="rounded-[22px] border border-line bg-white p-5">
+          <section className="rounded-[22px] border border-line bg-surface p-5">
             <div className="mb-3 text-sm font-semibold">Asset Management</div>
             <div className="grid gap-3 sm:grid-cols-3">
-              {[["/markets", "↗", "View all markets", "Trade homes, rents and prices"], ["/earn", "＋", "Supply to vaults", "Earn as the counterparty"], ["/predict", "◔", "Predict a print", "Yes / No on the next number"]].map(([href, ic, t, d]) => (
-                <Link key={href} href={href} className="flex items-center gap-3 rounded-2xl bg-[#fdfaf6] p-4 transition hover:bg-[#fcf1f1]">
-                  <span className="grid h-9 w-9 place-items-center rounded-xl text-[#2b2118]" style={{ background: CTA_GRAD }}>{ic}</span>
+              {[["/markets", "markets", "View all markets", "Trade homes, rents and prices"], ["/earn", "earn", "Supply to vaults", "Earn as the counterparty"], ["/predict", "predict", "Predict a print", "Yes / No on the next number"]].map(([href, ic, t, d]) => (
+                <Link key={href} href={href} className="flex items-center gap-3 rounded-2xl bg-[var(--bg)] p-4 transition hover:bg-[var(--predict-tint)]">
+                  <span className="grid w-6 place-items-center text-[var(--brass-text)]">{ICONS[ic]}</span>
                   <span><span className="block text-sm font-semibold">{t}</span><span className="block text-xs text-muted">{d}</span></span>
                 </Link>
               ))}
@@ -392,8 +394,8 @@ export default function PortfolioPage() {
 
 function StripStat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "up" | "down" }) {
   return (
-    <div className="rounded-2xl bg-[#fdfaf6] px-4 py-3">
-      <div className="text-[11px] font-semibold uppercase tracking-[1.2px] text-muted">{label}</div>
+    <div className="rounded-2xl bg-[var(--bg)] px-4 py-3">
+      <div className="text-[11px] font-semibold tracking-[1.2px] text-muted">{label}</div>
       <div className={`num mt-1 text-xl font-bold ${tone === "up" ? "text-up" : tone === "down" ? "text-down" : ""}`}>{value}</div>
       {sub && <div className="text-[11px] text-muted">{sub}</div>}
     </div>
@@ -411,7 +413,7 @@ function Kpi({ label, value, sub, tone, dark, bars }: { label: string; value: st
           <div className={`num mt-2 text-3xl font-bold tracking-[-0.02em] ${tone === "up" ? "text-up" : tone === "down" ? "text-down" : ""}`}>{value}</div>
           {sub && <div className={`mt-1 text-xs ${dark ? "text-white/60" : "text-muted"}`}>{sub}</div>}
         </div>
-        {bars && <div className="flex h-12 items-end gap-1">{bars.map((b, i) => <span key={i} className="w-2.5 rounded-sm" style={{ height: `${Math.max(8, (b / max) * 100)}%`, background: i === bars.indexOf(Math.max(...bars)) ? "#e0b45c" : "rgba(255,255,255,0.35)" }} />)}</div>}
+        {bars && <div className="flex h-12 items-end gap-1">{bars.map((b, i) => <span key={i} className="w-2.5 rounded-sm" style={{ height: `${Math.max(8, (b / max) * 100)}%`, background: i === bars.indexOf(Math.max(...bars)) ? "var(--brass-on-dark)" : "rgba(255,255,255,0.35)" }} />)}</div>}
       </div>
     </SpotlightCard>
   );
@@ -423,7 +425,7 @@ function HealthGauge({ v }: { v: number | null }) {
     <svg viewBox="0 0 200 120" className="w-[240px]" role="img" aria-label={`Position health ${v ?? "none"}`}>
       <path d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="14" strokeLinecap="round" strokeDasharray="3 5" />
       <path d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="url(#hg)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${c * p} ${c}`} />
-      <defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stopColor="#e8aab6" /><stop offset="1" stopColor="#e0b45c" /></linearGradient></defs>
+      <defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stopColor="var(--predict)" /><stop offset="1" stopColor="var(--brass-on-dark)" /></linearGradient></defs>
       <text x="100" y="92" textAnchor="middle" fill="white" fontSize="40" fontWeight="700">{v == null ? "—" : v}</text>
       <text x="100" y="112" textAnchor="middle" fill="rgba(255,255,255,0.6)" fontSize="11">of 100 health</text>
     </svg>
@@ -440,8 +442,8 @@ function Bars({ data }: { data: { k: string; name: string; v: number; long?: boo
           <span className="num text-[10px] text-muted opacity-0 transition group-hover:opacity-100">{usd(d.v)}</span>
           <div className="w-full rounded-t-lg" style={{
             height: `${Math.max(4, (d.v / max) * 170)}px`,
-            background: i === 0 ? "#2b2118" : `repeating-linear-gradient(135deg, ${d.long === false ? "#f3cdd4" : "#eadfcf"} 0 5px, #fff 5px 8px)`,
-            boxShadow: "inset 0 0 0 1px #efe4da",
+            background: i === 0 ? "var(--dark)" : `repeating-linear-gradient(135deg, ${d.long === false ? "var(--predict-tint)" : "var(--line)"} 0 5px, #fff 5px 8px)`,
+            boxShadow: "inset 0 0 0 1px var(--line)",
           }} />
           <span className="w-full truncate text-center text-[10px] text-muted">{d.name}</span>
         </div>
@@ -458,7 +460,7 @@ function PnlBars({ data }: { data: { k: string; name: string; v: number }[] }) {
       {data.map((d) => (
         <li key={d.k} className="grid grid-cols-[120px_1fr_80px] items-center gap-3 text-sm">
           <span className="truncate text-muted">{d.name}</span>
-          <span className="relative h-3 rounded-full bg-[#f8f1e7]"><span className={`absolute top-0 h-3 rounded-full ${d.v >= 0 ? "left-1/2 bg-up" : "right-1/2 bg-down"}`} style={{ width: `${(Math.abs(d.v) / max) * 50}%` }} /></span>
+          <span className="relative h-3 rounded-full bg-[var(--surface-sunk)]"><span className={`absolute top-0 h-3 rounded-full ${d.v >= 0 ? "left-1/2 bg-up" : "right-1/2 bg-down"}`} style={{ width: `${(Math.abs(d.v) / max) * 50}%` }} /></span>
           <span className={`num text-right ${tone(d.v)}`}>{signed(d.v)}</span>
         </li>
       ))}
@@ -471,12 +473,12 @@ function AllocationCard({ alloc, total }: { alloc: { k: string; v: number; c: st
   const R = 52, C = 2 * Math.PI * R;
   const top = [...alloc].sort((a, b) => b.v - a.v)[0];
   return (
-    <section className="rounded-[22px] border border-line bg-white p-6">
+    <section className="rounded-[22px] border border-line bg-surface p-6">
       <div className="text-sm font-semibold">◔ Asset Allocation</div>
       {total <= 0 ? <p className="py-10 text-center text-sm text-muted">No assets yet.</p> : (
         <div className="mt-4 flex flex-wrap items-center gap-8">
           <svg viewBox="0 0 140 140" className="h-40 w-40 -rotate-90" aria-hidden>
-            <circle cx="70" cy="70" r={R} fill="none" stroke="#f8f1e7" strokeWidth="18" />
+            <circle cx="70" cy="70" r={R} fill="none" stroke="var(--surface-sunk)" strokeWidth="18" />
             {alloc.map((a) => { const len = (a.v / total) * C; const el = <circle key={a.k} cx="70" cy="70" r={R} fill="none" stroke={a.c} strokeWidth="18" strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-acc} />; acc += len; return el; })}
           </svg>
           <div className="min-w-[220px] flex-1 space-y-2">
@@ -491,15 +493,15 @@ function AllocationCard({ alloc, total }: { alloc: { k: string; v: number; c: st
   );
 }
 
-function Section({ title, icon, tone: c, empty, emptyText, emptyHref, emptyCta, children }: { title: string; icon: string; tone: string; empty: boolean; emptyText: string; emptyHref: string; emptyCta: string; children: React.ReactNode }) {
+function Section({ title, icon, tone: c, empty, emptyText, emptyHref, emptyCta, children }: { title: string; icon: React.ReactNode; tone: string; empty: boolean; emptyText: string; emptyHref: string; emptyCta: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
-      <div className="text-sm font-semibold" style={{ color: c }}>{icon} {title}</div>
+      <div className="text-sm font-semibold" style={{ color: c }}><span className="inline-flex items-center gap-2">{icon}{title}</span></div>
       {empty ? (
-        <div className="rounded-[22px] border border-line bg-white p-10 text-center">
+        <div className="rounded-[22px] border border-line bg-surface p-10 text-center">
           <div className="text-2xl text-muted">{icon}</div>
           <p className="mt-1 text-sm text-muted">{emptyText}</p>
-          <Link href={emptyHref} className="mt-3 inline-block rounded-full px-5 py-2 text-sm font-semibold text-[#2b2118]" style={{ background: CTA_GRAD }}>{emptyCta}</Link>
+          <Link href={emptyHref} className="mt-3 inline-block rounded-full px-5 py-2 text-sm font-semibold text-[var(--dark)]" style={{ background: CTA_GRAD }}>{emptyCta}</Link>
         </div>
       ) : children}
     </section>
@@ -508,7 +510,7 @@ function Section({ title, icon, tone: c, empty, emptyText, emptyHref, emptyCta, 
 
 function SmallBtn({ children, busy, disabled, onClick }: { children: React.ReactNode; busy?: boolean; disabled?: boolean; onClick: () => void }) {
   return (
-    <button onClick={onClick} disabled={disabled} className="rounded-full px-4 py-1.5 text-xs font-semibold text-[#2b2118] disabled:opacity-50" style={{ background: CTA_GRAD }}>
+    <button onClick={onClick} disabled={disabled} className="rounded-full px-4 py-2 text-xs font-semibold text-[var(--dark)] disabled:opacity-50" style={{ background: CTA_GRAD }}>
       {busy ? "Confirm…" : children}
     </button>
   );
@@ -531,7 +533,7 @@ function Transactions({ owner }: { owner: PublicKey }) {
           <td className="px-5 py-3 font-mono text-xs">{t.signature.slice(0, 10)}…{t.signature.slice(-6)}</td>
           <td className="px-5 py-3 text-sm text-muted">{t.blockTime ? new Date(t.blockTime * 1000).toLocaleString() : "–"}</td>
           <td className="px-5 py-3 text-sm">{t.err ? <span className="text-down">Failed</span> : <span className="text-up">Confirmed</span>}</td>
-          <td className="px-5 py-3 text-right"><a href={`https://explorer.solana.com/tx/${t.signature}?cluster=${cluster}`} target="_blank" rel="noreferrer" className="text-sm font-semibold text-[#8a6a38] hover:underline">Explorer ↗</a></td>
+          <td className="px-5 py-3 text-right"><a href={`https://explorer.solana.com/tx/${t.signature}?cluster=${cluster}`} target="_blank" rel="noreferrer" className="text-sm font-semibold text-[var(--brass-text)] hover:underline">Explorer <ArrowUpRight size={12} className="inline-block align-[-2px]" aria-hidden /></a></td>
         </tr>
       ))}
     </ListCard>

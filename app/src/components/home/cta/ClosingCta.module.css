@@ -1,5 +1,5 @@
 .panel {
-  background: linear-gradient(180deg, #2a1a0e 0%, #8a5a2b 55%, #e9b56a 100%);
+  background: linear-gradient(180deg, var(--dark) 0%, var(--brass-text) 55%, var(--brass-on-dark) 100%);
 }
 .zoom {
   animation: kenburns 20s ease-in-out infinite alternate;
@@ -17,7 +17,7 @@
   -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 70%);
 }
 .accent {
-  background: linear-gradient(90deg, #e0b45c, #f6b8a0);
+  background: linear-gradient(90deg, var(--brass-on-dark), var(--down-on-dark));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

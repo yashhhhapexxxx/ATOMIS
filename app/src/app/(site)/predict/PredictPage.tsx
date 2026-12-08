@@ -1,4 +1,5 @@
 "use client";
+import { Check, Plus, TrendUp, X } from "@phosphor-icons/react";
 // /predict: every print market in one place, laid out like a prediction-market exchange:
 // category bar, featured market, grid of chance cards (Yes / No), and a sticky buy card + parlay slip.
 import { useEffect, useMemo, useState } from "react";
@@ -160,25 +161,25 @@ export default function PredictPage() {
   return (
     <div className="space-y-6">
       {/* category bar */}
-      <div className="sticky top-[72px] z-20 -mx-4 border-b border-line bg-[#fdfaf6]/90 px-4 backdrop-blur-xl sm:-mx-6 sm:px-6">
-        <div className="flex items-center gap-1 overflow-x-auto py-2.5">
+      <div className="sticky top-[72px] z-20 -mx-4 border-b border-line bg-[var(--bg)]/90 px-4 backdrop-blur-xl sm:-mx-6 sm:px-6">
+        <div className="flex items-center gap-1 overflow-x-auto py-3">
           {CATS.map(([k, l, t, g]) => (
             <button key={k} onClick={() => { setTab(t); setGroup(g); }}
-              className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition ${cat === k ? "bg-[#2b2118] text-[#f8f1e7]" : "text-muted hover:text-text"}`}>
-              {k === "trending" && <span aria-hidden className="mr-1">↗</span>}{l}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${cat === k ? "bg-[var(--primary)] text-[var(--on-primary)]" : "text-muted hover:text-text"}`}>
+              {k === "trending" && <TrendUp size={14} className="mr-1 inline-block align-[-2px]" aria-hidden />}{l}
             </button>
           ))}
-          {s && <button onClick={() => setMine(!mine)} className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold ${mine ? "bg-[#fcf1f1] text-[#b9707f]" : "text-muted hover:text-text"}`}>My bets</button>}
-          <div className="ml-auto flex shrink-0 rounded-full border border-line bg-white p-0.5 text-xs font-semibold">
-            {(["list", "grid"] as const).map((k) => <button key={k} onClick={() => setLayout(k)} aria-pressed={layout === k} className={`rounded-full px-3 py-1 ${layout === k ? "bg-[#f8f1e7] text-text" : "text-muted"}`}>{k === "list" ? "☰ List" : "▦ Cards"}</button>)}
+          {s && <button onClick={() => setMine(!mine)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${mine ? "bg-[var(--predict-tint)] text-[var(--predict)]" : "text-muted hover:text-text"}`}>My bets</button>}
+          <div className="ml-auto flex shrink-0 rounded-full border border-line bg-surface p-1 text-xs font-semibold">
+            {(["list", "grid"] as const).map((k) => <button key={k} onClick={() => setLayout(k)} aria-pressed={layout === k} className={`rounded-full px-3 py-1 ${layout === k ? "bg-[var(--surface-sunk)] text-text" : "text-muted"}`}>{k === "list" ? "☰ List" : "▦ Cards"}</button>)}
           </div>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search markets" aria-label="Search markets"
-            className="w-56 shrink-0 rounded-full border border-line bg-white px-4 py-1.5 text-sm" />
+            className="w-56 shrink-0 rounded-full border border-line bg-surface px-4 py-2 text-sm" />
         </div>
       </div>
 
       <PageHead eyebrow="Predict · settled on-chain" title={<>Predict the <GoldShine>next print.</GoldShine></>}
-        sub="Bet YES or NO on every monthly data release. Prices come from the pm-AMM, and the oracle settles each market when the number is published." />
+        sub="YES or NO on every monthly housing print." />
       <BigStats items={[
         { label: "Open markets", value: open.length },
         { label: "Total volume", value: all.reduce((x, m) => x + m.volume, 0), prefix: "$", compact: true, decimals: 2 },
@@ -190,16 +191,16 @@ export default function PredictPage() {
         <div className="min-w-0 space-y-5">
           {/* featured market (hero) */}
           {cat === "trending" && hero && (
-            <button onClick={() => openMarket(hero.key)} className="grid w-full gap-5 rounded-[22px] border border-line bg-white p-6 text-left shadow-[0_20px_60px_-30px_rgba(232,170,182,0.45)] md:grid-cols-[1fr_auto]">
+            <button onClick={() => openMarket(hero.key)} className="grid w-full gap-5 rounded-[22px] border border-line bg-surface p-6 text-left shadow-[0_20px_60px_-30px_rgba(232,170,182,0.45)] md:grid-cols-[1fr_auto]">
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   {heroT && <MarketIcon t={heroT} size={48} />}
-                  <div><div className="text-xs font-semibold uppercase tracking-[1.2px] text-[#b9707f]">Featured · {left(hero.expiryTs - now)}</div>
+                  <div><div className="text-xs font-semibold tracking-[1.2px] text-[var(--predict)]">Featured · {left(hero.expiryTs - now)}</div>
                     <div className="text-2xl font-bold leading-snug">{question(hero, label(heroT))}</div></div>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {featured.slice(1).map((m) => { const t = tileOfFeed.get(m.feed); return (
-                    <span key={m.key} onClick={(e) => { e.stopPropagation(); openMarket(m.key); }} className="flex items-center gap-2 rounded-full bg-[#f8f1e7] px-3 py-1.5 text-sm">
+                    <span key={m.key} onClick={(e) => { e.stopPropagation(); openMarket(m.key); }} className="flex items-center gap-2 rounded-full bg-[var(--surface-sunk)] px-3 py-2 text-sm">
                       {t && <MarketIcon t={t} size={18} />}{label(t)} <b className="num">{Math.round(m.pYes * 100)}%</b>
                     </span>
                   ); })}
@@ -209,8 +210,8 @@ export default function PredictPage() {
               <div className="flex flex-col items-center justify-center gap-3">
                 <PmGauge p={hero.pYes} size={150} />
                 <div className="grid w-full grid-cols-2 gap-2">
-                  <span className="rounded-xl bg-up/10 px-4 py-2.5 text-center text-sm font-semibold text-up">Yes {cents(hero.pYes)}</span>
-                  <span className="rounded-xl bg-down/10 px-4 py-2.5 text-center text-sm font-semibold text-down">No {cents(1 - hero.pYes)}</span>
+                  <span className="rounded-xl bg-up/10 px-4 py-3 text-center text-sm font-semibold text-up">Yes {cents(hero.pYes)}</span>
+                  <span className="rounded-xl bg-down/10 px-4 py-3 text-center text-sm font-semibold text-down">No {cents(1 - hero.pYes)}</span>
                 </div>
               </div>
             </button>
@@ -218,21 +219,21 @@ export default function PredictPage() {
 
           {/* market list (Kalshi-style): one row per market; click opens /predict/[key] */}
           {layout === "list" && shown.length > 0 && (
-            <div className="overflow-hidden rounded-[22px] border border-line bg-white">
+            <div className="overflow-hidden rounded-[22px] border border-line bg-surface">
               {shown.map((m) => {
                 const t = tileOfFeed.get(m.feed);
                 const live = !m.resolved && m.expiryTs > now;
                 const mult = (p: number) => `${(1 / Math.max(0.01, p)).toFixed(2)}x`;
                 return (
-                  <div key={m.key} className="grid items-center gap-3 border-b border-line/70 px-5 py-4 last:border-0 hover:bg-[#fdf7f2] md:grid-cols-[minmax(0,1fr)_64px_120px_120px_auto]">
+                  <div key={m.key} className="grid items-center gap-3 border-b border-line/70 px-5 py-4 last:border-0 hover:bg-[var(--bg)] md:grid-cols-[minmax(0,1fr)_64px_120px_120px_auto]">
                     <Link href={`/predict/${m.key}`} className="flex min-w-0 items-start gap-3">
-                      {t ? <MarketIcon t={t} size={44} /> : <span className="h-11 w-11 shrink-0 rounded-xl bg-[#f8f1e7]" />}
+                      {t ? <MarketIcon t={t} size={44} /> : <span className="h-11 w-11 shrink-0 rounded-xl bg-[var(--surface-sunk)]" />}
                       <span className="min-w-0">
                         <span className="block font-bold leading-snug">{question(m, label(t))}</span>
-                        <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-muted">
-                          {live && <span className="text-[11px] font-bold tracking-wide text-[#cb4e4e]">● LIVE</span>}
+                        <span className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted">
+                          {live && <span className="text-[11px] font-bold text-[var(--down)]"><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[var(--down)] align-middle" />Live</span>}
                           <span>{category(t)}</span>
-                          <span className="num text-[#b9707f]">{m.resolved ? (m.voided ? "Voided" : `Resolved ${m.outcomeYes ? "YES" : "NO"}`) : left(m.expiryTs - now)}</span>
+                          <span className="num text-[var(--predict)]">{m.resolved ? (m.voided ? "Voided" : `Resolved ${m.outcomeYes ? "YES" : "NO"}`) : left(m.expiryTs - now)}</span>
                           <span className="num">{usd(m.volume)} vol</span>
                         </span>
                       </span>
@@ -248,7 +249,7 @@ export default function PredictPage() {
                       No {cents(1 - m.pYes)}{!m.resolved && <span className="block text-[10px] font-normal text-muted">{mult(1 - m.pYes)}</span>}
                     </Link>
                     <div className="flex items-center justify-end gap-1">
-                      {!m.resolved && <button onClick={() => toggleLeg(m, true)} title="Add to parlay" className={`grid h-8 w-8 place-items-center rounded-full border text-lg leading-none ${legs[m.key] !== undefined ? "border-[#af8e5b] bg-[#f8f1e7] text-[#8a6a38]" : "border-line text-muted hover:text-text"}`}>{legs[m.key] !== undefined ? "✓" : "+"}</button>}
+                      {!m.resolved && <button onClick={() => toggleLeg(m, true)} title="Add to parlay" className={`grid h-8 w-8 place-items-center rounded-full border text-lg leading-none ${legs[m.key] !== undefined ? "border-[var(--brass)] bg-[var(--surface-sunk)] text-[var(--brass-text)]" : "border-line text-muted hover:text-text"}`}>{legs[m.key] !== undefined ? <Check size={16} weight="bold" aria-hidden /> : <Plus size={16} aria-hidden />}</button>}
                     </div>
                   </div>
                 );
@@ -257,7 +258,7 @@ export default function PredictPage() {
           )}
 
           {/* market grid (cards) */}
-          {shown.length === 0 ? <p className="rounded-[22px] border border-line bg-white p-10 text-center text-muted">No markets here yet.</p> : layout === "grid" && (
+          {shown.length === 0 ? <p className="rounded-[22px] border border-line bg-surface p-10 text-center text-muted"><span className="block text-text font-medium">No open markets in this view.</span><span className="mt-1 block text-sm">A new market opens before each monthly data release. Try another tab, or <a href="/markets" className="underline underline-offset-2 hover:text-text">trade a city perp</a> meanwhile.</span></p> : layout === "grid" && (
             <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
               {shown.map((m) => {
                 const t = tileOfFeed.get(m.feed);
@@ -267,8 +268,8 @@ export default function PredictPage() {
                     <PmInfoCard m={m} category={category(t)} city={label(t)} now={now} href={`/predict/${m.key}`} compact />
                     {!m.resolved && (
                       <div className="flex justify-end gap-1 text-xs text-muted num">
-                        <button onClick={() => toggleLeg(m, true)} title="Add YES leg to parlay" className={`rounded-full px-2 py-0.5 ${leg === true ? "bg-[#2b2118] text-[#f8f1e7]" : "hover:bg-[#f8f1e7]"}`}>{leg === true ? "✓" : "+"} Y</button>
-                        <button onClick={() => toggleLeg(m, false)} title="Add NO leg to parlay" className={`rounded-full px-2 py-0.5 ${leg === false ? "bg-[#2b2118] text-[#f8f1e7]" : "hover:bg-[#f8f1e7]"}`}>{leg === false ? "✓" : "+"} N</button>
+                        <button onClick={() => toggleLeg(m, true)} title="Add YES leg to parlay" className={`rounded-full px-2 py-1 ${leg === true ? "bg-[var(--primary)] text-[var(--on-primary)]" : "hover:bg-[var(--surface-sunk)]"}`}>{leg === true ? <Check size={12} weight="bold" className="inline-block align-[-2px]" aria-hidden /> : <Plus size={12} className="inline-block align-[-2px]" aria-hidden />} Y</button>
+                        <button onClick={() => toggleLeg(m, false)} title="Add NO leg to parlay" className={`rounded-full px-2 py-1 ${leg === false ? "bg-[var(--primary)] text-[var(--on-primary)]" : "hover:bg-[var(--surface-sunk)]"}`}>{leg === false ? <Check size={12} weight="bold" className="inline-block align-[-2px]" aria-hidden /> : <Plus size={12} className="inline-block align-[-2px]" aria-hidden />} N</button>
                       </div>
                     )}
                   </div>
@@ -280,8 +281,8 @@ export default function PredictPage() {
             <div className="flex items-center justify-between text-sm">
               <span className="num text-muted">{(page - 1) * PAGE + 1}–{Math.min(page * PAGE, list.length)} of {list.length}</span>
               <div className="flex gap-1">
-                <button className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs disabled:opacity-40" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
-                <button className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs disabled:opacity-40" disabled={page === pages} onClick={() => setPage(page + 1)}>Next</button>
+                <button className="rounded-lg border border-line bg-surface px-3 py-2 text-xs disabled:opacity-40" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
+                <button className="rounded-lg border border-line bg-surface px-3 py-2 text-xs disabled:opacity-40" disabled={page === pages} onClick={() => setPage(page + 1)}>Next</button>
               </div>
             </div>
           )}
@@ -296,7 +297,7 @@ export default function PredictPage() {
                   <tr key={x.market} className={rowCls(false)} onClick={() => openMarket(x.market)}>
                     <td className="px-5 py-3"><AssetCell t={t} size={30} title={<span className="text-sm">{m ? question(m, label(t)) : x.market.slice(0, 8)}</span>} /></td>
                     <td className="px-5 py-3 text-right num text-xs">{x.yes > 0 && `${x.yes.toFixed(2)} YES`} {x.no > 0 && `${x.no.toFixed(2)} NO`}</td>
-                    <td className="px-5 py-3 text-right"><span className="rounded-full bg-[#f8f1e7] px-3 py-1 text-xs font-semibold text-[#8a6a38]">{m?.resolved ? "Redeem" : "Sell"}</span></td>
+                    <td className="px-5 py-3 text-right"><span className="rounded-full bg-[var(--surface-sunk)] px-3 py-1 text-xs font-semibold text-[var(--brass-text)]">{m?.resolved ? "Redeem" : "Sell"}</span></td>
                   </tr>
                 );
               })}
@@ -307,7 +308,7 @@ export default function PredictPage() {
                     <td className="px-5 py-3 text-sm">{p.n}-leg parlay · stake {usd(p.stake)}</td>
                     <td className="px-5 py-3 text-right num text-xs">pays {usd(p.payout, 2)}</td>
                     <td className="px-5 py-3 text-right">{p.settled ? <span className="text-xs text-muted">Settled</span> : done
-                      ? <button disabled={busy === p.key} onClick={() => settleParlay(p)} className="rounded-full px-3 py-1 text-xs font-semibold text-[#2b2118]" style={{ background: CTA_GRAD }}>{busy === p.key ? "Settling…" : "Settle"}</button>
+                      ? <button disabled={busy === p.key} onClick={() => settleParlay(p)} className="rounded-full px-3 py-1 text-xs font-semibold text-[var(--dark)]" style={{ background: CTA_GRAD }}>{busy === p.key ? "Settling…" : "Settle"}</button>
                       : <span className="text-xs text-muted">{p.legs.filter((k) => byKey.get(k)?.resolved).length}/{p.n} resolved</span>}</td>
                   </tr>
                 );
@@ -315,7 +316,7 @@ export default function PredictPage() {
             </ListCard>
           )}
           {/* how it works */}
-          <section className="rounded-[22px] border border-line bg-white">
+          <section className="rounded-[22px] border border-line bg-surface">
             <button onClick={() => setHowOpen((o) => !o)} className="flex w-full items-center justify-between px-5 py-4 text-left font-semibold" aria-expanded={howOpen}>
               How it works <span aria-hidden>{howOpen ? "−" : "+"}</span>
             </button>
@@ -334,7 +335,7 @@ export default function PredictPage() {
         <aside className="space-y-4 xl:sticky xl:top-[136px]">
           {aside && <PmCard key={aside.key} m={aside} city={label(asideTile)} unit={asideTile?.unit ?? "USD"} />}
 
-          <div className="rounded-[22px] border border-line bg-white p-5">
+          <div className="rounded-[22px] border border-line bg-surface p-5">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold">Parlay slip</h2>
               {picked.length > 0 && <button onClick={() => setLegs({})} className="text-xs text-muted hover:text-text">Clear</button>}
@@ -344,10 +345,10 @@ export default function PredictPage() {
                 <ul className="mt-3 space-y-2 text-sm">
                   {picked.map((m) => (
                     <li key={m.key} className="flex items-center gap-2">
-                      <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${legs[m.key] ? "bg-up/15 text-up" : "bg-down/15 text-down"}`}>{legs[m.key] ? "YES" : "NO"}</span>
+                      <span className={`rounded px-2 py-1 text-[10px] font-bold ${legs[m.key] ? "bg-up/15 text-up" : "bg-down/15 text-down"}`}>{legs[m.key] ? "YES" : "NO"}</span>
                       <span className="flex-1 truncate">{label(tileOfFeed.get(m.feed))}</span>
                       <span className="num text-xs text-muted">{cents(legs[m.key] ? m.pYes : 1 - m.pYes)}</span>
-                      <button onClick={() => toggleLeg(m, legs[m.key])} className="text-muted hover:text-text" aria-label="Remove leg">✕</button>
+                      <button onClick={() => toggleLeg(m, legs[m.key])} className="text-muted hover:text-text" aria-label="Remove leg"><X size={14} aria-hidden /></button>
                     </li>
                   ))}
                 </ul>
@@ -355,7 +356,7 @@ export default function PredictPage() {
                 <div className="mt-3"><InfoRows rows={[
                   { label: "Combined odds", value: `${odds.toFixed(2)}×` },
                   { label: "House edge", value: "3%" },
-                  { label: "To win", value: <span className="text-2xl" style={{ color: "#8a6a38" }}>{usd(payout, 2)}</span> },
+                  { label: "To win", value: <span className="text-2xl" style={{ color: "var(--brass-text)" }}>{usd(payout, 2)}</span> },
                 ]} /></div>
                 {sameFeed && <p className="mt-2 text-xs text-down">Two legs share a feed. Remove one.</p>}
                 <div className="mt-4"><Cta busy={busy === "parlay"} disabled={!s || picked.length < 2 || sameFeed} onClick={placeParlay}>

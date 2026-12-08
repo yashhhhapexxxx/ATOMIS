@@ -42,7 +42,7 @@ function Visual({ kind, run, delay, reduce }: { kind: Viz; run: boolean; delay: 
     return (
       <svg viewBox="0 0 240 54" preserveAspectRatio="none" aria-hidden="true">
         {bars.map((h, i) => (
-          <motion.rect key={i} x={i * 5} width={3} rx={0.5} fill={i < 20 ? "var(--text)" : "#c3cac5"}
+          <motion.rect key={i} x={i * 5} width={3} rx={0.5} fill={i < 20 ? "var(--text)" : "var(--line)"}
             initial={{ y: 54, height: 0 }} animate={on ? { y: 54 - h, height: h } : {}} transition={t(i * 0.012, 0.6)} />
         ))}
       </svg>
@@ -92,7 +92,7 @@ function Visual({ kind, run, delay, reduce }: { kind: Viz; run: boolean; delay: 
       {fills.map((f, i) => {
         const h = f * 48;
         return (
-          <motion.rect key={i} x={i * 26 + 2} width={18} rx={1} fill={f > 0.9 ? "var(--gold)" : "#c3cac5"}
+          <motion.rect key={i} x={i * 26 + 2} width={18} rx={1} fill={f > 0.9 ? "var(--gold)" : "var(--line)"}
             initial={{ y: 54, height: 0 }} animate={on ? { y: 54 - h, height: h } : {}} transition={t(i * 0.05, 0.8)} />
         );
       })}
@@ -142,17 +142,13 @@ export default function MechanicsBand() {
           className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border px-5 py-4"
           style={{ borderColor: "rgba(175,142,91,0.35)", background: "linear-gradient(70deg, rgba(228,185,133,0.12), rgba(173,183,232,0.10))" }}
         >
-          <span className="rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[1.4px]" style={{ background: "#af8e5b", color: "#fff" }}>
+          <span className="rounded-full px-3 py-1 text-[11px] font-semibold tracking-[1.4px]" style={{ background: "var(--brass)", color: "#fff" }}>
             Powered by
           </span>
-          <span className="text-[15px] font-medium" style={{ color: "#2b2e36" }}>
+          <span className="text-[15px] font-medium" style={{ color: "var(--text)" }}>
             <strong>$PREDICT pm-AMM</strong>: every print market on Atomis is priced by PREDICT&apos;s pm-AMM, the AMM built for outcome tokens on Solana.
           </span>
         </div>
-        <p className={s.foot}>
-          FEES: 5 BPS TAKER, WAIVED FOR THE SMALLER SIDE · FUNDING PREMIUM κ = 0.02 PER 8H · pm-AMM: PARADIGM, NOV 2024 · CME HOUSING
-          FUTURES: SHILLER 2008
-        </p>
       </div>
     </section>
   );

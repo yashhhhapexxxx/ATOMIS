@@ -30,7 +30,7 @@ const SANS =
 
 // Warm sunset palette from the original — the footage is a sunset, and
 // cool tints turn it muddy.
-const COL_BG = "#1a0f0a"
+const COL_BG = "var(--dark)"
 const COL_TEXT = "#fff4e8"
 
 // Progress breakpoints, as tuned in the original: the window clears inside
@@ -285,7 +285,7 @@ export default function SkylineHero({
         .sky-hero-cta:active { transform: translateY(0) scale(0.985); }
         .sky-hero-primary {
           background: ${COL_TEXT};
-          color: #1a0f0a;
+          color: var(--dark);
           border: 1px solid ${COL_TEXT};
         }
         .sky-hero-primary:hover { background: #fff; border-color: #fff; }

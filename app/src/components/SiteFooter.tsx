@@ -1,26 +1,73 @@
-export default function SiteFooter() {
+"use client";
+// Curtain footer: it sits fixed under the page, and the page slides up to reveal it.
+// The wordmark rises into place as the footer is revealed (no blur: blurring a big canvas while
+// scrolling read as a liquid wobble).
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import FooterWordmark from "./FooterWordmark";
+import Logo from "./Logo";
+
+const COLS: { title: string; links: [string, string][] }[] = [
+  { title: "Trade", links: [["Housing perps", "/markets"], ["Prediction markets", "/predict"], ["Portfolio", "/portfolio"]] },
+  { title: "Earn and protect", links: [["Provide liquidity", "/earn"], ["Owner Shield", "/shield"]] },
+  { title: "Trust", links: [["Price oracle", "/council"], ["Research and data", "/numbers"], ["Source code", "https://github.com/yashhhhapexxxx/LARP"]] },
+];
+
+export default function SiteFooter({ bottomGap = 0 }: { bottomGap?: number }) {
+  const curtain = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLElement>(null);
+  const [h, setH] = useState(0);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    const ro = new ResizeObserver(() => setH(inner.current?.offsetHeight ?? 0));
+    if (inner.current) ro.observe(inner.current);
+    return () => ro.disconnect();
+  }, []);
+
+  const { scrollYProgress } = useScroll({ target: curtain, offset: ["start end", "end end"] });
+  const opacity = useTransform(scrollYProgress, [0.3, 0.9], reduce ? [1, 1] : [0, 1]);
+  const y = useTransform(scrollYProgress, [0.3, 1], reduce ? [0, 0] : [48, 0]);
+
   return (
-    <footer className="border-t border-line px-4 sm:px-6 py-7">
-      <div className="max-w-[1600px] mx-auto grid sm:grid-cols-[1fr_auto] gap-4 items-end">
-        <div>
-          <div className="font-bold">
-            Atomis <span className="text-muted font-normal">· The real economy, made tradable.</span>
+    <div ref={curtain} className="footer-curtain" style={h ? { height: h } : undefined}>
+      <footer ref={inner} className="footer" style={{ paddingBottom: bottomGap }}>
+        <div className="footer-in">
+          <div className="footer-top">
+            <div className="footer-brand">
+              <Link href="/" className="flex items-center gap-2" aria-label="Atomis home">
+                <Logo size={22} />
+                <span className="serif text-[22px] leading-none">Atomis</span>
+              </Link>
+              <p>Own the street without buying the building. Housing perps that pay rent, on Solana.</p>
+            </div>
+            {COLS.map((c) => (
+              <nav key={c.title} aria-label={c.title}>
+                <h2>{c.title}</h2>
+                <ul>
+                  {c.links.map(([label, href]) => (
+                    <li key={href}>
+                      {href.startsWith("http")
+                        ? <a href={href} target="_blank" rel="noreferrer">{label}</a>
+                        : <Link href={href}>{label}</Link>}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
-          <p className="text-xs text-muted mt-2 max-w-3xl">
-            Zillow Research (ZHVI, ZORI) · Realtor.com® Economic Research · FHFA HPI · S&amp;P CoreLogic
-            Case-Shiller via FRED · Inside Airbnb (CC BY 4.0). Indexed values include source hashes. Demo USDC
-            is used on devnet/localnet; bots and replay runs are labelled.
-          </p>
+
+          <motion.div style={{ opacity, y }}>
+            <FooterWordmark />
+          </motion.div>
+
+          <div className="footer-bottom">
+            <p>Prices from Zillow Research, Realtor.com, FHFA and Case-Shiller via FRED. Each value is stored with its source hash.</p>
+            <p>Demo USDC on devnet. Simulated feeds and bot trades are labelled. © 2026 Atomis Markets</p>
+          </div>
         </div>
-        <div className="flex gap-4 text-xs text-muted">
-          <a href="/markets" className="hover:text-text">Markets</a>
-          <a href="/predict" className="hover:text-text">Predict</a>
-          <a href="/earn" className="hover:text-text">Earn</a>
-          <a href="/shield" className="hover:text-text">Shield</a>
-          <a href="/council" className="hover:text-text">Oracle</a>
-          <a href="/numbers" className="hover:text-text">Research</a>
-        </div>
-      </div>
-    </footer>
+      </footer>
+    </div>
   );
 }

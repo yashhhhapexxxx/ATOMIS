@@ -12,17 +12,17 @@
 @media (min-width: 1024px) { .stat:nth-child(2n+1) { border-left: 1px solid var(--line); padding-left: 24px; } .stat:first-child { border-left: 0; padding-left: 0; } }
 .stat:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 .label { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.value { margin: 18px 0 14px; font-size: clamp(3rem, 5.4vw, 4.4rem); font-weight: 300; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 4px; }
+.value { margin: 16px 0 16px; font-size: clamp(3rem, 5.4vw, 4.4rem); font-weight: 300; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 4px; }
 .digits { display: inline-grid; }
 .digits > span { grid-area: 1 / 1; text-align: left; }
 .ghost { visibility: hidden; }
-.unit { color: #a3aca7; font-size: .5em; letter-spacing: -.01em; }
+.unit { color: var(--text-3); font-size: .5em; letter-spacing: -.01em; }
 .detail { position: relative; min-height: 3.2em; font-size: 14px; line-height: 1.45; color: var(--text); }
 .detail > span { position: absolute; inset: 0; transition: opacity .25s ease, transform .25s ease; }
 .ctx { opacity: 0; transform: translateY(4px); color: var(--muted); }
 .stat:hover .main, .stat:focus-visible .main { opacity: 0; transform: translateY(-4px); }
 .stat:hover .ctx, .stat:focus-visible .ctx { opacity: 1; transform: none; }
-.viz { margin-top: auto; padding-top: 22px; height: 76px; }
+.viz { margin-top: auto; padding-top: 24px; height: 76px; }
 .viz svg { display: block; width: 100%; height: 54px; overflow: visible; }
 .foot { margin-top: 36px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); line-height: 1.8; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
