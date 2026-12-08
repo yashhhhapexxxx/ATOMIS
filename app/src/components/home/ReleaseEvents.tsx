@@ -1,216 +1,159 @@
 "use client";
-
+// H5 · Every data release is an event.
+// One picture carries the idea: the housing index (top) is flat for a month and jumps only when a source
+// prints; the prediction market on the next print (bottom) moves every day and settles at the print.
+// Hover or drag across either chart for a shared crosshair. Four small figures follow, details behind ⓘ.
 import dynamic from "next/dynamic";
-import { useEffect, useRef } from "react";
-import { animate, motion, useInView, useReducedMotion } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
+import InfoDot from "../InfoDot";
 
-const NeuroNoise = dynamic(
-  () => import("@paper-design/shaders-react").then((m) => m.NeuroNoise),
-  { ssr: false },
-);
+const NeuroNoise = dynamic(() => import("@paper-design/shaders-react").then((m) => m.NeuroNoise), { ssr: false });
+const BACK = "#141B26", MID = "#B5832A", FRONT = "#ffd3a8"; // shader needs literal colours
+const EASE = [0.32, 0.72, 0, 1] as const;
 
-const BACK = "#141B26"; // shader needs literal colours: ink
-const MID = "#B5832A"; // brass
-const FRONT = "#ffd3a8";
-const GOLD_BORDER = "rgba(255,196,170,0.18)";
-
-const NODES = [
-  { label: "ZILLOW ZHVI", cadence: "monthly", cards: ["Austin up next month?|46"] },
-  { label: "REALTOR.COM", cadence: "monthly", cards: ["Miami ≥ +0.3%?|58", "Phoenix up next month?|51"] },
-  { label: "FHFA HPI", cadence: "monthly", cards: ["US index up?|63"] },
-  { label: "NEXT PRINT", cadence: "markets open", cards: [] as string[], next: true },
+// ---- illustrative series: 3 monthly prints, one market per print ----
+const DAYS = 90;
+const PRINTS = [
+  { day: 30, src: "Zillow ZHVI", up: true },
+  { day: 60, src: "Realtor.com", up: false },
+  { day: 90, src: "FHFA HPI", up: true },
 ];
-
-type Stat = {
-  value: number;
-  decimals: number;
-  prefix?: string;
-  suffix?: string;
-  label: string;
-  detail: string;
-};
-
-const STATS: Stat[] = [
-  { value: 416, decimals: 0, label: "Prediction markets every release cycle", detail: "2 per city: up at all? · up ≥ 0.3%?" },
-  { value: 3, decimals: 0, label: "Independent sources per print", detail: "Zillow · Realtor.com · FHFA → median on chain" },
-  { value: 92.5, decimals: 1, suffix: "%", label: "Next-print direction called right by a simple model", detail: "Out of sample, 25,995 city-months · forecasting is a skill" },
-  { value: 0.77, decimals: 2, prefix: "$", suffix: "M", label: "Where price-only housing perps ended up", detail: "Parcl TVL, down from ~$33M, DefiLlama Oct 2026" },
-];
-
-function fmt(s: Stat, v: number) {
-  return `${s.prefix ?? ""}${v.toFixed(s.decimals)}${s.suffix ?? ""}`;
+function rng(seed: number) { return () => ((seed = (seed * 16807) % 2147483647) / 2147483647); }
+function series() {
+  const r = rng(7), idx: number[] = [], yes: number[] = [];
+  let level = 100, p = 50, pi = 0;
+  for (let d = 0; d <= DAYS; d++) {
+    const pr = PRINTS[pi];
+    if (pr && d === pr.day) { level += pr.up ? 0.4 : -0.25; p = pr.up ? 100 : 0; }
+    else if (pr) {
+      const left = (pr.day - d) / 30; // drift toward the outcome as the print nears
+      const target = pr.up ? 72 : 28;
+      p += (target - p) * 0.08 * (1 - left) + (r() - 0.5) * 18 * Math.sqrt(left + 0.15);
+      p = Math.max(4, Math.min(96, p));
+    }
+    idx.push(level); yes.push(p);
+    if (pr && d === pr.day) { pi++; p = 50; }
+  }
+  return { idx, yes };
 }
 
-function CountUp({ stat, run, reduce }: { stat: Stat; run: boolean; reduce: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !run || reduce) return;
-    const controls = animate(0, stat.value, {
-      duration: 1.4,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (v) => {
-        el.textContent = fmt(stat, v);
-      },
-    });
-    return () => controls.stop();
-  }, [run, reduce, stat]);
-  return <span ref={ref}>{fmt(stat, stat.value)}</span>;
-}
+const DATA = series();
+const VW = 1000, TOP_H = 120, BOT_H = 150, GAP = 36;
+function ReleaseChart({ reduce }: { reduce: boolean }) {
+  const { idx, yes } = DATA;
+  const [hover, setHover] = useState<number | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const inView = useInView(svgRef, { once: true, amount: 0.4 });
+  const x = (d: number) => (d / DAYS) * VW;
+  const iMin = Math.min(...idx) - 0.15, iMax = Math.max(...idx) + 0.15;
+  const yI = (v: number) => 10 + (1 - (v - iMin) / (iMax - iMin)) * (TOP_H - 20);
+  const yP = (v: number) => TOP_H + GAP + 8 + (1 - v / 100) * (BOT_H - 16);
+  const stepPath = idx.map((v, d) => (d === 0 ? `M0 ${yI(v)}` : `H${x(d)} V${yI(v)}`)).join(" ");
+  const yesPath = yes.map((v, d) => `${d ? "L" : "M"}${x(d).toFixed(1)} ${yP(v).toFixed(1)}`).join(" ");
+  const H = TOP_H + GAP + BOT_H + 24;
+  const day = hover ?? 74; // resting on a mid-month day, where the market is live and the index is flat
+  const onMove = (e: React.PointerEvent) => {
+    const r = svgRef.current!.getBoundingClientRect();
+    setHover(Math.max(0, Math.min(DAYS, Math.round(((e.clientX - r.left) / r.width) * DAYS))));
+  };
+  const draw = { initial: reduce ? false : { pathLength: 0 }, animate: inView || reduce ? { pathLength: 1 } : {}, transition: { duration: 1.8, ease: EASE } } as const;
 
-function MarketCard({ text, delay, show, reduce }: { text: string; delay: number; show: boolean; reduce: boolean }) {
-  const [q, price] = text.split("|");
   return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, y: 10, scale: 0.96 }}
-      animate={show || reduce ? { opacity: 1, y: 0, scale: 1 } : undefined}
-      transition={{ delay, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="rounded-xl bg-surface/5 px-3 py-3 backdrop-blur-md"
-      style={{ border: `1px solid ${GOLD_BORDER}` }}
-    >
-      <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="font-mono text-[9px] text-white/40">Example</span>
-        <span className="font-mono text-[11px] tabular-nums" style={{ color: FRONT }}>
-          YES {price}¢
-        </span>
+    <figure className="re-chart">
+      <div className="re-readout" aria-live="polite">
+        <span><i className="re-key re-key-idx" />Housing index <b className="num">{idx[day].toFixed(2)}</b></span>
+        <span><i className="re-key re-key-yes" />Market on next print <b className="num">YES {Math.round(yes[day])}¢</b></span>
+        <span className="re-day num">Day {day}</span>
       </div>
-      <p className="text-[13px] leading-snug text-white/85">{q}</p>
+      <svg ref={svgRef} viewBox={`0 0 ${VW} ${H}`} className="re-svg" onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => setHover(null)}
+        role="img" aria-label="Example: the housing index is flat between monthly prints while the prediction market price moves every day">
+        {PRINTS.map((p) => (
+          <g key={p.day}>
+            <line x1={x(p.day)} x2={x(p.day)} y1={0} y2={H - 24} className="re-print" />
+            <text x={x(p.day) - 8} y={H - 6} textAnchor="end" className="re-print-label">{p.src}</text>
+          </g>
+        ))}
+        <line x1={0} x2={VW} y1={yP(50)} y2={yP(50)} className="re-mid" />
+        <motion.path d={stepPath} className="re-idx" {...draw} />
+        <motion.path d={yesPath} className="re-yes" {...draw} transition={{ ...draw.transition, delay: 0.3 }} />
+        <line x1={x(day)} x2={x(day)} y1={0} y2={H - 24} className="re-cross" />
+        <circle cx={x(day)} cy={yI(idx[day])} r={5} className="re-dot-idx" />
+        <circle cx={x(day)} cy={yP(yes[day])} r={5} className="re-dot-yes" />
+      </svg>
+      <figcaption className="re-cap">Example</figcaption>
+    </figure>
+  );
+}
+
+// ---- figures ----
+function Fig({ i, show, reduce, children, value, label, info }: { i: number; show: boolean; reduce: boolean; children: React.ReactNode; value: string; label: string; info: React.ReactNode }) {
+  return (
+    <motion.div className="re-fig" initial={reduce ? false : { opacity: 0, y: 16 }} animate={show || reduce ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.7, ease: EASE, delay: i * 0.08 }}>
+      <div className="re-fig-viz" aria-hidden="true">{children}</div>
+      <div className="re-fig-value num">{value}</div>
+      <div className="re-fig-label">{label} <InfoDot label={`About: ${label}`} align={i > 1 ? "right" : "left"}>{info}</InfoDot></div>
     </motion.div>
   );
 }
 
-function Timeline({ reduce }: { reduce: boolean }) {
+function Figures({ reduce }: { reduce: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.35 });
-  const step = 0.45;
-
+  const show = useInView(ref, { once: true, amount: 0.3 });
+  const t = (d: number) => ({ duration: 1.1, ease: EASE, delay: 0.3 + d });
   return (
-    <div ref={ref} className="relative mt-12 md:mt-16">
-      {/* rail: vertical on mobile, horizontal on md+ */}
-      <div aria-hidden className="absolute left-[7px] top-2 bottom-2 w-px bg-surface/10 md:left-0 md:right-0 md:top-[7px] md:bottom-auto md:h-px md:w-auto" />
-      <motion.div
-        aria-hidden
-        className="absolute left-[7px] top-2 hidden h-px origin-left md:left-0 md:right-0 md:top-[7px] md:block"
-        style={{ background: "linear-gradient(90deg, var(--brass-on-dark), var(--down-on-dark))" }}
-        initial={reduce ? false : { scaleX: 0 }}
-        animate={inView || reduce ? { scaleX: 1 } : undefined}
-        transition={{ duration: step * NODES.length, ease: "linear" }}
-      />
-      <ol className="relative grid gap-8 md:grid-cols-4 md:gap-5">
-        {NODES.map((n, i) => {
-          const d = i * step;
-          return (
-            <li key={n.label} className="relative pl-8 md:pl-0 md:pt-8">
-              <motion.span
-                aria-hidden
-                className="absolute left-0 top-0.5 block size-[15px] rounded-full md:top-0"
-                style={{ border: `1px solid ${GOLD_BORDER}`, background: BACK }}
-                initial={reduce ? false : { backgroundColor: BACK, boxShadow: "0 0 0 0 rgba(255,196,170,0)" }}
-                animate={
-                  reduce
-                    ? { backgroundColor: n.next ? BACK : FRONT, boxShadow: "0 0 14px 2px rgba(255,196,170,0.45)" }
-                    : inView
-                      ? {
-                          backgroundColor: n.next ? BACK : FRONT,
-                          boxShadow: [
-                            "0 0 0 0 rgba(255,196,170,0)",
-                            "0 0 26px 8px rgba(255,196,170,0.7)",
-                            "0 0 14px 2px rgba(255,196,170,0.4)",
-                          ],
-                        }
-                      : undefined
-                }
-                transition={{ delay: d, duration: 0.9, ease: "easeOut" }}
-              />
-              {n.next && !reduce && inView && (
-                <motion.span
-                  aria-hidden
-                  className="absolute left-0 top-0.5 block size-[15px] rounded-full md:top-0"
-                  style={{ border: `1px solid ${FRONT}` }}
-                  initial={{ scale: 1, opacity: 0.8 }}
-                  animate={{ scale: 2.4, opacity: 0 }}
-                  transition={{ delay: d, duration: 1.8, repeat: Infinity, ease: "easeOut" }}
-                />
-              )}
-              <p className="font-mono text-[11px]" style={{ color: n.next ? FRONT : "rgba(255,255,255,0.85)" }}>
-                {n.label} <span className="text-white/40">· {n.cadence}</span>
-              </p>
-              <div className="mt-3 flex flex-col gap-2">
-                {n.next ? (
-                  <p className="text-[13px] leading-snug text-white/55">
-                    Markets on every city&apos;s next print open as soon as the last one settles.
-                  </p>
-                ) : (
-                  n.cards.map((c, j) => (
-                    <MarketCard key={c} text={c} delay={d + 0.25 + j * 0.15} show={inView} reduce={reduce} />
-                  ))
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+    <div ref={ref} className="re-figs">
+      <Fig i={0} show={show} reduce={reduce} value="416" label="markets every release" info={<>Two per city on every print: <b>up at all?</b> and <b>up ≥ 0.3%?</b></>}>
+        <svg viewBox="0 0 208 40">{Array.from({ length: 416 }, (_, k) => (
+          <motion.rect key={k} x={(k % 104) * 2} y={Math.floor(k / 104) * 10 + 2} width={1.4} height={7} rx={0.5} className="re-fill"
+            initial={reduce ? false : { opacity: 0 }} animate={show ? { opacity: 1 } : {}} transition={{ duration: 0.3, delay: 0.2 + k * 0.002 }} />
+        ))}</svg>
+      </Fig>
+      <Fig i={1} show={show} reduce={reduce} value="3" label="sources per print" info={<><b>Zillow, Realtor.com and FHFA</b>. Their median is what settles on chain.</>}>
+        <svg viewBox="0 0 208 40">
+          {[6, 20, 34].map((y, k) => (
+            <g key={y}>
+              <circle cx={10} cy={y} r={4} className="re-fill" />
+              <motion.path d={`M14 ${y} C 90 ${y}, 110 20, 182 20`} className="re-line" initial={reduce ? false : { pathLength: 0 }} animate={show ? { pathLength: 1 } : {}} transition={t(k * 0.12)} />
+            </g>
+          ))}
+          <circle cx={190} cy={20} r={7} className="re-accent" />
+        </svg>
+      </Fig>
+      <Fig i={2} show={show} reduce={reduce} value="92.5%" label="next prints called right" info={<>A simple model, tested out of sample on <b>25,995 city-months</b>. Forecasting housing is a skill, so these markets reward it.</>}>
+        <svg viewBox="0 0 208 40">
+          <circle cx={20} cy={20} r={16} className="re-track" />
+          <motion.circle cx={20} cy={20} r={16} className="re-ring" transform="rotate(-90 20 20)" initial={reduce ? false : { pathLength: 0 }} animate={show ? { pathLength: 0.925 } : {}} transition={t(0)} />
+        </svg>
+      </Fig>
+      <Fig i={3} show={show} reduce={reduce} value="$0.77M" label="left in price-only perps" info={<>Parcl TVL fell from <b>~$33M</b> to $0.77M (DefiLlama, Oct 2026). Price-only housing perps go quiet between prints.</>}>
+        <svg viewBox="0 0 208 40">
+          <motion.rect x={0} y={6} height={10} rx={3} className="re-track-fill" initial={reduce ? false : { width: 0 }} animate={show ? { width: 200 } : {}} transition={t(0)} />
+          <motion.rect x={0} y={24} height={10} rx={3} className="re-accent" initial={reduce ? false : { width: 0 }} animate={show ? { width: 4.7 } : {}} transition={t(0.4)} />
+          <text x={150} y={14} className="re-svg-label" textAnchor="end">~$33M</text>
+          <text x={12} y={33} className="re-svg-label">now</text>
+        </svg>
+      </Fig>
     </div>
   );
 }
 
 export default function ReleaseEvents() {
   const reduce = useReducedMotion() ?? false;
-  const statsRef = useRef<HTMLDListElement>(null);
-  const statsInView = useInView(statsRef, { once: true, amount: 0.4 });
-
   const mask = "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.35) 30%, #000 75%)";
-
   return (
-    <div className="w-full">
-      <section
-        aria-labelledby="release-events-title"
-        className="relative isolate flex min-h-[100svh] flex-col justify-center overflow-hidden py-16 text-white md:py-20"
-        style={{ background: BACK, paddingInline: "max(1.5rem, calc((100vw - 1180px) / 2 + 1.5rem))" }}
-      >
-        {(
-          <NeuroNoise
-            aria-hidden
-            className="absolute inset-0 -z-10 size-full opacity-70"
-            style={{ maskImage: mask, WebkitMaskImage: mask }}
-            colorBack={BACK}
-            colorMid={MID}
-            colorFront={FRONT}
-            brightness={0.05}
-            contrast={0.4}
-            speed={reduce ? 0 : 0.4}
-            scale={0.8}
-          />
-        )}
-
-        <p className="font-mono text-[11px]" style={{ color: FRONT }}>
-          Every data release is an event
-        </p>
-        <h2 id="release-events-title" className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight md:text-4xl lg:text-5xl">
-          Monthly data.{" "}
-          <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--brass-on-dark), var(--down-on-dark))" }}>
-            Action every day.
-          </span>
-        </h2>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/60">
-          Housing indexes print once a month. Atomis opens a prediction market on every city&apos;s next print, so there is
-          always something to trade, forecast or hedge.
-        </p>
-
-        <Timeline reduce={reduce} />
-
-        <dl ref={statsRef} className="mt-14 grid grid-cols-2 border-t border-white/10 lg:grid-cols-4">
-          {STATS.map((s) => (
-            <div key={s.label} className="flex flex-col gap-2 border-l border-white/10 px-4 pt-8 pb-4 md:px-6">
-              <dt className="order-2 text-sm leading-snug text-white/60">{s.label}</dt>
-              <dd className="order-1 text-4xl font-semibold tracking-tight tabular-nums md:text-5xl lg:text-6xl" style={{ color: "var(--brass-tint)" }}>
-                <CountUp stat={s} run={statsInView} reduce={reduce} />
-              </dd>
-              <dd className="order-3 font-mono text-[10px] leading-relaxed text-white/35">{s.detail}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-    </div>
+    <section aria-labelledby="release-events-title" className="re-section">
+      <NeuroNoise aria-hidden className="absolute inset-0 -z-10 size-full opacity-25" style={{ maskImage: mask, WebkitMaskImage: mask }}
+        colorBack={BACK} colorMid={MID} colorFront={FRONT} brightness={0.05} contrast={0.4} speed={reduce ? 0 : 0.4} scale={0.8} />
+      <div className="re-inner">
+        <div className="pcards-head" style={{ padding: 0, width: "auto" }}>
+          <h2 id="release-events-title" className="pcards-h2">Every data release is an event</h2>
+          <p className="pcards-lead">Monthly data. Action every day.</p>
+          <p className="pcards-sub">Housing indexes print once a month. Atomis opens a market on every city&apos;s next print, so the price moves daily.</p>
+        </div>
+        <ReleaseChart reduce={reduce} />
+        <Figures reduce={reduce} />
+      </div>
+    </section>
   );
 }

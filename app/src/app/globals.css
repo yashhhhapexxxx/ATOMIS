@@ -536,3 +536,75 @@ html[data-theme="dark"] .pcard-dark { box-shadow: inset 0 0 0 1px rgba(255,255,2
 .eg-zoom span { min-width: 42px; text-align: center; }
 .eg-node-head > span:first-child { white-space: nowrap; }
 .eg-node:not([data-moved]) { transition: box-shadow .3s, top .35s cubic-bezier(.32,.72,0,1); }
+
+/* info dot */
+.info-dot { position: relative; display: inline-flex; vertical-align: middle; }
+.info-dot > button { display: grid; place-items: center; width: 28px; height: 28px; margin: -6px; border-radius: 999px; color: var(--text-3); transition: color .2s, background .2s; }
+.info-dot > button:hover, .info-dot > button[aria-expanded="true"] { color: var(--text); background: var(--surface-sunk); }
+.info-pop { position: absolute; z-index: 20; top: calc(100% + 10px); left: -8px; width: min(300px, 80vw); padding: 12px 14px; border-radius: 12px; background: var(--surface-raise, var(--surface)); color: var(--text-2); font-size: 13px; line-height: 1.5; font-weight: 400; letter-spacing: 0; text-transform: none; box-shadow: 0 0 0 1px var(--line), 0 16px 40px -16px rgba(14,26,43,.4); transform-origin: top left; }
+.info-pop.is-right { left: auto; right: -8px; transform-origin: top right; }
+.info-pop b { color: var(--text); font-weight: 600; }
+
+/* H5 · release events (always a dark band, in both themes) */
+.re-section { position: relative; isolation: isolate; overflow: hidden; background: #141B26; color: #EEF1F4; padding: clamp(72px, 10vw, 128px) 0;
+  --text: #EEF1F4; --text-2: #B3BCC7; --text-3: #8592A1; --line: rgba(255,255,255,.12); --surface: #1B2432; --surface-sunk: rgba(255,255,255,.06); --surface-raise: #222C3B; }
+.re-inner { width: min(1180px, 100%); margin: 0 auto; padding: 0 clamp(20px, 4vw, 32px); }
+.re-chart { margin-top: 40px; }
+.re-readout { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; font-size: 14px; color: var(--text-2); }
+.re-readout b { color: var(--text); font-weight: 600; margin-left: 6px; }
+.re-day { margin-left: auto; color: var(--text-3); }
+.re-key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 8px; vertical-align: middle; }
+.re-key-idx { background: #EEF1F4; }
+.re-key-yes { background: #E0AE52; }
+.re-svg { display: block; width: 100%; height: auto; margin-top: 16px; touch-action: pan-y; cursor: crosshair; overflow: visible; }
+.re-print { stroke: rgba(255,255,255,.28); stroke-dasharray: 3 5; }
+.re-print-label { fill: #8592A1; font-size: 13px; }
+.re-mid { stroke: rgba(255,255,255,.08); }
+.re-idx { fill: none; stroke: #EEF1F4; stroke-width: 2.5; stroke-linejoin: round; }
+.re-yes { fill: none; stroke: #E0AE52; stroke-width: 2.5; stroke-linejoin: round; }
+.re-cross { stroke: rgba(255,255,255,.35); }
+.re-dot-idx { fill: #EEF1F4; stroke: #141B26; stroke-width: 2; }
+.re-dot-yes { fill: #E0AE52; stroke: #141B26; stroke-width: 2; }
+.re-cap { margin-top: 8px; font-size: 12px; color: var(--text-3); }
+.re-figs { margin-top: 56px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 900px) { .re-figs { grid-template-columns: repeat(2, 1fr); } }
+.re-fig { border-radius: 18px; padding: 20px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.re-fig-viz svg { display: block; width: 100%; height: 40px; overflow: visible; }
+.re-fig-value { margin-top: 18px; font-size: clamp(2rem, 3.2vw, 2.8rem); font-weight: 300; letter-spacing: -0.035em; line-height: 1; color: #F4E3C6; }
+.re-fig-label { margin-top: 8px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); }
+.re-fill { fill: #8592A1; }
+.re-line { fill: none; stroke: #8592A1; stroke-width: 1.5; }
+.re-accent { fill: #E0AE52; }
+.re-track { fill: none; stroke: rgba(255,255,255,.12); stroke-width: 5; }
+.re-ring { fill: none; stroke: #E0AE52; stroke-width: 5; stroke-linecap: round; }
+.re-track-fill { fill: rgba(255,255,255,.18); }
+
+/* H6 · liquidity */
+.mk-section { background: var(--surface); color: var(--text); padding: clamp(80px, 11vw, 140px) 0; }
+.mk-inner { width: min(1180px, 100%); margin: 0 auto; padding: 0 clamp(20px, 4vw, 32px); }
+.mk-grid { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 1000px) { .mk-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .mk-grid { grid-template-columns: 1fr; } }
+.mk-card { border-radius: 20px; padding: 20px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.mk-viz svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mk-title { margin-top: 20px; display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+.mk-line { margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+.mk-long { fill: var(--up); }
+.mk-short { fill: var(--down); }
+.mk-wire { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 4 5; animation-name: eg-flow; animation-duration: 1.2s; animation-timing-function: linear; animation-iteration-count: infinite; }
+@media (prefers-reduced-motion: reduce) { .mk-wire { animation-name: none; } }
+.mk-pool { fill: color-mix(in srgb, var(--brass) 22%, var(--surface)); stroke: var(--brass); stroke-width: 1.5; }
+.mk-pool-text { fill: var(--brass-text); font-size: 12px; font-weight: 600; }
+.mk-small { fill: var(--text-2); font-size: 12px; }
+.mk-free { fill: var(--up); font-weight: 600; }
+.mk-track { fill: color-mix(in srgb, var(--up) 25%, var(--surface)); }
+.mk-crowded { fill: var(--text); }
+.mk-divider { stroke: var(--brass); stroke-width: 2; }
+.mk-axis { stroke: var(--line); }
+.mk-curve { fill: none; stroke: var(--brass); stroke-width: 2.5; stroke-linecap: round; }
+.mk-cap { stroke: var(--down); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.mk-cap-text { fill: var(--down); font-weight: 600; }
+.mk-bar { fill: color-mix(in srgb, var(--text-3) 45%, var(--surface)); }
+.re-svg-label { fill: #141B26; font-size: 9px; font-weight: 600; }
+.re-svg-label:last-child { fill: #B3BCC7; }
+@media (max-width: 640px) { .info-pop, .info-pop.is-right { position: fixed; left: 16px; right: 16px; top: auto; bottom: 16px; width: auto; z-index: 60; transform-origin: bottom center; } }
