@@ -5,16 +5,16 @@
 export type Ptr = { x: number; y: number; on: number }; // on: 0..1, eased in/out by the loop
 export type Scene = (c: CanvasRenderingContext2D, w: number, h: number, t: number, p: Ptr) => void;
 
-const lens = (x: number, y: number, p: Ptr, r = 70) => {
+export const lens = (x: number, y: number, p: Ptr, r = 70) => {
   if (!p.on) return 1;
   const d = Math.hypot(x - p.x, y - p.y);
   return d > r ? 1 : 1 + 0.9 * p.on * (1 - d / r) ** 2;
 };
-const dot = (c: CanvasRenderingContext2D, x: number, y: number, r: number) => {
+export const dot = (c: CanvasRenderingContext2D, x: number, y: number, r: number) => {
   if (r < 0.3) return;
   c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
 };
-const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
+export const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
 
 // 01. A house made of dots. A 3% slice gets selected and pulled out, then snaps back: you can't buy part of it.
 export const house: Scene = (c, w, h, t, p) => {

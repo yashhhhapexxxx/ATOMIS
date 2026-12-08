@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTiles } from "@/lib/data";
 import { animate, motion, useInView, useReducedMotion } from "framer-motion";
 import { MIAMI_SERIES } from "./transparency/data";
+import InfoDot from "../InfoDot";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const EXPLORER =
@@ -49,11 +50,11 @@ function CountUp({ to, run, reduce }: { to: number; run: boolean; reduce: boolea
   return <>{fmt(val)}</>;
 }
 
-const STATS = [
+const STATS: { k: string; v: string; info?: string }[] = [
   { k: "FEEDS", v: "feeds" },
   { k: "3-of-5", v: "council commit–reveal" },
   { k: "sha256", v: "of every source file on-chain" },
-  { k: "Attested", v: "owner home values stay off-chain: value range only" },
+  { k: "Attested", v: "owner home values stay off-chain", info: "Value range only." },
 ];
 
 export default function Transparency() {
@@ -76,16 +77,15 @@ export default function Transparency() {
       <div ref={ref} className="mx-auto grid max-w-[1240px] items-center gap-12 px-6 py-20 md:grid-cols-2 md:px-10 md:py-24">
         {/* Left */}
         <motion.div
-          className="flex flex-col items-center text-center"
+          className="flex flex-col items-start text-left"
+          style={{ color: "#EEF1F4", "--text": "#EEF1F4", "--text-2": "#B3BCC7", "--text-3": "#8592A1", "--surface-sunk": "rgba(255,255,255,.08)", "--surface-raise": "#222C3B", "--line": "rgba(255,255,255,.14)" } as React.CSSProperties}
           initial={reduce ? false : { opacity: 0, y: 24 }}
           animate={show ? { opacity: 1, y: 0 } : undefined}
           transition={{ duration: 0.8, ease: EASE }}
         >
-          <span className={`${micro} rounded-full bg-surface px-4 py-2 text-[var(--text)]`}>On-chain verified</span>
-          <h2 id="transparency-title" className="mt-6 text-[48px] leading-[1.05] text-white md:text-[64px]">
-            Transparency
-          </h2>
-          <p className="mt-5 max-w-[440px] text-[16px] leading-[1.55] text-white/85 md:text-[17px]">
+          <h2 id="transparency-title" className="pcards-h2">Transparency</h2>
+          <p className="pcards-lead">On-chain verified</p>
+          <p className="pcards-sub max-w-[440px]">
             Every price, funding payment and market resolution is checked against public sources and settled on Solana.
           </p>
           <a
@@ -98,11 +98,14 @@ export default function Transparency() {
             <ArrowUpRight size={16} aria-hidden />
             <span className="sr-only">(opens in a new tab)</span>
           </a>
-          <ul className="mt-10 grid w-full max-w-[640px] grid-cols-2 sm:grid-cols-4 gap-4 border-t border-white/25 pt-6 text-white">
+          <ul className="mt-10 grid w-full max-w-[640px] grid-cols-2 sm:grid-cols-4 gap-4 gap-y-6 border-t border-white/25 pt-6 text-white">
             {STATS.map((s) => (
-              <li key={s.v} className="flex flex-col items-center gap-1">
+              <li key={s.v} className="flex flex-col items-start gap-1">
                 <span className="text-[22px] font-light leading-none">{s.k === "FEEDS" ? (feedCount ? String(feedCount) : "200+") : s.k}</span>
-                <span className="text-[11px] leading-snug tracking-[1.2px] text-white/75">{s.v}</span>
+                <span className="text-[12px] leading-snug text-white/75">
+                  {s.v}
+                  {s.info && <> <InfoDot label="More about: Attested" align="right">{s.info}</InfoDot></>}
+                </span>
               </li>
             ))}
           </ul>

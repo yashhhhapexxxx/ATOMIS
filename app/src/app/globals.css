@@ -580,31 +580,12 @@ html[data-theme="dark"] .pcard-dark { box-shadow: inset 0 0 0 1px rgba(255,255,2
 .re-track-fill { fill: rgba(255,255,255,.18); }
 
 /* H6 · liquidity */
-.mk-section { background: var(--surface); color: var(--text); padding: clamp(80px, 11vw, 140px) 0; }
-.mk-inner { width: min(1180px, 100%); margin: 0 auto; padding: 0 clamp(20px, 4vw, 32px); }
-.mk-grid { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-@media (max-width: 1000px) { .mk-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 560px) { .mk-grid { grid-template-columns: 1fr; } }
-.mk-card { border-radius: 20px; padding: 20px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
-.mk-viz svg { display: block; width: 100%; height: auto; overflow: visible; }
-.mk-title { margin-top: 20px; display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
-.mk-line { margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--text-2); }
-.mk-long { fill: var(--up); }
-.mk-short { fill: var(--down); }
-.mk-wire { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 4 5; animation-name: eg-flow; animation-duration: 1.2s; animation-timing-function: linear; animation-iteration-count: infinite; }
-@media (prefers-reduced-motion: reduce) { .mk-wire { animation-name: none; } }
-.mk-pool { fill: color-mix(in srgb, var(--brass) 22%, var(--surface)); stroke: var(--brass); stroke-width: 1.5; }
-.mk-pool-text { fill: var(--brass-text); font-size: 12px; font-weight: 600; }
-.mk-small { fill: var(--text-2); font-size: 12px; }
-.mk-free { fill: var(--up); font-weight: 600; }
-.mk-track { fill: color-mix(in srgb, var(--up) 25%, var(--surface)); }
-.mk-crowded { fill: var(--text); }
-.mk-divider { stroke: var(--brass); stroke-width: 2; }
-.mk-axis { stroke: var(--line); }
-.mk-curve { fill: none; stroke: var(--brass); stroke-width: 2.5; stroke-linecap: round; }
-.mk-cap { stroke: var(--down); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.mk-cap-text { fill: var(--down); font-weight: 600; }
-.mk-bar { fill: color-mix(in srgb, var(--text-3) 45%, var(--surface)); }
+.mk-section { background: var(--surface); }
+.mk-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.mk-row .info-dot { margin-top: 18px; }
+.pcard .info-dot > button { color: inherit; opacity: .6; }
+.pcard .info-dot > button:hover, .pcard .info-dot > button[aria-expanded="true"] { opacity: 1; background: color-mix(in srgb, currentColor 14%, transparent); }
+.pcard .info-pop { width: min(270px, 78vw); }
 .re-svg-label { fill: #141B26; font-size: 9px; font-weight: 600; }
 .re-svg-label:last-child { fill: #B3BCC7; }
 @media (max-width: 640px) { .info-pop, .info-pop.is-right { position: fixed; left: 16px; right: 16px; top: auto; bottom: 16px; width: auto; z-index: 60; transform-origin: bottom center; } }

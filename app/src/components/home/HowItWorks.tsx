@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import s from "./how/how.module.css";
+import InfoDot from "../InfoDot";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -11,18 +12,21 @@ const STEPS = [
     tag: "Deposit",
     title: "Open a position",
     body: "Deposit USDC and go long or short a city with up to 5× leverage, positions from $1.",
+    info: "",
     art: "plates",
   },
   {
     tag: "Hold",
     title: "Hold & earn twice",
-    body: "Funding pays longs the city’s rent yield every 8 hours (median 5.87% gross). Each data release opens prediction markets on the next print.",
+    body: "Funding pays longs the city’s rent yield every 8 hours.",
+    info: "Median 5.87% gross. Each data release opens prediction markets on the next print.",
     art: "cubes",
   },
   {
     tag: "Exit",
     title: "Close anytime",
-    body: "Trade 24/7 with no expiry. Homeowners can flip it: one click shorts their city to hedge their home. An attestor verifies ownership, and only a value range goes on-chain, never the price.",
+    body: "Trade 24/7 with no expiry. Homeowners can flip it: one click shorts their city to hedge their home.",
+    info: "An attestor verifies ownership, and only a value range goes on-chain, never the price.",
     art: "coins",
   },
 ] as const;
@@ -104,16 +108,14 @@ export default function HowItWorks() {
 
   return (
     <section aria-labelledby="how-title" className="w-full bg-[var(--surface-sunk)] py-24 text-text md:py-36">
-      <div className="mx-auto max-w-[1180px] px-5 text-center md:px-8">
-        <span className="inline-flex items-center rounded-full border border-line bg-surface px-4 py-2 text-[11px] font-semibold tracking-[1.4px]">
-          How it works
-        </span>
-        <h2 id="how-title" className="mt-6 text-[clamp(2.4rem,5.6vw,4.6rem)] font-light leading-[1.02] tracking-[-0.035em]">
-          Pick a city. <span className="text-[var(--text-3)]">Earn twice.</span>
-        </h2>
-        <p className="mx-auto mt-5 max-w-[560px] text-[15px] leading-relaxed text-muted">
-          Go long any of 201 US housing markets from $1. Collect the city&apos;s rent through funding, and trade every monthly print on the side.
-        </p>
+      <div className="mx-auto max-w-[1180px] px-5 md:px-8">
+        <div className="pcards-head" style={{ padding: 0, width: "auto" }}>
+          <h2 id="how-title" className="pcards-h2">How it works</h2>
+          <p className="pcards-lead">Pick a city. Earn twice.</p>
+          <p className="pcards-sub">
+            Go long any of 201 US housing markets from $1. Collect the city&apos;s rent through funding, and trade every monthly print on the side.
+          </p>
+        </div>
 
         <ol ref={railRef} aria-label="Steps" className="mx-auto mt-14 hidden max-w-[1180px] grid-cols-3 md:grid">
           {STEPS.map((st, i) => (
@@ -176,7 +178,10 @@ export default function HowItWorks() {
                   {st.tag}
                 </span>
               </div>
-              <h3 className="mt-4 text-[22px] font-normal tracking-[-0.02em]">{st.title}</h3>
+              <h3 className="mt-4 text-[22px] font-normal tracking-[-0.02em]">
+                {st.title}{" "}
+                {st.info && <InfoDot label={`More about: ${st.title}`} align={i === STEPS.length - 1 ? "right" : "left"}>{st.info}</InfoDot>}
+              </h3>
               <p className="mt-2 min-h-[3.2em] text-[14px] leading-relaxed text-muted">{st.body}</p>
               <div className="mt-6">
                 <Art kind={st.art} delay={i * -2} />
