@@ -55,13 +55,13 @@ function Visual({ kind, run, delay, reduce }: { kind: Viz; run: boolean; delay: 
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, letterSpacing: ".12em", color: "var(--muted)" }}>
           <span>LONG 68% · 5 BPS</span><span>SHORT 32%</span>
         </div>
-        <div style={{ position: "relative", height: 8, marginTop: 8, borderRadius: 999, background: "color-mix(in srgb, var(--up) 22%, white)", overflow: "hidden" }}>
+        <div style={{ position: "relative", height: 8, marginTop: 8, borderRadius: 999, background: "color-mix(in srgb, var(--up) 22%, var(--surface))", overflow: "hidden" }}>
           <motion.div style={{ position: "absolute", inset: 0, background: "var(--text)", transformOrigin: "left" }}
             initial={{ scaleX: 0.5 }} animate={on ? { scaleX: 0.68 } : {}}
             transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 140, damping: 9, delay: delay + 0.3 }} />
         </div>
         <motion.span initial={{ opacity: 0 }} animate={on ? { opacity: 1 } : {}} transition={t(0.5, 0.4)}
-          style={{ position: "absolute", right: 0, top: 30, fontSize: 10, fontWeight: 600, letterSpacing: ".1em", color: "var(--up)", border: "1px solid color-mix(in srgb, var(--up) 40%, white)", borderRadius: 999, padding: "1px 7px" }}>
+          style={{ position: "absolute", right: 0, top: 30, fontSize: 10, fontWeight: 600, letterSpacing: ".1em", color: "var(--up)", border: "1px solid color-mix(in srgb, var(--up) 40%, var(--surface))", borderRadius: 999, padding: "1px 7px" }}>
           FEE 0
         </motion.span>
       </div>

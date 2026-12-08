@@ -96,3 +96,27 @@ export const crash: Scene = (c, w, h, t, p) => {
     }
   }
 };
+
+// 04. The fix: a price that moves every moment and climbs, with rent dropping in as brass dots.
+export const fixed: Scene = (c, w, h, t, p) => {
+  const cell = 8, cols = Math.ceil(w / cell) + 1;
+  const s = t * 3, off = (s % 1) * cell, first = Math.floor(s);
+  const floor = h * 0.94, span = h * 0.8;
+  const level = (k: number) => 0.42 + 0.004 * (k % 80) + 0.05 * Math.sin(k * 0.21) + 0.03 * Math.sin(k * 0.57); // always moving
+  for (let i = 0; i < cols; i++) {
+    const col = first + i, x = i * cell - off + cell / 2;
+    const top = floor - span * Math.min(0.95, level(col) + (i / cols) * 0.3);
+    for (let y = floor; y > floor - span - 1; y -= cell) {
+      const filled = y >= top;
+      c.fillStyle = filled ? `rgba(224,174,82,${0.45 + 0.5 * (i / cols)})` : "rgba(255,255,255,0.06)";
+      dot(c, x, y, cell * (filled ? 0.32 : 0.18) * lens(x, y, p));
+    }
+  }
+  // rent drops
+  for (let k = 0; k < 6; k++) {
+    const ph = ((t * 0.45 + k / 6) % 1), x = w * (0.15 + 0.7 * ((k * 0.618) % 1));
+    const y = h * 0.04 + ph * h * 0.5;
+    c.fillStyle = `rgba(255,224,160,${Math.sin(ph * Math.PI)})`;
+    dot(c, x, y, 3 * lens(x, y, p));
+  }
+};

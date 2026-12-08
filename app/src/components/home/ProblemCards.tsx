@@ -6,7 +6,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { HEADLINE, STEPS, SUB } from "./problem/content";
-import { crash, house, months, type Ptr, type Scene } from "./problem/scenes";
+import { crash, fixed, house, months, type Ptr, type Scene } from "./problem/scenes";
 
 const EASE = [0.32, 0.72, 0, 1] as const;
 const CARDS: { scene: Scene; tone: "blue" | "light" | "dark" }[] = [
@@ -73,10 +73,11 @@ function Card({ i, reduce }: { i: number; reduce: boolean }) {
 function Answer({ reduce }: { reduce: boolean }) {
   return (
     <motion.li className="pcard pcard-answer" {...enter(3, reduce)}>
-      <p className="pcard-body pcard-answer-text">
-        <span className="pcard-answer-lead">Atomis fixes all three:</span> rent-paying housing perps, a market on
-        every print, and a one-click hedge.
-      </p>
+      <div className="pcard-copy">
+        <h3 className="pcard-title">Atomis fixes all three</h3>
+        <p className="pcard-body">Rent-paying housing perps, a market on every print, and a one-click hedge.</p>
+      </div>
+      <SceneCanvas scene={fixed} />
     </motion.li>
   );
 }
