@@ -1,0 +1,1133 @@
+   Compiling blocks_oracle v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_oracle)
+   Compiling blocks_perps v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_perps)
+   Compiling blocks_predict v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_predict)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.48s
+     Running unittests src/lib.rs (target/debug/deps/blocks_perps-16e3d62fdffa86ed)
+
+running 32 tests
+test math::royalty_tests::epoch_boundaries ... ok
+test math::royalty_tests::route_discriminator_matches_anchor_global_name ... ok
+test math::royalty_tests::split_is_floor_and_never_exceeds_fees ... ok
+test math::tests::balanced_long_receives_rent ... ok
+test math::tests::bucket_rounds_up_to_1000_usdc ... ok
+test math::tests::crowded_long_pays ... ok
+test math::tests::enforced_cap_is_min_and_never_above_param ... ok
+test math::tests::fee_split_default_half ... ok
+test math::tests::flat_series_has_zero_vol ... ok
+test math::tests::isqrt_floor ... ok
+test math::tests::ln1p_matches_reference ... ok
+test math::tests::maint_clamps_to_bounds ... ok
+test math::tests::maint_monotone_in_sigma ... ok
+test math::tests::mark_tracks_skew ... ok
+test math::tests::max_leverage_is_inverse_initial_margin ... ok
+test math::tests::parse_opacity_reads_fields_at_layout_offsets ... ok
+test math::tests::paused_feed_is_never_usable ... ok
+test math::tests::pnl_and_equity ... ok
+test math::tests::return_variance_alternating_series ... ok
+test math::tests::ring_buffer_chronological_order ... ok
+test math::tests::shortfall_covered_by_fund_first ... ok
+test math::tests::too_few_observations_is_unknown ... ok
+test math::tests::unpaused_feed_usable_until_stale ... ok
+test tests::commitment_binds_all_fields ... ok
+test tests::discriminator_constant_matches_hash ... ok
+test tests::opacity_leverage_cap_rejects_above_cap ... ok
+test tests::opacity_pda_depends_on_feed ... ok
+test tests::ring_appends_once_per_round ... ok
+test tests::paused_feed_blocks_every_gated_action ... ok
+test tests::validate_params_rejects_bad_vol_band ... ok
+test tests::unpaused_fresh_feed_is_accepted ... ok
+test tests::shield_program_id_constant_matches_declared_id ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/deps/blocks_predict-8b85da34b5064cef)
+
+running 27 tests
+test pmamm::tests::buy_moves_price_and_round_trips ... ok
+test pmamm::tests::cdf_matches_known_values ... ok
+test pmamm::tests::invariant_holds ... ok
+test pmamm::tests::liquidity_shrinks_to_expiry ... ok
+test ref_tests::leg_pricing_takes_less_favourable_of_ref_and_live ... ok
+test ref_tests::leg_pricing_uses_reference_not_live_price ... ok
+test ref_tests::no_update_before_interval ... ok
+test ref_tests::opening_reference_matches_seeded_price ... ok
+test ref_tests::push_is_captured_only_by_next_snapshot_after_interval ... ok
+test ref_tests::repeated_trades_inside_interval_keep_snapshot ... ok
+test ref_tests::reveal_floor_blocks_front_run_but_not_fair_fill ... ok
+test ref_tests::update_after_interval_takes_pre_trade_price ... ok
+test ref_tests::update_at_exact_interval_takes_pre_trade_price ... ok
+test sealed_tests::refund_only_after_expiry_and_never_revealed ... ok
+test sealed_tests::commitment_binds_owner ... ok
+test sealed_tests::correct_salt_verifies ... ok
+test sealed_tests::wrong_salt_fails ... ok
+test void_tests::genuinely_missing_print_after_expiry_is_voidable ... ok
+test sealed_tests::sealed_escrow_is_not_free_collateral ... ok
+test void_tests::missing_print_before_expiry_is_not_voidable ... ok
+test void_tests::paused_round_is_not_lost ... ok
+test sealed_tests::wrong_amount_side_or_min_shares_fails ... ok
+test void_tests::present_value_is_not_lost ... ok
+test void_tests::paused_round_stays_unvoidable_even_long_after_expiry ... ok
+test sealed_tests::reveal_closed_at_expiry_or_after_print ... ok
+test void_tests::round_below_target_is_not_lost ... ok
+test void_tests::stalled_feed_voidable_only_after_grace ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/e2e.rs (target/debug/deps/e2e-64964eb25bd6791d)
+
+running 1 test
+test e2e_oracle_perps_predict ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.62s
+
+     Running tests/redeem_for.rs (target/debug/deps/redeem_for-ff20424fc382d993)
+
+running 5 tests
+test redeeming_before_resolution_fails ... ok
+test voided_market_pays_fifty_cents_per_share ... ok
+test keeper_pays_winner_and_closes_shares_with_rent_to_owner ... ok
+test owner_usdc_must_belong_to_the_owner ... ok
+test redeeming_twice_fails ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.84s
+
+     Running tests/royalty_route.rs (target/debug/deps/royalty_route-728b1735317d82ab)
+
+running 1 test
+test royalty_fees_reach_shield_pool ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.38s
+
+   Doc-tests blocks_perps
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests blocks_predict
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+MIAMI-HOME    2026-10-31      478,672.99 USD                yoy 0.75%  yield 6.65%
+MIAMI-RENT    2026-10-31        2,651.76 USD                yoy 2.11%  yield -
+NYC-HOME      2026-10-31      730,097.77 USD                yoy 4.73%  yield 5.67%
+NYC-RENT      2026-10-31        3,450.35 USD                yoy 4.16%  yield -
+AUSTIN-HOME   2026-10-31      408,203.09 USD                yoy -4.09%  yield 4.65%
+AUSTIN-RENT   2026-10-31        1,584.29 USD                yoy 1.11%  yield -
+SF-HOME       2026-10-31    1,119,834.30 USD                yoy 3.56%  yield 3.66%
+SF-RENT       2026-10-31        3,437.68 USD                yoy 12.16%  yield -
+LA-HOME       2026-10-31      948,169.62 USD                yoy 1.1%  yield 3.68%
+LA-RENT       2026-10-31        2,913.07 USD                yoy 2.1%  yield -
+PHX-HOME      2026-10-31      438,867.21 USD                yoy -1.1%  yield 4.70%
+PHX-RENT      2026-10-31        1,717.10 USD                yoy 1.43%  yield -
+CHICAGOIL-HOME 2026-10-31      355,724.18 USD                yoy 5.06%  yield 7.16%
+DALLASTX-HOME 2026-10-31      355,149.68 USD                yoy -1.95%  yield 5.56%
+HOUSTONTX-HOME 2026-10-31      300,544.16 USD                yoy -1.79%  yield 6.48%
+WASHINGDC-HOME 2026-10-31      567,915.39 USD                yoy 0.01%  yield 5.03%
+PHILADEPA-HOME 2026-10-31      384,753.40 USD                yoy 2.44%  yield 5.87%
+ATLANTAGA-HOME 2026-10-31      373,167.91 USD                yoy -1.59%  yield 5.88%
+BOSTONMA-HOME 2026-10-31      724,414.04 USD                yoy 1.84%  yield 4.88%
+RIVERSICA-HOME 2026-10-31      579,656.18 USD                yoy 0.7%  yield 5.22%
+DETROITMI-HOME 2026-10-31      261,801.10 USD                yoy 1.59%  yield 6.87%
+SEATTLEWA-HOME 2026-10-31      712,533.77 USD                yoy -2.15%  yield 3.75%
+MINNEAPMN-HOME 2026-10-31      383,169.71 USD                yoy 1.63%  yield 5.43%
+SANDIEGCA-HOME 2026-10-31      926,858.79 USD                yoy 0.88%  yield 3.80%
+TAMPAFL-HOME  2026-10-31      356,169.82 USD                yoy -0.58%  yield 6.65%
+DENVERCO-HOME 2026-10-31      551,274.41 USD                yoy -1.86%  yield 4.10%
+BALTIMOMD-HOME 2026-10-31      395,589.21 USD                yoy 0.27%  yield 5.81%
+STLOUISMO-HOME 2026-10-31      272,312.65 USD                yoy 3.12%  yield 6.24%
+ORLANDOFL-HOME 2026-10-31      381,458.33 USD                yoy -1.22%  yield 6.00%
+CHARLOTNC-HOME 2026-10-31      378,466.79 USD                yoy -1.05%  yield 5.43%
+SANANTOTX-HOME 2026-10-31      272,474.92 USD                yoy -1.93%  yield 6.17%
+PORTLANOR-HOME 2026-10-31      534,997.45 USD                yoy -0.31%  yield 4.04%
+SACRAMECA-HOME 2026-10-31      570,742.77 USD                yoy 0.12%  yield 4.80%
+PITTSBUPA-HOME 2026-10-31      225,658.47 USD                yoy 0.47%  yield 7.86%
+CINCINNOH-HOME 2026-10-31      304,027.31 USD                yoy 2.06%  yield 6.08%
+LASVEGANV-HOME 2026-10-31      419,364.50 USD                yoy -2.5%  yield 4.93%
+KANSASCMO-HOME 2026-10-31      323,161.35 USD                yoy 3.57%  yield 5.62%
+COLUMBUOH-HOME 2026-10-31      325,824.30 USD                yoy 1.24%  yield 5.61%
+INDIANAIN-HOME 2026-10-31      290,340.09 USD                yoy 1.03%  yield 6.24%
+CLEVELAOH-HOME 2026-10-31      249,000.35 USD                yoy 3.89%  yield 6.83%
+SANJOSECA-HOME 2026-10-31    1,525,472.59 USD                yoy -0.14%  yield 2.99%
+NASHVILTN-HOME 2026-10-31      446,521.05 USD                yoy -0.6%  yield 4.80%
+VIRGINIVA-HOME 2026-10-31      371,184.97 USD                yoy 2.75%  yield 6.08%
+PROVIDERI-HOME 2026-10-31      519,665.82 USD                yoy 3.46%  yield 4.95%
+JACKSONFL-HOME 2026-10-31      348,782.90 USD                yoy 0.23%  yield 5.71%
+MILWAUKWI-HOME 2026-10-31      382,089.03 USD                yoy 5.0%  yield 4.71%
+OKLAHOMOK-HOME 2026-10-31      242,134.76 USD                yoy 0.9%  yield 6.79%
+RALEIGHNC-HOME 2026-10-31      425,774.74 USD                yoy -1.8%  yield 4.67%
+MEMPHISTN-HOME 2026-10-31      241,757.35 USD                yoy -0.02%  yield 6.95%
+RICHMONVA-HOME 2026-10-31      390,168.88 USD                yoy 2.48%  yield 5.21%
+LOUISVIKY-HOME 2026-10-31      276,650.89 USD                yoy 1.38%  yield 5.90%
+NEWORLELA-HOME 2026-10-31      254,565.66 USD                yoy 1.04%  yield 7.38%
+SALTLAKUT-HOME 2026-10-31      553,611.50 USD                yoy 0.58%  yield 3.55%
+HARTFORCT-HOME 2026-10-31      397,327.08 USD                yoy 5.07%  yield 5.91%
+BUFFALONY-HOME 2026-10-31      284,124.74 USD                yoy 3.31%  yield 6.10%
+BIRMINGAL-HOME 2026-10-31      259,344.39 USD                yoy 2.33%  yield 6.51%
+ROCHESTNY-HOME 2026-10-31      280,040.69 USD                yoy 4.85%  yield 6.54%
+GRANDRAMI-HOME 2026-10-31      351,943.26 USD                yoy 4.69%  yield 5.81%
+TUCSONAZ-HOME 2026-10-31      334,578.19 USD                yoy -1.75%  yield 5.35%
+URBANHOHI-HOME 2026-10-31      858,203.42 USD                yoy 2.59%  yield 4.15%
+TULSAOK-HOME  2026-10-31      250,538.84 USD                yoy 2.8%  yield 6.53%
+FRESNOCA-HOME 2026-10-31      404,324.46 USD                yoy 0.86%  yield 5.87%
+WORCESTMA-HOME 2026-10-31      472,954.66 USD                yoy 1.92%  yield 5.30%
+OMAHANE-HOME  2026-10-31      304,000.81 USD                yoy 2.85%  yield 5.48%
+BRIDGEPCT-HOME 2026-10-31      684,787.25 USD                yoy 6.05%  yield 4.91%
+GREENVISC-HOME 2026-10-31      310,871.73 USD                yoy 1.0%  yield 5.99%
+ALBUQUENM-HOME 2026-10-31      346,083.19 USD                yoy 1.43%  yield 5.21%
+BAKERSFCA-HOME 2026-10-31      360,168.18 USD                yoy 0.06%  yield 6.00%
+ALBANYNY-HOME 2026-10-31      369,947.21 USD                yoy 4.83%  yield 5.45%
+KNOXVILTN-HOME 2026-10-31      361,500.32 USD                yoy 1.71%  yield 5.68%
+BATONROLA-HOME 2026-10-31      245,537.46 USD                yoy 2.52%  yield 6.64%
+MCALLENTX-HOME 2026-10-31      187,762.24 USD                yoy -0.29%  yield 7.24%
+NEWHAVECT-HOME 2026-10-31      403,040.38 USD                yoy 4.86%  yield 5.95%
+ELPASOTX-HOME 2026-10-31      233,261.47 USD                yoy 2.84%  yield 7.64%
+ALLENTOPA-HOME 2026-10-31      362,646.41 USD                yoy 3.23%  yield 5.99%
+OXNARDCA-HOME 2026-10-31      870,322.56 USD                yoy 0.95%  yield 4.03%
+COLUMBISC-HOME 2026-10-31      252,398.88 USD                yoy 1.33%  yield 7.42%
+NORTHPOFL-HOME 2026-10-31      404,781.39 USD                yoy -1.07%  yield 6.16%
+CHARLESSC-HOME 2026-10-31      431,618.85 USD                yoy -0.22%  yield 5.67%
+GREENSBNC-HOME 2026-10-31      258,924.99 USD                yoy 0.52%  yield 6.44%
+STOCKTOCA-HOME 2026-10-31      518,411.82 USD                yoy -1.8%  yield 5.59%
+CAPECORFL-HOME 2026-10-31      335,340.14 USD                yoy -2.77%  yield 6.41%
+BOISECIID-HOME 2026-10-31      489,168.14 USD                yoy 1.75%  yield 4.68%
+COLORADCO-HOME 2026-10-31      442,057.18 USD                yoy -1.66%  yield 4.72%
+LITTLERAR-HOME 2026-10-31      227,541.31 USD                yoy 3.3%  yield 6.36%
+LAKELANFL-HOME 2026-10-31      293,954.48 USD                yoy -2.05%  yield 7.31%
+AKRONOH-HOME  2026-10-31      237,908.56 USD                yoy 3.97%  yield 6.53%
+DESMOINIA-HOME 2026-10-31      289,556.54 USD                yoy 0.4%  yield 5.28%
+SPRINGFMA-HOME 2026-10-31      370,752.13 USD                yoy 3.23%  yield 6.44%
+OGDENUT-HOME  2026-10-31      504,792.37 USD                yoy 1.03%  yield 3.91%
+MADISONWI-HOME 2026-10-31      439,636.77 USD                yoy 3.01%  yield 5.05%
+WINSTONNC-HOME 2026-10-31      275,634.81 USD                yoy 1.35%  yield 6.51%
+DELTONAFL-HOME 2026-10-31      329,797.89 USD                yoy 0.25%  yield 6.36%
+SYRACUSNY-HOME 2026-10-31      266,567.77 USD                yoy 6.48%  yield 7.27%
+PROVOUT-HOME  2026-10-31      532,957.76 USD                yoy 0.75%  yield 4.01%
+TOLEDOOH-HOME 2026-10-31      201,281.34 USD                yoy 3.16%  yield 7.44%
+WICHITAKS-HOME 2026-10-31      219,970.26 USD                yoy 2.66%  yield 6.44%
+DURHAMNC-HOME 2026-10-31      398,212.74 USD                yoy -2.91%  yield 5.03%
+AUGUSTAGA-HOME 2026-10-31      247,988.96 USD                yoy 2.61%  yield 7.11%
+PALMBAYFL-HOME 2026-10-31      342,383.36 USD                yoy -0.06%  yield 6.61%
+JACKSONMS-HOME 2026-10-31      208,951.79 USD                yoy 2.41%  yield 8.28%
+HARRISBPA-HOME 2026-10-31      306,278.04 USD                yoy 2.43%  yield 5.77%
+SPOKANEWA-HOME 2026-10-31      408,987.09 USD                yoy 0.03%  yield 4.36%
+SCRANTOPA-HOME 2026-10-31      232,897.51 USD                yoy 2.78%  yield 6.97%
+CHATTANTN-HOME 2026-10-31      317,451.87 USD                yoy -0.43%  yield 5.62%
+MODESTOCA-HOME 2026-10-31      461,613.22 USD                yoy 0.27%  yield 5.33%
+LANCASTPA-HOME 2026-10-31      384,397.24 USD                yoy 4.23%  yield 4.88%
+PORTLANME-HOME 2026-10-31      529,928.45 USD                yoy 1.99%  yield 5.12%
+YOUNGSTOH-HOME 2026-10-31      171,747.17 USD                yoy 4.45%  yield 7.38%
+LANSINGMI-HOME 2026-10-31      243,699.74 USD                yoy 3.28%  yield 6.43%
+FAYETTEAR-HOME 2026-10-31      362,410.85 USD                yoy 1.91%  yield 5.13%
+FAYETTENC-HOME 2026-10-31      252,659.83 USD                yoy 0.03%  yield 6.83%
+LEXINGTKY-HOME 2026-10-31      323,319.10 USD                yoy 3.11%  yield 5.84%
+PENSACOFL-HOME 2026-10-31      305,853.46 USD                yoy 1.64%  yield 6.71%
+SANTAROCA-HOME 2026-10-31      780,552.34 USD                yoy 1.12%  yield 4.06%
+RENONV-HOME   2026-10-31      569,070.44 USD                yoy 2.53%  yield 4.34%
+HUNTSVIAL-HOME 2026-10-31      312,821.64 USD                yoy 1.11%  yield 5.32%
+PORTSTLFL-HOME 2026-10-31      381,407.12 USD                yoy -0.31%  yield 7.30%
+LAFAYETLA-HOME 2026-10-31      201,279.69 USD                yoy 2.51%  yield 8.12%
+MYRTLEBSC-HOME 2026-10-31      338,470.67 USD                yoy 0.61%  yield 6.10%
+SPRINGFMO-HOME 2026-10-31      269,987.76 USD                yoy 3.17%  yield 5.52%
+VISALIACA-HOME 2026-10-31      360,838.87 USD                yoy 1.86%  yield 5.90%
+KILLEENTX-HOME 2026-10-31      247,100.33 USD                yoy -1.43%  yield 6.29%
+ASHEVILNC-HOME 2026-10-31      412,492.35 USD                yoy -3.35%  yield 4.98%
+YORKPA-HOME   2026-10-31      308,580.68 USD                yoy 3.5%  yield 5.28%
+VALLEJOCA-HOME 2026-10-31      567,342.89 USD                yoy -0.62%  yield 5.20%
+SANTAMACA-HOME 2026-10-31      999,167.12 USD                yoy 4.12%  yield 4.10%
+SALINASCA-HOME 2026-10-31      844,068.82 USD                yoy 1.38%  yield 3.89%
+SALEMOR-HOME  2026-10-31      444,183.90 USD                yoy 0.16%  yield 4.37%
+MOBILEAL-HOME 2026-10-31      192,506.00 USD                yoy 0.41%  yield 7.93%
+READINGPA-HOME 2026-10-31      313,523.48 USD                yoy 3.88%  yield 5.83%
+CORPUSCTX-HOME 2026-10-31      218,023.01 USD                yoy 0.64%  yield 7.98%
+BROWNSVTX-HOME 2026-10-31      202,253.18 USD                yoy 1.05%  yield 8.84%
+MANCHESNH-HOME 2026-10-31      515,134.58 USD                yoy 2.03%  yield 4.91%
+FORTWAYIN-HOME 2026-10-31      256,388.09 USD                yoy 3.66%  yield 5.86%
+GULFPORMS-HOME 2026-10-31      221,707.70 USD                yoy 1.91%  yield 7.69%
+SALISBUMD-HOME 2026-10-31      424,643.06 USD                yoy 0.26%  yield 5.32%
+FLINTMI-HOME  2026-10-31      193,431.89 USD                yoy 3.7%  yield 6.42%
+PEORIAIL-HOME 2026-10-31      171,129.28 USD                yoy 6.14%  yield 7.93%
+CANTONOH-HOME 2026-10-31      216,634.92 USD                yoy 4.81%  yield 6.18%
+SAVANNAGA-HOME 2026-10-31      338,442.39 USD                yoy -2.96%  yield 6.20%
+ANCHORAAK-HOME 2026-10-31      421,714.71 USD                yoy 5.08%  yield 5.32%
+BEAUMONTX-HOME 2026-10-31      185,212.39 USD                yoy 3.95%  yield 8.39%
+SHREVEPLA-HOME 2026-10-31      181,544.02 USD                yoy 3.96%  yield 8.17%
+TRENTONNJ-HOME 2026-10-31      438,428.23 USD                yoy -0.04%  yield 6.80%
+MONTGOMAL-HOME 2026-10-31      211,411.58 USD                yoy 3.14%  yield 7.79%
+DAVENPOIA-HOME 2026-10-31      193,760.30 USD                yoy 4.6%  yield 6.33%
+TALLAHAFL-HOME 2026-10-31      279,553.29 USD                yoy 1.14%  yield 6.27%
+EUGENEOR-HOME 2026-10-31      448,206.80 USD                yoy 0.85%  yield 4.78%
+NAPLESFL-HOME 2026-10-31      552,420.83 USD                yoy -0.7%  yield 5.81%
+ANNARBOMI-HOME 2026-10-31      407,729.08 USD                yoy 1.94%  yield 5.98%
+OCALAFL-HOME  2026-10-31      267,716.39 USD                yoy -2.03%  yield 7.09%
+HICKORYNC-HOME 2026-10-31      264,476.83 USD                yoy 1.38%  yield 7.21%
+HUNTINGWV-HOME 2026-10-31      165,261.20 USD                yoy 1.55%  yield 7.88%
+FORTCOLCO-HOME 2026-10-31      541,734.76 USD                yoy -0.34%  yield 4.32%
+ROCKFORIL-HOME 2026-10-31      222,116.14 USD                yoy 8.17%  yield 7.45%
+LINCOLNNE-HOME 2026-10-31      297,862.74 USD                yoy 2.89%  yield 5.12%
+GAINESVFL-HOME 2026-10-31      296,923.42 USD                yoy -1.09%  yield 6.66%
+BOULDERCO-HOME 2026-10-31      704,333.73 USD                yoy -0.42%  yield 4.15%
+GREENBAWI-HOME 2026-10-31      342,808.36 USD                yoy 4.95%  yield 3.99%
+COLUMBUGA-HOME 2026-10-31      208,237.04 USD                yoy 3.52%  yield 7.61%
+SOUTHBEIN-HOME 2026-10-31      236,232.81 USD                yoy 6.11%  yield 6.33%
+SPARTANSC-HOME 2026-10-31      274,267.83 USD                yoy 0.72%  yield 6.34%
+GREELEYCO-HOME 2026-10-31      483,621.40 USD                yoy -2.09%  yield 4.31%
+LUBBOCKTX-HOME 2026-10-31      210,036.92 USD                yoy 2.38%  yield 7.28%
+CLARKSVTN-HOME 2026-10-31      287,566.39 USD                yoy 0.21%  yield 5.55%
+ROANOKEVA-HOME 2026-10-31      295,860.74 USD                yoy 2.86%  yield 5.66%
+EVANSVIIN-HOME 2026-10-31      224,157.47 USD                yoy 3.8%  yield 5.62%
+KINGSPOTN-HOME 2026-10-31      243,266.32 USD                yoy 0.94%  yield 6.69%
+KENNEWIWA-HOME 2026-10-31      433,137.79 USD                yoy 0.25%  yield 4.61%
+UTICANY-HOME  2026-10-31      230,815.48 USD                yoy 4.96%  yield 7.30%
+HAGERSTMD-HOME 2026-10-31      321,152.99 USD                yoy 2.02%  yield 5.91%
+DULUTHMN-HOME 2026-10-31      259,505.91 USD                yoy 4.45%  yield 6.96%
+OLYMPIAWA-HOME 2026-10-31      515,492.32 USD                yoy -0.3%  yield 4.74%
+LONGVIETX-HOME 2026-10-31      215,771.73 USD                yoy 1.19%  yield 6.22%
+WILMINGNC-HOME 2026-10-31      441,901.27 USD                yoy 0.78%  yield 4.74%
+SANLUISCA-HOME 2026-10-31      894,411.91 USD                yoy 1.84%  yield 3.75%
+CRESTVIFL-HOME 2026-10-31      436,664.66 USD                yoy 0.98%  yield 5.40%
+MERCEDCA-HOME 2026-10-31      413,363.82 USD                yoy -0.19%  yield 5.77%
+WACOTX-HOME   2026-10-31      249,405.06 USD                yoy 0.51%  yield 6.92%
+CEDARRAIA-HOME 2026-10-31      243,155.14 USD                yoy 3.98%  yield 6.11%
+ATLANTINJ-HOME 2026-10-31      384,365.88 USD                yoy 3.83%  yield 6.36%
+BREMERTWA-HOME 2026-10-31      573,260.73 USD                yoy 0.87%  yield 4.25%
+SIOUXFASD-HOME 2026-10-31      334,826.98 USD                yoy 0.9%  yield 4.52%
+SANTACRCA-HOME 2026-10-31    1,139,853.54 USD                yoy 4.41%  yield 3.57%
+ERIEPA-HOME   2026-10-31      222,131.69 USD                yoy 4.27%  yield 5.89%
+NORWICHCT-HOME 2026-10-31      428,104.19 USD                yoy 7.15%  yield 5.86%
+AMARILLTX-HOME 2026-10-31      219,284.08 USD                yoy 4.14%  yield 7.37%
+LAREDOTX-HOME 2026-10-31      214,623.03 USD                yoy 1.79%  yield 6.14%
+TUSCALOAL-HOME 2026-10-31      237,036.20 USD                yoy 0.71%  yield 8.72%
+COLLEGETX-HOME 2026-10-31      303,568.79 USD                yoy -0.28%  yield 6.42%
+KALAMAZMI-HOME 2026-10-31      273,221.48 USD                yoy 4.02%  yield 5.80%
+LYNCHBUVA-HOME 2026-10-31      285,163.74 USD                yoy 2.61%  yield 5.30%
+CHARLESWV-HOME 2026-10-31      149,643.26 USD                yoy 0.86%  yield 9.23%
+YAKIMAWA-HOME 2026-10-31      345,792.33 USD                yoy 0.19%  yield 4.57%
+FARGOND-HOME  2026-10-31      323,432.54 USD                yoy 3.34%  yield 4.13%
+BINGHAMNY-HOME 2026-10-31      201,523.39 USD                yoy 6.91%  yield 9.73%
+FORTSMIAR-HOME 2026-10-31      199,164.82 USD                yoy 3.86%  yield 6.42%
+APPLETOWI-HOME 2026-10-31      346,164.24 USD                yoy 4.96%  yield 4.26%
+TOPEKAKS-HOME 2026-10-31      215,758.97 USD                yoy 1.33%  yield 6.78%
+MACONGA-HOME  2026-10-31      196,167.22 USD                yoy 2.61%  yield 7.48%
+TYLERTX-HOME  2026-10-31      265,293.71 USD                yoy -0.42%  yield 5.78%
+BARNSTAMA-HOME 2026-10-31      756,273.76 USD                yoy 3.04%  yield 4.05%
+DAPHNEAL-HOME 2026-10-31      371,552.06 USD                yoy 0.18%  yield 5.46%
+BELLINGWA-HOME 2026-10-31      602,568.08 USD                yoy -0.07%  yield 3.94%
+BURLINGVT-HOME 2026-10-31      459,195.88 USD                yoy -0.3%  yield 6.76%
+US-HOME       2026-09-01          335.75 index              yoy 2.09%  yield 6.30%
+US-DINING     2026-10-01       92,921.00 USD millions/month yoy 7.05%  yield -
+US-EATOUT     2026-10-01          400.85 index              yoy 4.0%  yield -
+US-USEDCAR    2026-10-01          179.95 index              yoy -3.31%  yield -
+US-HOTEL      2026-10-01          195.44 index              yoy 5.05%  yield -
+US-AIRFARE    2026-10-01          328.32 index              yoy 22.94%  yield -
+US-GAS        2026-10-01            4.45 USD/gallon         yoy 37.51%  yield -
+US-EGGS       2026-10-01            2.32 USD/dozen          yoy -33.49%  yield -
+US-POWER      2026-10-01            0.19 USD/kWh            yoy 1.06%  yield -
+US-STARTS     2026-10-01        1,309.00 thousand units/yr  yoy 2.83%  yield -
+LISBON-STAY   2026-09-19          140.00 EUR/night          yoy None%  yield -
+AUSTIN-STAY   2026-09-17          230.00 USD/night          yoy None%  yield -
+LISBON-RESTAURANT 2026-10-31          122.55 index (2016-01 = 100) yoy -0.54%  yield -
+NYC-OFFICE    2026-10-31          102.69 index (2016-01 = 100) yoy 3.48%  yield -
+LISBON-AIRBNB 2026-10-31          118.94 EUR per available night (index level, SIMULATED) yoy 20.99%  yield -
+S1 hold 2015-01 → 2026-10: 1x long profitable in 200/200 metros, median 140.995% (7.725%/yr), carry added 45.25pp; 3x profitable 200, liquidated 0
+S3 rolling 12m: 25995 windows, 1x profitable 93.6%, median 9.46%; 3x profitable 93.6%, liquidated 0.0%
+S1b hold 2006-06 → 2012-12: 1x long profitable in 156/200, median 19.21%; 3x liquidated 31
+S4 shield_2006_crash: 183 metros fell; median price -19.88%, owner incl. rent 10.13% → hedged 5.02%; worst -51.57%; hedge better in 73; within ±5%: 91
+S4 shield_2022_dip: 62 metros fell; median price -6.005000000000001%, owner incl. rent -2.175% → hedged 2.63%; worst -9.76%; hedge better in 61; within ±5%: 51
+S5 forecasting (out of sample 25995 metro-months): momentum hit 92.5%, Brier 0.0671 vs coin 0.25 (skill 73.2%)
+S6 LP boom_2015_2026: 0pct shorts: LP -0.49%/yr (64/200 up, worst dd -65.58%), long 0.99%/yr | 25pct shorts: LP -2.24%/yr (3/200 up, worst dd -61.28%), long 4.29%/yr | 50pct shorts: LP -2.3%/yr (0/200 up, worst dd -46.14%), long 5.99%/yr | 100pct shorts: LP 0.05%/yr (200/200 up, worst dd 0.0%), long 7.78%/yr
+S6 LP crash_2006_2012: 0pct shorts: LP 3.63%/yr (199/200 up, worst dd -17.67%), long -10.56%/yr | 25pct shorts: LP 1.33%/yr (184/200 up, worst dd -23.85%), long -3.98%/yr | 50pct shorts: LP 0.21%/yr (124/200 up, worst dd -20.53%), long -0.66%/yr | 100pct shorts: LP 0.05%/yr (200/200 up, worst dd 0.0%), long 2.78%/yr
+
+> keepers@1.0.0 bootstrap
+> tsx src/bootstrap.ts
+
+12:35:37 demo USDC mint 7QAjfp9N3jzSpJZUxaj5KrckuwtzVtbtewpbz4mnQVsh
+12:35:38 council created (3 of 5)
+12:35:38 feed MIAMI-HOME = 478672.994405 USD
+12:35:39 feed MIAMI-RENT = 2651.761673308634 USD
+12:35:39 feed NYC-HOME = 730097.769048 USD
+12:35:40 feed NYC-RENT = 3450.3488300866684 USD
+12:35:40 feed AUSTIN-HOME = 408203.090804 USD
+12:35:41 feed AUSTIN-RENT = 1584.287599506448 USD
+12:35:41 feed SF-HOME = 1119834.302011 USD
+12:35:41 feed SF-RENT = 3437.679362263049 USD
+12:35:42 feed LA-HOME = 948169.617823 USD
+12:35:42 feed LA-RENT = 2913.0704066974927 USD
+12:35:43 feed PHX-HOME = 438867.209558 USD
+12:35:43 feed PHX-RENT = 1717.097271792062 USD
+12:35:44 feed CHICAGOIL-HOME = 355724.181788 USD
+12:35:44 feed DALLASTX-HOME = 355149.68054 USD
+12:35:44 feed HOUSTONTX-HOME = 300544.15514 USD
+12:35:45 feed WASHINGDC-HOME = 567915.388614 USD
+12:35:45 feed PHILADEPA-HOME = 384753.402433 USD
+12:35:46 feed ATLANTAGA-HOME = 373167.905152 USD
+12:35:46 feed BOSTONMA-HOME = 724414.03858 USD
+12:35:46 feed RIVERSICA-HOME = 579656.184493 USD
+12:35:47 feed DETROITMI-HOME = 261801.101101 USD
+12:35:47 feed SEATTLEWA-HOME = 712533.766977 USD
+12:35:48 feed MINNEAPMN-HOME = 383169.705076 USD
+12:35:48 feed SANDIEGCA-HOME = 926858.789316 USD
+12:35:49 feed TAMPAFL-HOME = 356169.823607 USD
+12:35:49 feed DENVERCO-HOME = 551274.414021 USD
+12:35:49 feed BALTIMOMD-HOME = 395589.206962 USD
+12:35:50 feed STLOUISMO-HOME = 272312.649442 USD
+12:35:50 feed ORLANDOFL-HOME = 381458.333665 USD
+12:35:51 feed CHARLOTNC-HOME = 378466.785748 USD
+12:35:51 feed SANANTOTX-HOME = 272474.92067 USD
+12:35:51 feed PORTLANOR-HOME = 534997.447235 USD
+12:35:52 feed SACRAMECA-HOME = 570742.773324 USD
+12:35:52 feed PITTSBUPA-HOME = 225658.46587 USD
+12:35:53 feed CINCINNOH-HOME = 304027.310985 USD
+12:35:53 feed LASVEGANV-HOME = 419364.500568 USD
+12:35:54 feed KANSASCMO-HOME = 323161.34964 USD
+12:35:54 feed COLUMBUOH-HOME = 325824.298486 USD
+12:35:54 feed INDIANAIN-HOME = 290340.091488 USD
+12:35:55 feed CLEVELAOH-HOME = 249000.348736 USD
+12:35:55 feed SANJOSECA-HOME = 1525472.586218 USD
+12:35:56 feed NASHVILTN-HOME = 446521.050116 USD
+12:35:58 feed VIRGINIVA-HOME = 371184.973698 USD
+12:35:58 feed PROVIDERI-HOME = 519665.81668 USD
+12:35:59 feed JACKSONFL-HOME = 348782.903869 USD
+12:35:59 feed MILWAUKWI-HOME = 382089.030488 USD
+12:36:00 feed OKLAHOMOK-HOME = 242134.757582 USD
+12:36:00 feed RALEIGHNC-HOME = 425774.736291 USD
+12:36:00 feed MEMPHISTN-HOME = 241757.345047 USD
+12:36:01 feed RICHMONVA-HOME = 390168.883045 USD
+12:36:01 feed LOUISVIKY-HOME = 276650.885916 USD
+12:36:02 feed NEWORLELA-HOME = 254565.66403 USD
+12:36:02 feed SALTLAKUT-HOME = 553611.503484 USD
+12:36:02 feed HARTFORCT-HOME = 397327.078747 USD
+12:36:03 feed BUFFALONY-HOME = 284124.735165 USD
+12:36:03 feed BIRMINGAL-HOME = 259344.386887 USD
+12:36:04 feed ROCHESTNY-HOME = 280040.693892 USD
+12:36:04 feed GRANDRAMI-HOME = 351943.258035 USD
+12:36:05 feed TUCSONAZ-HOME = 334578.187119 USD
+12:36:05 feed URBANHOHI-HOME = 858203.419994 USD
+12:36:05 feed TULSAOK-HOME = 250538.83964 USD
+12:36:06 feed FRESNOCA-HOME = 404324.461457 USD
+12:36:06 feed WORCESTMA-HOME = 472954.658123 USD
+12:36:07 feed OMAHANE-HOME = 304000.811318 USD
+12:36:07 feed BRIDGEPCT-HOME = 684787.254424 USD
+12:36:07 feed GREENVISC-HOME = 310871.728451 USD
+12:36:08 feed ALBUQUENM-HOME = 346083.190935 USD
+12:36:08 feed BAKERSFCA-HOME = 360168.180745 USD
+12:36:09 feed ALBANYNY-HOME = 369947.208069 USD
+12:36:09 feed KNOXVILTN-HOME = 361500.318178 USD
+12:36:10 feed BATONROLA-HOME = 245537.464569 USD
+12:36:10 feed MCALLENTX-HOME = 187762.238795 USD
+12:36:10 feed NEWHAVECT-HOME = 403040.382921 USD
+12:36:11 feed ELPASOTX-HOME = 233261.472845 USD
+12:36:11 feed ALLENTOPA-HOME = 362646.411424 USD
+12:36:12 feed OXNARDCA-HOME = 870322.558532 USD
+12:36:12 feed COLUMBISC-HOME = 252398.881046 USD
+12:36:13 feed NORTHPOFL-HOME = 404781.391401 USD
+12:36:13 feed CHARLESSC-HOME = 431618.848435 USD
+12:36:13 feed GREENSBNC-HOME = 258924.985927 USD
+12:36:14 feed STOCKTOCA-HOME = 518411.822646 USD
+12:36:14 feed CAPECORFL-HOME = 335340.135964 USD
+12:36:15 feed BOISECIID-HOME = 489168.137874 USD
+12:36:15 feed COLORADCO-HOME = 442057.179384 USD
+12:36:15 feed LITTLERAR-HOME = 227541.312116 USD
+12:36:16 feed LAKELANFL-HOME = 293954.477834 USD
+12:36:16 feed AKRONOH-HOME = 237908.560247 USD
+12:36:17 feed DESMOINIA-HOME = 289556.536834 USD
+12:36:17 feed SPRINGFMA-HOME = 370752.134082 USD
+12:36:18 feed OGDENUT-HOME = 504792.372038 USD
+12:36:18 feed MADISONWI-HOME = 439636.766073 USD
+12:36:18 feed WINSTONNC-HOME = 275634.81107 USD
+12:36:19 feed DELTONAFL-HOME = 329797.890785 USD
+12:36:19 feed SYRACUSNY-HOME = 266567.765853 USD
+12:36:20 feed PROVOUT-HOME = 532957.76423 USD
+12:36:20 feed TOLEDOOH-HOME = 201281.340738 USD
+12:36:20 feed WICHITAKS-HOME = 219970.264451 USD
+12:36:21 feed DURHAMNC-HOME = 398212.739233 USD
+12:36:21 feed AUGUSTAGA-HOME = 247988.956255 USD
+12:36:22 feed PALMBAYFL-HOME = 342383.358607 USD
+12:36:22 feed JACKSONMS-HOME = 208951.794385 USD
+12:36:23 feed HARRISBPA-HOME = 306278.041102 USD
+12:36:23 feed SPOKANEWA-HOME = 408987.092662 USD
+12:36:23 feed SCRANTOPA-HOME = 232897.514237 USD
+12:36:24 feed CHATTANTN-HOME = 317451.871095 USD
+12:36:24 feed MODESTOCA-HOME = 461613.224879 USD
+12:36:25 feed LANCASTPA-HOME = 384397.239981 USD
+12:36:25 feed PORTLANME-HOME = 529928.453149 USD
+12:36:26 feed YOUNGSTOH-HOME = 171747.165416 USD
+12:36:26 feed LANSINGMI-HOME = 243699.738289 USD
+12:36:26 feed FAYETTEAR-HOME = 362410.847836 USD
+12:36:27 feed FAYETTENC-HOME = 252659.832758 USD
+12:36:27 feed LEXINGTKY-HOME = 323319.09623 USD
+12:36:28 feed PENSACOFL-HOME = 305853.45621 USD
+12:36:28 feed SANTAROCA-HOME = 780552.343183 USD
+12:36:28 feed RENONV-HOME = 569070.444959 USD
+12:36:29 feed HUNTSVIAL-HOME = 312821.637 USD
+12:36:29 feed PORTSTLFL-HOME = 381407.120716 USD
+12:36:30 feed LAFAYETLA-HOME = 201279.688425 USD
+12:36:32 feed MYRTLEBSC-HOME = 338470.670237 USD
+12:36:32 feed SPRINGFMO-HOME = 269987.7634 USD
+12:36:33 feed VISALIACA-HOME = 360838.871641 USD
+12:36:33 feed KILLEENTX-HOME = 247100.329812 USD
+12:36:34 feed ASHEVILNC-HOME = 412492.350224 USD
+12:36:34 feed YORKPA-HOME = 308580.676626 USD
+12:36:35 feed VALLEJOCA-HOME = 567342.888207 USD
+12:36:35 feed SANTAMACA-HOME = 999167.116756 USD
+12:36:35 feed SALINASCA-HOME = 844068.816036 USD
+12:36:36 feed SALEMOR-HOME = 444183.898502 USD
+12:36:36 feed MOBILEAL-HOME = 192505.995174 USD
+12:36:37 feed READINGPA-HOME = 313523.481987 USD
+12:36:37 feed CORPUSCTX-HOME = 218023.009184 USD
+12:36:38 feed BROWNSVTX-HOME = 202253.177966 USD
+12:36:38 feed MANCHESNH-HOME = 515134.577973 USD
+12:36:38 feed FORTWAYIN-HOME = 256388.089216 USD
+12:36:39 feed GULFPORMS-HOME = 221707.70487 USD
+12:36:39 feed SALISBUMD-HOME = 424643.05899 USD
+12:36:40 feed FLINTMI-HOME = 193431.885705 USD
+12:36:40 feed PEORIAIL-HOME = 171129.278024 USD
+12:36:40 feed CANTONOH-HOME = 216634.91783 USD
+12:36:41 feed SAVANNAGA-HOME = 338442.388665 USD
+12:36:41 feed ANCHORAAK-HOME = 421714.705748 USD
+12:36:42 feed BEAUMONTX-HOME = 185212.386548 USD
+12:36:42 feed SHREVEPLA-HOME = 181544.024751 USD
+12:36:43 feed TRENTONNJ-HOME = 438428.23252 USD
+12:36:43 feed MONTGOMAL-HOME = 211411.582769 USD
+12:36:43 feed DAVENPOIA-HOME = 193760.304245 USD
+12:36:44 feed TALLAHAFL-HOME = 279553.290583 USD
+12:36:44 feed EUGENEOR-HOME = 448206.801844 USD
+12:36:45 feed NAPLESFL-HOME = 552420.833793 USD
+12:36:45 feed ANNARBOMI-HOME = 407729.080799 USD
+12:36:46 feed OCALAFL-HOME = 267716.387179 USD
+12:36:46 feed HICKORYNC-HOME = 264476.827128 USD
+12:36:46 feed HUNTINGWV-HOME = 165261.195825 USD
+12:36:47 feed FORTCOLCO-HOME = 541734.757144 USD
+12:36:47 feed ROCKFORIL-HOME = 222116.141377 USD
+12:36:48 feed LINCOLNNE-HOME = 297862.737875 USD
+12:36:48 feed GAINESVFL-HOME = 296923.421615 USD
+12:36:48 feed BOULDERCO-HOME = 704333.734819 USD
+12:36:49 feed GREENBAWI-HOME = 342808.356913 USD
+12:36:49 feed COLUMBUGA-HOME = 208237.041317 USD
+12:36:50 feed SOUTHBEIN-HOME = 236232.812871 USD
+12:36:50 feed SPARTANSC-HOME = 274267.832642 USD
+12:36:51 feed GREELEYCO-HOME = 483621.397355 USD
+12:36:51 feed LUBBOCKTX-HOME = 210036.919008 USD
+12:36:51 feed CLARKSVTN-HOME = 287566.387367 USD
+12:36:52 feed ROANOKEVA-HOME = 295860.739447 USD
+12:36:52 feed EVANSVIIN-HOME = 224157.46718 USD
+12:36:53 feed KINGSPOTN-HOME = 243266.318979 USD
+12:36:53 feed KENNEWIWA-HOME = 433137.787752 USD
+12:36:54 feed UTICANY-HOME = 230815.484108 USD
+12:36:54 feed HAGERSTMD-HOME = 321152.987103 USD
+12:36:54 feed DULUTHMN-HOME = 259505.912771 USD
+12:36:55 feed OLYMPIAWA-HOME = 515492.317849 USD
+12:36:55 feed LONGVIETX-HOME = 215771.732654 USD
+12:36:56 feed WILMINGNC-HOME = 441901.271041 USD
+12:36:56 feed SANLUISCA-HOME = 894411.906679 USD
+12:36:56 feed CRESTVIFL-HOME = 436664.6583 USD
+12:36:57 feed MERCEDCA-HOME = 413363.823218 USD
+12:36:57 feed WACOTX-HOME = 249405.060019 USD
+12:36:58 feed CEDARRAIA-HOME = 243155.135672 USD
+12:36:58 feed ATLANTINJ-HOME = 384365.877139 USD
+12:36:59 feed BREMERTWA-HOME = 573260.725744 USD
+12:36:59 feed SIOUXFASD-HOME = 334826.97587 USD
+12:36:59 feed SANTACRCA-HOME = 1139853.536112 USD
+12:37:00 feed ERIEPA-HOME = 222131.694359 USD
+12:37:00 feed NORWICHCT-HOME = 428104.18764 USD
+12:37:01 feed AMARILLTX-HOME = 219284.076426 USD
+12:37:01 feed LAREDOTX-HOME = 214623.030895 USD
+12:37:01 feed TUSCALOAL-HOME = 237036.201522 USD
+12:37:02 feed COLLEGETX-HOME = 303568.786824 USD
+12:37:02 feed KALAMAZMI-HOME = 273221.479396 USD
+12:37:03 feed LYNCHBUVA-HOME = 285163.736175 USD
+12:37:03 feed CHARLESWV-HOME = 149643.26469 USD
+12:37:04 feed YAKIMAWA-HOME = 345792.3317 USD
+12:37:04 feed FARGOND-HOME = 323432.536925 USD
+12:37:06 feed BINGHAMNY-HOME = 201523.386482 USD
+12:37:07 feed FORTSMIAR-HOME = 199164.819962 USD
+12:37:07 feed APPLETOWI-HOME = 346164.243878 USD
+12:37:08 feed TOPEKAKS-HOME = 215758.971449 USD
+12:37:08 feed MACONGA-HOME = 196167.220532 USD
+12:37:08 feed TYLERTX-HOME = 265293.708579 USD
+12:37:09 feed BARNSTAMA-HOME = 756273.763374 USD
+12:37:09 feed DAPHNEAL-HOME = 371552.059295 USD
+12:37:10 feed BELLINGWA-HOME = 602568.0802 USD
+12:37:10 feed BURLINGVT-HOME = 459195.881116 USD
+12:37:11 feed US-HOME = 335.754 index
+12:37:11 feed US-DINING = 92921 USD millions/month
+12:37:11 feed US-EATOUT = 400.85 index
+12:37:12 feed US-USEDCAR = 179.946 index
+12:37:12 feed US-HOTEL = 195.44 index
+12:37:13 feed US-AIRFARE = 328.318 index
+12:37:13 feed US-GAS = 4.454 USD/gallon
+12:37:13 feed US-EGGS = 2.32 USD/dozen
+12:37:14 feed US-POWER = 0.19 USD/kWh
+12:37:14 feed US-STARTS = 1309 thousand units/yr
+12:37:15 feed LISBON-STAY = 140 EUR/night
+12:37:15 feed AUSTIN-STAY = 230 USD/night
+12:37:16 feed LISBON-RESTAURANT = 122.5463 index (2016-01 = 100)
+12:37:16 feed NYC-OFFICE = 102.6933 index (2016-01 = 100)
+12:37:16 feed LISBON-AIRBNB = 118.9392 EUR per available night (index level, SIMULATED)
+12:37:18 perp MIAMI-HOME: LP $500k, rent yield 665bps
+12:37:19 perp MIAMI-RENT: LP $100k, rent yield nullbps
+12:37:20 perp NYC-HOME: LP $500k, rent yield 567bps
+12:37:21 perp NYC-RENT: LP $100k, rent yield nullbps
+12:37:23 perp AUSTIN-HOME: LP $100k, rent yield 465bps
+12:37:24 perp AUSTIN-RENT: LP $100k, rent yield nullbps
+12:37:25 perp SF-HOME: LP $500k, rent yield 366bps
+12:37:26 perp SF-RENT: LP $100k, rent yield nullbps
+12:37:28 perp LA-HOME: LP $500k, rent yield 368bps
+12:37:29 perp LA-RENT: LP $100k, rent yield nullbps
+12:37:30 perp PHX-HOME: LP $500k, rent yield 470bps
+12:37:31 perp PHX-RENT: LP $100k, rent yield nullbps
+12:37:33 perp CHICAGOIL-HOME: LP $500k, rent yield 716bps
+12:37:34 perp DALLASTX-HOME: LP $500k, rent yield 556bps
+12:37:35 perp HOUSTONTX-HOME: LP $500k, rent yield 648bps
+12:37:36 perp WASHINGDC-HOME: LP $500k, rent yield 503bps
+12:37:38 perp PHILADEPA-HOME: LP $500k, rent yield 587bps
+12:37:41 perp ATLANTAGA-HOME: LP $500k, rent yield 588bps
+12:37:42 perp BOSTONMA-HOME: LP $500k, rent yield 488bps
+12:37:43 perp RIVERSICA-HOME: LP $500k, rent yield 522bps
+12:37:45 perp DETROITMI-HOME: LP $500k, rent yield 687bps
+12:37:46 perp SEATTLEWA-HOME: LP $500k, rent yield 375bps
+12:37:47 perp MINNEAPMN-HOME: LP $500k, rent yield 543bps
+12:37:48 perp SANDIEGCA-HOME: LP $500k, rent yield 380bps
+12:37:50 perp TAMPAFL-HOME: LP $500k, rent yield 665bps
+12:37:51 perp DENVERCO-HOME: LP $500k, rent yield 410bps
+12:37:52 perp BALTIMOMD-HOME: LP $500k, rent yield 581bps
+12:37:53 perp STLOUISMO-HOME: LP $100k, rent yield 624bps
+12:37:55 perp ORLANDOFL-HOME: LP $100k, rent yield 600bps
+12:37:56 perp CHARLOTNC-HOME: LP $100k, rent yield 543bps
+12:37:57 perp SANANTOTX-HOME: LP $100k, rent yield 617bps
+12:37:58 perp PORTLANOR-HOME: LP $100k, rent yield 404bps
+12:38:00 perp SACRAMECA-HOME: LP $100k, rent yield 480bps
+12:38:01 perp PITTSBUPA-HOME: LP $100k, rent yield 786bps
+12:38:02 perp CINCINNOH-HOME: LP $100k, rent yield 608bps
+12:38:03 perp LASVEGANV-HOME: LP $100k, rent yield 493bps
+12:38:05 perp KANSASCMO-HOME: LP $100k, rent yield 562bps
+12:38:06 perp COLUMBUOH-HOME: LP $100k, rent yield 561bps
+12:38:07 perp INDIANAIN-HOME: LP $100k, rent yield 624bps
+12:38:09 perp CLEVELAOH-HOME: LP $100k, rent yield 683bps
+12:38:10 perp SANJOSECA-HOME: LP $100k, rent yield 299bps
+12:38:11 perp NASHVILTN-HOME: LP $100k, rent yield 480bps
+12:38:12 perp VIRGINIVA-HOME: LP $100k, rent yield 608bps
+12:38:16 perp PROVIDERI-HOME: LP $100k, rent yield 495bps
+12:38:17 perp JACKSONFL-HOME: LP $100k, rent yield 571bps
+12:38:18 perp MILWAUKWI-HOME: LP $100k, rent yield 471bps
+12:38:19 perp OKLAHOMOK-HOME: LP $100k, rent yield 679bps
+12:38:21 perp RALEIGHNC-HOME: LP $100k, rent yield 467bps
+12:38:22 perp MEMPHISTN-HOME: LP $100k, rent yield 695bps
+12:38:23 perp RICHMONVA-HOME: LP $100k, rent yield 521bps
+12:38:24 perp LOUISVIKY-HOME: LP $100k, rent yield 590bps
+12:38:26 perp NEWORLELA-HOME: LP $100k, rent yield 738bps
+12:38:27 perp SALTLAKUT-HOME: LP $100k, rent yield 355bps
+12:38:28 perp HARTFORCT-HOME: LP $100k, rent yield 591bps
+12:38:29 perp BUFFALONY-HOME: LP $100k, rent yield 610bps
+12:38:31 perp BIRMINGAL-HOME: LP $100k, rent yield 651bps
+12:38:32 perp ROCHESTNY-HOME: LP $100k, rent yield 654bps
+12:38:33 perp GRANDRAMI-HOME: LP $100k, rent yield 581bps
+12:38:34 perp TUCSONAZ-HOME: LP $100k, rent yield 535bps
+12:38:36 perp URBANHOHI-HOME: LP $100k, rent yield 415bps
+12:38:37 perp TULSAOK-HOME: LP $100k, rent yield 653bps
+12:38:38 perp FRESNOCA-HOME: LP $100k, rent yield 587bps
+12:38:39 perp WORCESTMA-HOME: LP $100k, rent yield 530bps
+12:38:41 perp OMAHANE-HOME: LP $100k, rent yield 548bps
+12:38:42 perp BRIDGEPCT-HOME: LP $100k, rent yield 491bps
+12:38:43 perp GREENVISC-HOME: LP $100k, rent yield 599bps
+12:38:45 perp ALBUQUENM-HOME: LP $100k, rent yield 521bps
+12:38:46 perp BAKERSFCA-HOME: LP $100k, rent yield 600bps
+12:38:47 perp ALBANYNY-HOME: LP $100k, rent yield 545bps
+12:38:50 perp KNOXVILTN-HOME: LP $100k, rent yield 568bps
+12:38:51 perp BATONROLA-HOME: LP $100k, rent yield 664bps
+12:38:53 perp MCALLENTX-HOME: LP $100k, rent yield 724bps
+12:38:54 perp NEWHAVECT-HOME: LP $100k, rent yield 595bps
+12:38:55 perp ELPASOTX-HOME: LP $100k, rent yield 764bps
+12:38:56 perp ALLENTOPA-HOME: LP $100k, rent yield 599bps
+12:38:58 perp OXNARDCA-HOME: LP $100k, rent yield 403bps
+12:38:59 perp COLUMBISC-HOME: LP $100k, rent yield 742bps
+12:39:00 perp NORTHPOFL-HOME: LP $100k, rent yield 616bps
+12:39:01 perp CHARLESSC-HOME: LP $100k, rent yield 567bps
+12:39:03 perp GREENSBNC-HOME: LP $100k, rent yield 644bps
+12:39:04 perp STOCKTOCA-HOME: LP $100k, rent yield 559bps
+12:39:05 perp CAPECORFL-HOME: LP $100k, rent yield 641bps
+12:39:06 perp BOISECIID-HOME: LP $100k, rent yield 468bps
+12:39:08 perp COLORADCO-HOME: LP $100k, rent yield 472bps
+12:39:09 perp LITTLERAR-HOME: LP $100k, rent yield 636bps
+12:39:10 perp LAKELANFL-HOME: LP $100k, rent yield 731bps
+12:39:12 perp AKRONOH-HOME: LP $100k, rent yield 653bps
+12:39:13 perp DESMOINIA-HOME: LP $100k, rent yield 528bps
+12:39:14 perp SPRINGFMA-HOME: LP $100k, rent yield 644bps
+12:39:15 perp OGDENUT-HOME: LP $100k, rent yield 391bps
+12:39:17 perp MADISONWI-HOME: LP $100k, rent yield 505bps
+12:39:18 perp WINSTONNC-HOME: LP $100k, rent yield 651bps
+12:39:19 perp DELTONAFL-HOME: LP $100k, rent yield 636bps
+12:39:20 perp SYRACUSNY-HOME: LP $100k, rent yield 727bps
+12:39:22 perp PROVOUT-HOME: LP $100k, rent yield 401bps
+12:39:25 perp TOLEDOOH-HOME: LP $100k, rent yield 744bps
+12:39:26 perp WICHITAKS-HOME: LP $100k, rent yield 644bps
+12:39:27 perp DURHAMNC-HOME: LP $100k, rent yield 503bps
+12:39:28 perp AUGUSTAGA-HOME: LP $100k, rent yield 711bps
+12:39:30 perp PALMBAYFL-HOME: LP $100k, rent yield 661bps
+12:39:31 perp JACKSONMS-HOME: LP $100k, rent yield 828bps
+12:39:32 perp HARRISBPA-HOME: LP $100k, rent yield 577bps
+12:39:34 perp SPOKANEWA-HOME: LP $100k, rent yield 436bps
+12:39:35 perp SCRANTOPA-HOME: LP $100k, rent yield 697bps
+12:39:36 perp CHATTANTN-HOME: LP $100k, rent yield 562bps
+12:39:37 perp MODESTOCA-HOME: LP $100k, rent yield 533bps
+12:39:39 perp LANCASTPA-HOME: LP $100k, rent yield 488bps
+12:39:40 perp PORTLANME-HOME: LP $100k, rent yield 512bps
+12:39:41 perp YOUNGSTOH-HOME: LP $100k, rent yield 738bps
+12:39:42 perp LANSINGMI-HOME: LP $100k, rent yield 643bps
+12:39:44 perp FAYETTEAR-HOME: LP $100k, rent yield 513bps
+12:39:45 perp FAYETTENC-HOME: LP $100k, rent yield 683bps
+12:39:46 perp LEXINGTKY-HOME: LP $100k, rent yield 584bps
+12:39:47 perp PENSACOFL-HOME: LP $100k, rent yield 671bps
+12:39:49 perp SANTAROCA-HOME: LP $100k, rent yield 406bps
+12:39:50 perp RENONV-HOME: LP $100k, rent yield 434bps
+12:39:51 perp HUNTSVIAL-HOME: LP $100k, rent yield 532bps
+12:39:52 perp PORTSTLFL-HOME: LP $100k, rent yield 730bps
+12:39:54 perp LAFAYETLA-HOME: LP $100k, rent yield 812bps
+12:39:55 perp MYRTLEBSC-HOME: LP $100k, rent yield 610bps
+12:39:58 perp SPRINGFMO-HOME: LP $100k, rent yield 552bps
+12:39:59 perp VISALIACA-HOME: LP $100k, rent yield 590bps
+12:40:01 perp KILLEENTX-HOME: LP $100k, rent yield 629bps
+12:40:02 perp ASHEVILNC-HOME: LP $100k, rent yield 498bps
+12:40:03 perp YORKPA-HOME: LP $100k, rent yield 528bps
+12:40:04 perp VALLEJOCA-HOME: LP $100k, rent yield 520bps
+12:40:06 perp SANTAMACA-HOME: LP $100k, rent yield 410bps
+12:40:07 perp SALINASCA-HOME: LP $100k, rent yield 389bps
+12:40:08 perp SALEMOR-HOME: LP $100k, rent yield 437bps
+12:40:09 perp MOBILEAL-HOME: LP $100k, rent yield 793bps
+12:40:11 perp READINGPA-HOME: LP $100k, rent yield 583bps
+12:40:12 perp CORPUSCTX-HOME: LP $100k, rent yield 798bps
+12:40:13 perp BROWNSVTX-HOME: LP $100k, rent yield 884bps
+12:40:14 perp MANCHESNH-HOME: LP $100k, rent yield 491bps
+12:40:16 perp FORTWAYIN-HOME: LP $100k, rent yield 586bps
+12:40:17 perp GULFPORMS-HOME: LP $100k, rent yield 769bps
+12:40:18 perp SALISBUMD-HOME: LP $100k, rent yield 532bps
+12:40:19 perp FLINTMI-HOME: LP $100k, rent yield 642bps
+12:40:21 perp PEORIAIL-HOME: LP $100k, rent yield 793bps
+12:40:22 perp CANTONOH-HOME: LP $100k, rent yield 618bps
+12:40:23 perp SAVANNAGA-HOME: LP $100k, rent yield 620bps
+12:40:25 perp ANCHORAAK-HOME: LP $100k, rent yield 532bps
+12:40:26 perp BEAUMONTX-HOME: LP $100k, rent yield 839bps
+12:40:27 perp SHREVEPLA-HOME: LP $100k, rent yield 817bps
+12:40:28 perp TRENTONNJ-HOME: LP $100k, rent yield 680bps
+12:40:30 perp MONTGOMAL-HOME: LP $100k, rent yield 779bps
+12:40:33 perp DAVENPOIA-HOME: LP $100k, rent yield 633bps
+12:40:34 perp TALLAHAFL-HOME: LP $100k, rent yield 627bps
+12:40:35 perp EUGENEOR-HOME: LP $100k, rent yield 478bps
+12:40:37 perp NAPLESFL-HOME: LP $100k, rent yield 581bps
+12:40:38 perp ANNARBOMI-HOME: LP $100k, rent yield 598bps
+12:40:39 perp OCALAFL-HOME: LP $100k, rent yield 709bps
+12:40:40 perp HICKORYNC-HOME: LP $100k, rent yield 721bps
+12:40:42 perp HUNTINGWV-HOME: LP $100k, rent yield 788bps
+12:40:43 perp FORTCOLCO-HOME: LP $100k, rent yield 432bps
+12:40:44 perp ROCKFORIL-HOME: LP $100k, rent yield 745bps
+12:40:45 perp LINCOLNNE-HOME: LP $100k, rent yield 512bps
+12:40:47 perp GAINESVFL-HOME: LP $100k, rent yield 666bps
+12:40:48 perp BOULDERCO-HOME: LP $100k, rent yield 415bps
+12:40:49 perp GREENBAWI-HOME: LP $100k, rent yield 399bps
+12:40:50 perp COLUMBUGA-HOME: LP $100k, rent yield 761bps
+12:40:52 perp SOUTHBEIN-HOME: LP $100k, rent yield 633bps
+12:40:53 perp SPARTANSC-HOME: LP $100k, rent yield 634bps
+12:40:54 perp GREELEYCO-HOME: LP $100k, rent yield 431bps
+12:40:55 perp LUBBOCKTX-HOME: LP $100k, rent yield 728bps
+12:40:57 perp CLARKSVTN-HOME: LP $100k, rent yield 555bps
+12:40:58 perp ROANOKEVA-HOME: LP $100k, rent yield 566bps
+12:40:59 perp EVANSVIIN-HOME: LP $100k, rent yield 562bps
+12:41:00 perp KINGSPOTN-HOME: LP $100k, rent yield 669bps
+12:41:02 perp KENNEWIWA-HOME: LP $100k, rent yield 461bps
+12:41:03 perp UTICANY-HOME: LP $100k, rent yield 730bps
+12:41:04 perp HAGERSTMD-HOME: LP $100k, rent yield 591bps
+12:41:09 perp DULUTHMN-HOME: LP $100k, rent yield 696bps
+12:41:10 perp OLYMPIAWA-HOME: LP $100k, rent yield 474bps
+12:41:11 perp LONGVIETX-HOME: LP $100k, rent yield 622bps
+12:41:13 perp WILMINGNC-HOME: LP $100k, rent yield 474bps
+12:41:15 perp SANLUISCA-HOME: LP $100k, rent yield 375bps
+12:41:16 perp CRESTVIFL-HOME: LP $100k, rent yield 540bps
+12:41:17 perp MERCEDCA-HOME: LP $100k, rent yield 577bps
+12:41:19 perp WACOTX-HOME: LP $100k, rent yield 692bps
+12:41:20 perp CEDARRAIA-HOME: LP $100k, rent yield 611bps
+12:41:21 perp ATLANTINJ-HOME: LP $100k, rent yield 636bps
+12:41:22 perp BREMERTWA-HOME: LP $100k, rent yield 425bps
+12:41:24 perp SIOUXFASD-HOME: LP $100k, rent yield 452bps
+12:41:25 perp SANTACRCA-HOME: LP $100k, rent yield 357bps
+12:41:26 perp ERIEPA-HOME: LP $100k, rent yield 589bps
+12:41:27 perp NORWICHCT-HOME: LP $100k, rent yield 586bps
+12:41:29 perp AMARILLTX-HOME: LP $100k, rent yield 737bps
+12:41:30 perp LAREDOTX-HOME: LP $100k, rent yield 614bps
+12:41:31 perp TUSCALOAL-HOME: LP $100k, rent yield 872bps
+12:41:33 perp COLLEGETX-HOME: LP $100k, rent yield 642bps
+12:41:34 perp KALAMAZMI-HOME: LP $100k, rent yield 580bps
+12:41:35 perp LYNCHBUVA-HOME: LP $100k, rent yield 530bps
+12:41:36 perp CHARLESWV-HOME: LP $100k, rent yield 923bps
+12:41:38 perp YAKIMAWA-HOME: LP $100k, rent yield 457bps
+12:41:39 perp FARGOND-HOME: LP $100k, rent yield 413bps
+12:41:42 perp BINGHAMNY-HOME: LP $100k, rent yield 973bps
+12:41:43 perp FORTSMIAR-HOME: LP $100k, rent yield 642bps
+12:41:45 perp APPLETOWI-HOME: LP $100k, rent yield 426bps
+12:41:46 perp TOPEKAKS-HOME: LP $100k, rent yield 678bps
+12:41:47 perp MACONGA-HOME: LP $100k, rent yield 748bps
+12:41:48 perp TYLERTX-HOME: LP $100k, rent yield 578bps
+12:41:50 perp BARNSTAMA-HOME: LP $100k, rent yield 405bps
+12:41:51 perp DAPHNEAL-HOME: LP $100k, rent yield 546bps
+12:41:52 perp BELLINGWA-HOME: LP $100k, rent yield 394bps
+12:41:53 perp BURLINGVT-HOME: LP $100k, rent yield 676bps
+12:41:55 perp US-HOME: LP $500k, rent yield 630bps
+12:41:56 perp US-DINING: LP $100k, rent yield nullbps
+12:41:57 perp US-EATOUT: LP $100k, rent yield nullbps
+12:41:59 perp US-USEDCAR: LP $100k, rent yield nullbps
+12:42:00 perp US-HOTEL: LP $100k, rent yield nullbps
+12:42:01 perp US-AIRFARE: LP $100k, rent yield nullbps
+12:42:02 perp US-GAS: LP $100k, rent yield nullbps
+12:42:04 perp US-EGGS: LP $100k, rent yield nullbps
+12:42:05 perp US-POWER: LP $100k, rent yield nullbps
+12:42:06 perp US-STARTS: LP $100k, rent yield nullbps
+12:42:07 parlay pool seeded with $200k demo USDC
+12:42:07 shield config created (attestor CFZphN)
+12:42:07 bootstrap done
+
+> keepers@1.0.0 publish
+> tsx src/publish.ts
+
+12:42:09 council Y9B9gG registered
+12:42:10 council Y9B9gG staked 1000
+12:42:10 council 56cq2i registered
+12:42:12 council 56cq2i staked 1000
+12:42:12 council 8kGSNm registered
+12:42:13 council 8kGSNm staked 1000
+12:42:18 MIAMI-HOME round 1: value=478672.994405 yield=665bps paused=false
+12:42:18   sources zhvi / realtor / fhfa → median 478672.994405
+12:42:19 MIAMI-RENT round 1: value=2651.761673 yield=0bps paused=false
+12:42:21 NYC-HOME round 1: value=730097.769048 yield=567bps paused=false
+12:42:21   sources zhvi / realtor / fhfa → median 730097.769048
+12:42:23 NYC-RENT round 1: value=3450.34883 yield=0bps paused=false
+12:42:25 AUSTIN-HOME round 1: value=408203.090804 yield=465bps paused=false
+12:42:25   sources zhvi / realtor / fhfa → median 408203.090804
+12:42:32 AUSTIN-RENT round 1: value=1584.2876 yield=0bps paused=false
+12:42:37 SF-HOME round 1: value=1119834.302011 yield=366bps paused=false
+12:42:37   sources zhvi / realtor / fhfa → median 1119834.302011
+12:42:40 SF-RENT round 1: value=3437.679362 yield=0bps paused=false
+12:42:42 LA-HOME round 1: value=948169.617823 yield=368bps paused=false
+12:42:42   sources zhvi / realtor / fhfa → median 948169.617823
+12:42:44 LA-RENT round 1: value=2913.070407 yield=0bps paused=false
+12:42:47 PHX-HOME round 1: value=438867.209558 yield=470bps paused=false
+12:42:47   sources zhvi / realtor / fhfa → median 438867.209558
+12:42:51 PHX-RENT round 1: value=1717.097272 yield=0bps paused=false
+12:42:53 CHICAGOIL-HOME round 1: value=355724.181788 yield=716bps paused=false
+12:42:53   sources zhvi / realtor / fhfa → median 355724.181788
+12:42:55 DALLASTX-HOME round 1: value=355149.68054 yield=556bps paused=false
+12:42:55   sources zhvi / realtor / fhfa → median 355149.68054
+12:42:56 HOUSTONTX-HOME round 1: value=300544.15514 yield=648bps paused=false
+12:42:56   sources zhvi / realtor / fhfa → median 300544.15514
+12:42:58 WASHINGDC-HOME round 1: value=567915.388614 yield=503bps paused=false
+12:42:58   sources zhvi / realtor / fhfa → median 567915.388614
+12:43:00 PHILADEPA-HOME round 1: value=384753.402433 yield=587bps paused=false
+12:43:00   sources zhvi / realtor / fhfa → median 384753.402433
+12:43:01 ATLANTAGA-HOME round 1: value=373167.905152 yield=588bps paused=false
+12:43:01   sources zhvi / realtor / fhfa → median 373167.905152
+12:43:03 BOSTONMA-HOME round 1: value=724414.03858 yield=488bps paused=false
+12:43:03   sources zhvi / realtor / fhfa → median 724414.03858
+12:43:05 RIVERSICA-HOME round 1: value=579656.184493 yield=522bps paused=false
+12:43:05   sources zhvi / realtor / fhfa → median 579656.184493
+12:43:07 DETROITMI-HOME round 1: value=261801.101101 yield=687bps paused=false
+12:43:07   sources zhvi / realtor / fhfa → median 261801.101101
+12:43:08 SEATTLEWA-HOME round 1: value=712533.766977 yield=375bps paused=false
+12:43:08   sources zhvi / realtor / fhfa → median 712533.766977
+12:43:10 MINNEAPMN-HOME round 1: value=383169.705076 yield=543bps paused=false
+12:43:10   sources zhvi / realtor / fhfa → median 383169.705076
+12:43:12 SANDIEGCA-HOME round 1: value=926858.789316 yield=380bps paused=false
+12:43:12   sources zhvi / realtor / fhfa → median 926858.789316
+12:43:13 TAMPAFL-HOME round 1: value=356169.823607 yield=665bps paused=false
+12:43:13   sources zhvi / realtor / fhfa → median 356169.823607
+12:43:15 DENVERCO-HOME round 1: value=551274.414021 yield=410bps paused=false
+12:43:15   sources zhvi / realtor / fhfa → median 551274.414021
+12:43:17 BALTIMOMD-HOME round 1: value=395589.206962 yield=581bps paused=false
+12:43:17   sources zhvi / realtor / fhfa → median 395589.206962
+12:43:19 STLOUISMO-HOME round 1: value=272312.649442 yield=624bps paused=false
+12:43:19   sources zhvi / realtor / fhfa → median 272312.649442
+12:43:20 ORLANDOFL-HOME round 1: value=381458.333665 yield=600bps paused=false
+12:43:20   sources zhvi / realtor / fhfa → median 381458.333665
+12:43:22 CHARLOTNC-HOME round 1: value=378466.785748 yield=543bps paused=false
+12:43:22   sources zhvi / realtor / fhfa → median 378466.785748
+12:43:27 SANANTOTX-HOME round 1: value=272474.92067 yield=617bps paused=false
+12:43:27   sources zhvi / realtor / fhfa → median 272474.92067
+12:43:28 PORTLANOR-HOME round 1: value=534997.447235 yield=404bps paused=false
+12:43:28   sources zhvi / realtor / fhfa → median 534997.447235
+12:43:30 SACRAMECA-HOME round 1: value=570742.773324 yield=480bps paused=false
+12:43:30   sources zhvi / realtor / fhfa → median 570742.773324
+12:43:32 PITTSBUPA-HOME round 1: value=225658.46587 yield=786bps paused=false
+12:43:32   sources zhvi / realtor / fhfa → median 225658.46587
+12:43:34 CINCINNOH-HOME round 1: value=304027.310985 yield=608bps paused=false
+12:43:34   sources zhvi / realtor / fhfa → median 304027.310985
+12:43:35 LASVEGANV-HOME round 1: value=419364.500568 yield=493bps paused=false
+12:43:35   sources zhvi / realtor / fhfa → median 419364.500568
+12:43:37 KANSASCMO-HOME round 1: value=323161.34964 yield=562bps paused=false
+12:43:37   sources zhvi / realtor / fhfa → median 323161.34964
+12:43:39 COLUMBUOH-HOME round 1: value=325824.298486 yield=561bps paused=false
+12:43:39   sources zhvi / realtor / fhfa → median 325824.298486
+12:43:41 INDIANAIN-HOME round 1: value=290340.091488 yield=624bps paused=false
+12:43:41   sources zhvi / realtor / fhfa → median 290340.091488
+12:43:42 CLEVELAOH-HOME round 1: value=249000.348736 yield=683bps paused=false
+12:43:42   sources zhvi / realtor / fhfa → median 249000.348736
+12:43:44 SANJOSECA-HOME round 1: value=1525472.586218 yield=299bps paused=false
+12:43:44   sources zhvi / realtor / fhfa → median 1525472.586218
+12:43:46 NASHVILTN-HOME round 1: value=446521.050116 yield=480bps paused=false
+12:43:46   sources zhvi / realtor / fhfa → median 446521.050116
+12:43:47 VIRGINIVA-HOME round 1: value=371184.973698 yield=608bps paused=false
+12:43:47   sources zhvi / realtor / fhfa → median 371184.973698
+12:43:49 PROVIDERI-HOME round 1: value=519665.81668 yield=495bps paused=false
+12:43:49   sources zhvi / realtor / fhfa → median 519665.81668
+12:43:51 JACKSONFL-HOME round 1: value=348782.903869 yield=571bps paused=false
+12:43:51   sources zhvi / realtor / fhfa → median 348782.903869
+12:43:52 MILWAUKWI-HOME round 1: value=382089.030488 yield=471bps paused=false
+12:43:52   sources zhvi / realtor / fhfa → median 382089.030488
+12:43:54 OKLAHOMOK-HOME round 1: value=242134.757582 yield=679bps paused=false
+12:43:54   sources zhvi / realtor / fhfa → median 242134.757582
+12:43:56 RALEIGHNC-HOME round 1: value=425774.736291 yield=467bps paused=false
+12:43:56   sources zhvi / realtor / fhfa → median 425774.736291
+12:43:57 MEMPHISTN-HOME round 1: value=241757.345047 yield=695bps paused=false
+12:43:57   sources zhvi / realtor / fhfa → median 241757.345047
+12:44:02 RICHMONVA-HOME round 1: value=390168.883045 yield=521bps paused=false
+12:44:02   sources zhvi / realtor / fhfa → median 390168.883045
+12:44:04 LOUISVIKY-HOME round 1: value=276650.885916 yield=590bps paused=false
+12:44:04   sources zhvi / realtor / fhfa → median 276650.885916
+12:44:05 NEWORLELA-HOME round 1: value=254565.66403 yield=738bps paused=false
+12:44:05   sources zhvi / realtor / fhfa → median 254565.66403
+12:44:07 SALTLAKUT-HOME round 1: value=553611.503484 yield=355bps paused=false
+12:44:07   sources zhvi / realtor / fhfa → median 553611.503484
+12:44:09 HARTFORCT-HOME round 1: value=397327.078747 yield=591bps paused=false
+12:44:09   sources zhvi / realtor / fhfa → median 397327.078747
+12:44:10 BUFFALONY-HOME round 1: value=284124.735165 yield=610bps paused=false
+12:44:10   sources zhvi / realtor / fhfa → median 284124.735165
+12:44:12 BIRMINGAL-HOME round 1: value=259344.386887 yield=651bps paused=false
+12:44:12   sources zhvi / realtor / fhfa → median 259344.386887
+12:44:14 ROCHESTNY-HOME round 1: value=280040.693892 yield=654bps paused=false
+12:44:14   sources zhvi / realtor / fhfa → median 280040.693892
+12:44:15 GRANDRAMI-HOME round 1: value=351943.258035 yield=581bps paused=false
+12:44:15   sources zhvi / realtor / fhfa → median 351943.258035
+12:44:17 TUCSONAZ-HOME round 1: value=334578.187119 yield=535bps paused=false
+12:44:17   sources zhvi / realtor / fhfa → median 334578.187119
+12:44:19 URBANHOHI-HOME round 1: value=858203.419994 yield=415bps paused=false
+12:44:19   sources zhvi / realtor / fhfa → median 858203.419994
+12:44:20 TULSAOK-HOME round 1: value=250538.83964 yield=653bps paused=false
+12:44:20   sources zhvi / realtor / fhfa → median 250538.83964
+12:44:22 FRESNOCA-HOME round 1: value=404324.461457 yield=587bps paused=false
+12:44:22   sources zhvi / realtor / fhfa → median 404324.461457
+12:44:24 WORCESTMA-HOME round 1: value=472954.658123 yield=530bps paused=false
+12:44:24   sources zhvi / realtor / fhfa → median 472954.658123
+12:44:26 OMAHANE-HOME round 1: value=304000.811318 yield=548bps paused=false
+12:44:26   sources zhvi / realtor / fhfa → median 304000.811318
+12:44:27 BRIDGEPCT-HOME round 1: value=684787.254424 yield=491bps paused=false
+12:44:27   sources zhvi / realtor / fhfa → median 684787.254424
+12:44:29 GREENVISC-HOME round 1: value=310871.728451 yield=599bps paused=false
+12:44:29   sources zhvi / realtor / fhfa → median 310871.728451
+12:44:31 ALBUQUENM-HOME round 1: value=346083.190935 yield=521bps paused=false
+12:44:31   sources zhvi / realtor / fhfa → median 346083.190935
+12:44:32 BAKERSFCA-HOME round 1: value=360168.180745 yield=600bps paused=false
+12:44:32   sources zhvi / realtor / fhfa → median 360168.180745
+12:44:37 ALBANYNY-HOME round 1: value=369947.208069 yield=545bps paused=false
+12:44:37   sources zhvi / realtor / fhfa → median 369947.208069
+12:44:39 KNOXVILTN-HOME round 1: value=361500.318178 yield=568bps paused=false
+12:44:39   sources zhvi / realtor / fhfa → median 361500.318178
+12:44:40 BATONROLA-HOME round 1: value=245537.464569 yield=664bps paused=false
+12:44:40   sources zhvi / realtor / fhfa → median 245537.464569
+12:44:42 MCALLENTX-HOME round 1: value=187762.238795 yield=724bps paused=false
+12:44:42   sources zhvi / realtor / fhfa → median 187762.238795
+12:44:44 NEWHAVECT-HOME round 1: value=403040.382921 yield=595bps paused=false
+12:44:44   sources zhvi / realtor / fhfa → median 403040.382921
+12:44:45 ELPASOTX-HOME round 1: value=233261.472845 yield=764bps paused=false
+12:44:45   sources zhvi / realtor / fhfa → median 233261.472845
+12:44:47 ALLENTOPA-HOME round 1: value=362646.411424 yield=599bps paused=false
+12:44:47   sources zhvi / realtor / fhfa → median 362646.411424
+12:44:49 OXNARDCA-HOME round 1: value=870322.558532 yield=403bps paused=false
+12:44:49   sources zhvi / realtor / fhfa → median 870322.558532
+12:44:50 COLUMBISC-HOME round 1: value=252398.881046 yield=742bps paused=false
+12:44:50   sources zhvi / realtor / fhfa → median 252398.881046
+12:44:52 NORTHPOFL-HOME round 1: value=404781.391401 yield=616bps paused=false
+12:44:52   sources zhvi / realtor / fhfa → median 404781.391401
+12:44:54 CHARLESSC-HOME round 1: value=431618.848435 yield=567bps paused=false
+12:44:54   sources zhvi / realtor / fhfa → median 431618.848435
+12:44:55 GREENSBNC-HOME round 1: value=258924.985927 yield=644bps paused=false
+12:44:55   sources zhvi / realtor / fhfa → median 258924.985927
+12:44:57 STOCKTOCA-HOME round 1: value=518411.822646 yield=559bps paused=false
+12:44:57   sources zhvi / realtor / fhfa → median 518411.822646
+12:44:59 CAPECORFL-HOME round 1: value=335340.135964 yield=641bps paused=false
+12:44:59   sources zhvi / realtor / fhfa → median 335340.135964
+12:45:00 BOISECIID-HOME round 1: value=489168.137874 yield=468bps paused=false
+12:45:00   sources zhvi / realtor / fhfa → median 489168.137874
+12:45:02 COLORADCO-HOME round 1: value=442057.179384 yield=472bps paused=false
+12:45:02   sources zhvi / realtor / fhfa → median 442057.179384
+12:45:04 LITTLERAR-HOME round 1: value=227541.312116 yield=636bps paused=false
+12:45:04   sources zhvi / realtor / fhfa → median 227541.312116
+12:45:05 LAKELANFL-HOME round 1: value=293954.477834 yield=731bps paused=false
+12:45:05   sources zhvi / realtor / fhfa → median 293954.477834
+12:45:07 AKRONOH-HOME round 1: value=237908.560247 yield=653bps paused=false
+12:45:07   sources zhvi / realtor / fhfa → median 237908.560247
+12:45:09 DESMOINIA-HOME round 1: value=289556.536834 yield=528bps paused=false
+12:45:09   sources zhvi / realtor / fhfa → median 289556.536834
+12:45:13 SPRINGFMA-HOME round 1: value=370752.134082 yield=644bps paused=false
+12:45:13   sources zhvi / realtor / fhfa → median 370752.134082
+12:45:15 OGDENUT-HOME round 1: value=504792.372038 yield=391bps paused=false
+12:45:15   sources zhvi / realtor / fhfa → median 504792.372038
+12:45:17 MADISONWI-HOME round 1: value=439636.766073 yield=505bps paused=false
+12:45:17   sources zhvi / realtor / fhfa → median 439636.766073
+12:45:19 WINSTONNC-HOME round 1: value=275634.81107 yield=651bps paused=false
+12:45:19   sources zhvi / realtor / fhfa → median 275634.81107
+12:45:20 DELTONAFL-HOME round 1: value=329797.890785 yield=636bps paused=false
+12:45:20   sources zhvi / realtor / fhfa → median 329797.890785
+12:45:22 SYRACUSNY-HOME round 1: value=266567.765853 yield=727bps paused=false
+12:45:22   sources zhvi / realtor / fhfa → median 266567.765853
+12:45:24 PROVOUT-HOME round 1: value=532957.76423 yield=401bps paused=false
+12:45:24   sources zhvi / realtor / fhfa → median 532957.76423
+12:45:25 TOLEDOOH-HOME round 1: value=201281.340738 yield=744bps paused=false
+12:45:25   sources zhvi / realtor / fhfa → median 201281.340738
+12:45:27 WICHITAKS-HOME round 1: value=219970.264451 yield=644bps paused=false
+12:45:27   sources zhvi / realtor / fhfa → median 219970.264451
+12:45:29 DURHAMNC-HOME round 1: value=398212.739233 yield=503bps paused=false
+12:45:29   sources zhvi / realtor / fhfa → median 398212.739233
+12:45:30 AUGUSTAGA-HOME round 1: value=247988.956255 yield=711bps paused=false
+12:45:30   sources zhvi / realtor / fhfa → median 247988.956255
+12:45:32 PALMBAYFL-HOME round 1: value=342383.358607 yield=661bps paused=false
+12:45:32   sources zhvi / realtor / fhfa → median 342383.358607
+12:45:34 JACKSONMS-HOME round 1: value=208951.794385 yield=828bps paused=false
+12:45:34   sources zhvi / realtor / fhfa → median 208951.794385
+12:45:35 HARRISBPA-HOME round 1: value=306278.041102 yield=577bps paused=false
+12:45:35   sources zhvi / realtor / fhfa → median 306278.041102
+12:45:37 SPOKANEWA-HOME round 1: value=408987.092662 yield=436bps paused=false
+12:45:37   sources zhvi / realtor / fhfa → median 408987.092662
+12:45:39 SCRANTOPA-HOME round 1: value=232897.514237 yield=697bps paused=false
+12:45:39   sources zhvi / realtor / fhfa → median 232897.514237
+12:45:40 CHATTANTN-HOME round 1: value=317451.871095 yield=562bps paused=false
+12:45:40   sources zhvi / realtor / fhfa → median 317451.871095
+12:45:42 MODESTOCA-HOME round 1: value=461613.224879 yield=533bps paused=false
+12:45:42   sources zhvi / realtor / fhfa → median 461613.224879
+12:45:44 LANCASTPA-HOME round 1: value=384397.239981 yield=488bps paused=false
+12:45:44   sources zhvi / realtor / fhfa → median 384397.239981
+12:45:48 PORTLANME-HOME round 1: value=529928.453149 yield=512bps paused=false
+12:45:48   sources zhvi / realtor / fhfa → median 529928.453149
+12:45:50 YOUNGSTOH-HOME round 1: value=171747.165416 yield=738bps paused=false
+12:45:50   sources zhvi / realtor / fhfa → median 171747.165416
+12:45:52 LANSINGMI-HOME round 1: value=243699.738289 yield=643bps paused=false
+12:45:52   sources zhvi / realtor / fhfa → median 243699.738289
+12:45:53 FAYETTEAR-HOME round 1: value=362410.847836 yield=513bps paused=false
+12:45:53   sources zhvi / realtor / fhfa → median 362410.847836
+12:45:55 FAYETTENC-HOME round 1: value=252659.832758 yield=683bps paused=false
+12:45:55   sources zhvi / realtor / fhfa → median 252659.832758
+12:45:57 LEXINGTKY-HOME round 1: value=323319.09623 yield=584bps paused=false
+12:45:57   sources zhvi / realtor / fhfa → median 323319.09623
+12:45:58 PENSACOFL-HOME round 1: value=305853.45621 yield=671bps paused=false
+12:45:58   sources zhvi / realtor / fhfa → median 305853.45621
+12:46:00 SANTAROCA-HOME round 1: value=780552.343183 yield=406bps paused=false
+12:46:00   sources zhvi / realtor / fhfa → median 780552.343183
+12:46:02 RENONV-HOME round 1: value=569070.444959 yield=434bps paused=false
+12:46:02   sources zhvi / realtor / fhfa → median 569070.444959
+12:46:03 HUNTSVIAL-HOME round 1: value=312821.637 yield=532bps paused=false
+12:46:03   sources zhvi / realtor / fhfa → median 312821.637
+12:46:05 PORTSTLFL-HOME round 1: value=381407.120716 yield=730bps paused=false
+12:46:05   sources zhvi / realtor / fhfa → median 381407.120716
+12:46:07 LAFAYETLA-HOME round 1: value=201279.688425 yield=812bps paused=false
+12:46:07   sources zhvi / realtor / fhfa → median 201279.688425
+12:46:08 MYRTLEBSC-HOME round 1: value=338470.670237 yield=610bps paused=false
+12:46:08   sources zhvi / realtor / fhfa → median 338470.670237
+12:46:10 SPRINGFMO-HOME round 1: value=269987.7634 yield=552bps paused=false
+12:46:10   sources zhvi / realtor / fhfa → median 269987.7634
+12:46:12 VISALIACA-HOME round 1: value=360838.871641 yield=590bps paused=false
+12:46:12   sources zhvi / realtor / fhfa → median 360838.871641
+12:46:13 KILLEENTX-HOME round 1: value=247100.329812 yield=629bps paused=false
+12:46:13   sources zhvi / realtor / fhfa → median 247100.329812
+12:46:15 ASHEVILNC-HOME round 1: value=412492.350224 yield=498bps paused=false
+12:46:15   sources zhvi / realtor / fhfa → median 412492.350224
+12:46:17 YORKPA-HOME round 1: value=308580.676626 yield=528bps paused=false
+12:46:17   sources zhvi / realtor / fhfa → median 308580.676626
+12:46:18 VALLEJOCA-HOME round 1: value=567342.888207 yield=520bps paused=false
+12:46:18   sources zhvi / realtor / fhfa → median 567342.888207
+12:46:23 SANTAMACA-HOME round 1: value=999167.116756 yield=410bps paused=false
+12:46:23   sources zhvi / realtor / fhfa → median 999167.116756
+12:46:25 SALINASCA-HOME round 1: value=844068.816036 yield=389bps paused=false
+12:46:25   sources zhvi / realtor / fhfa → median 844068.816036
+12:46:26 SALEMOR-HOME round 1: value=444183.898502 yield=437bps paused=false
+12:46:26   sources zhvi / realtor / fhfa → median 444183.898502
+12:46:28 MOBILEAL-HOME round 1: value=192505.995174 yield=793bps paused=false
+12:46:28   sources zhvi / realtor / fhfa → median 192505.995174
+12:46:30 READINGPA-HOME round 1: value=313523.481987 yield=583bps paused=false
+12:46:30   sources zhvi / realtor / fhfa → median 313523.481987
+12:46:32 CORPUSCTX-HOME round 1: value=218023.009184 yield=798bps paused=false
+12:46:32   sources zhvi / realtor / fhfa → median 218023.009184
+12:46:33 BROWNSVTX-HOME round 1: value=202253.177966 yield=884bps paused=false
+12:46:33   sources zhvi / realtor / fhfa → median 202253.177966
+12:46:35 MANCHESNH-HOME round 1: value=515134.577973 yield=491bps paused=false
+12:46:35   sources zhvi / realtor / fhfa → median 515134.577973
+12:46:37 FORTWAYIN-HOME round 1: value=256388.089216 yield=586bps paused=false
+12:46:37   sources zhvi / realtor / fhfa → median 256388.089216
+12:46:38 GULFPORMS-HOME round 1: value=221707.70487 yield=769bps paused=false
+12:46:38   sources zhvi / realtor / fhfa → median 221707.70487
+12:46:40 SALISBUMD-HOME round 1: value=424643.05899 yield=532bps paused=false
+12:46:40   sources zhvi / realtor / fhfa → median 424643.05899
+12:46:42 FLINTMI-HOME round 1: value=193431.885705 yield=642bps paused=false
+12:46:42   sources zhvi / realtor / fhfa → median 193431.885705
+12:46:43 PEORIAIL-HOME round 1: value=171129.278024 yield=793bps paused=false
+12:46:43   sources zhvi / realtor / fhfa → median 171129.278024
+12:46:45 CANTONOH-HOME round 1: value=216634.91783 yield=618bps paused=false
+12:46:45   sources zhvi / realtor / fhfa → median 216634.91783
+12:46:47 SAVANNAGA-HOME round 1: value=338442.388665 yield=620bps paused=false
+12:46:47   sources zhvi / realtor / fhfa → median 338442.388665
+12:46:48 ANCHORAAK-HOME round 1: value=421714.705748 yield=532bps paused=false
+12:46:48   sources zhvi / realtor / fhfa → median 421714.705748
+12:46:50 BEAUMONTX-HOME round 1: value=185212.386548 yield=839bps paused=false
+12:46:50   sources zhvi / realtor / fhfa → median 185212.386548
+12:46:52 SHREVEPLA-HOME round 1: value=181544.024751 yield=817bps paused=false
+12:46:52   sources zhvi / realtor / fhfa → median 181544.024751
+12:46:53 TRENTONNJ-HOME round 1: value=438428.23252 yield=680bps paused=false
+12:46:53   sources zhvi / realtor / fhfa → median 438428.23252
+12:46:55 MONTGOMAL-HOME round 1: value=211411.582769 yield=779bps paused=false
+12:46:55   sources zhvi / realtor / fhfa → median 211411.582769
+12:47:00 DAVENPOIA-HOME round 1: value=193760.304245 yield=633bps paused=false
+12:47:00   sources zhvi / realtor / fhfa → median 193760.304245
+12:47:01 TALLAHAFL-HOME round 1: value=279553.290583 yield=627bps paused=false
+12:47:01   sources zhvi / realtor / fhfa → median 279553.290583
+12:47:03 EUGENEOR-HOME round 1: value=448206.801844 yield=478bps paused=false
+12:47:03   sources zhvi / realtor / fhfa → median 448206.801844
+12:47:05 NAPLESFL-HOME round 1: value=552420.833793 yield=581bps paused=false
+12:47:05   sources zhvi / realtor / fhfa → median 552420.833793
+12:47:06 ANNARBOMI-HOME round 1: value=407729.080799 yield=598bps paused=false
+12:47:06   sources zhvi / realtor / fhfa → median 407729.080799
+12:47:08 OCALAFL-HOME round 1: value=267716.387179 yield=709bps paused=false
+12:47:08   sources zhvi / realtor / fhfa → median 267716.387179
+12:47:10 HICKORYNC-HOME round 1: value=264476.827128 yield=721bps paused=false
+12:47:10   sources zhvi / realtor / fhfa → median 264476.827128
+12:47:11 HUNTINGWV-HOME round 1: value=165261.195825 yield=788bps paused=false
+12:47:11   sources zhvi / realtor / fhfa → median 165261.195825
+12:47:13 FORTCOLCO-HOME round 1: value=541734.757144 yield=432bps paused=false
+12:47:13   sources zhvi / realtor / fhfa → median 541734.757144
+12:47:15 ROCKFORIL-HOME round 1: value=222116.141377 yield=745bps paused=false
+12:47:15   sources zhvi / realtor / fhfa → median 222116.141377
+12:47:16 LINCOLNNE-HOME round 1: value=297862.737875 yield=512bps paused=false
+12:47:16   sources zhvi / realtor / fhfa → median 297862.737875
+12:47:18 GAINESVFL-HOME round 1: value=296923.421615 yield=666bps paused=false
+12:47:18   sources zhvi / realtor / fhfa → median 296923.421615
+12:47:20 BOULDERCO-HOME round 1: value=704333.734819 yield=415bps paused=false
+12:47:20   sources zhvi / realtor / fhfa → median 704333.734819
+12:47:21 GREENBAWI-HOME round 1: value=342808.356913 yield=399bps paused=false
+12:47:21   sources zhvi / realtor / fhfa → median 342808.356913
+12:47:23 COLUMBUGA-HOME round 1: value=208237.041317 yield=761bps paused=false
+12:47:23   sources zhvi / realtor / fhfa → median 208237.041317
+12:47:25 SOUTHBEIN-HOME round 1: value=236232.812871 yield=633bps paused=false
+12:47:25   sources zhvi / realtor / fhfa → median 236232.812871
+12:47:26 SPARTANSC-HOME round 1: value=274267.832642 yield=634bps paused=false
+12:47:26   sources zhvi / realtor / fhfa → median 274267.832642
+12:47:28 GREELEYCO-HOME round 1: value=483621.397355 yield=431bps paused=false
+12:47:28   sources zhvi / realtor / fhfa → median 483621.397355
+12:47:30 LUBBOCKTX-HOME round 1: value=210036.919008 yield=728bps paused=false
+12:47:30   sources zhvi / realtor / fhfa → median 210036.919008
+12:47:35 CLARKSVTN-HOME round 1: value=287566.387367 yield=555bps paused=false
+12:47:35   sources zhvi / realtor / fhfa → median 287566.387367
+12:47:36 ROANOKEVA-HOME round 1: value=295860.739447 yield=566bps paused=false
+12:47:36   sources zhvi / realtor / fhfa → median 295860.739447
+12:47:38 EVANSVIIN-HOME round 1: value=224157.46718 yield=562bps paused=false
+12:47:38   sources zhvi / realtor / fhfa → median 224157.46718
+12:47:40 KINGSPOTN-HOME round 1: value=243266.318979 yield=669bps paused=false
+12:47:40   sources zhvi / realtor / fhfa → median 243266.318979
+12:47:41 KENNEWIWA-HOME round 1: value=433137.787752 yield=461bps paused=false
+12:47:41   sources zhvi / realtor / fhfa → median 433137.787752
+12:47:43 UTICANY-HOME round 1: value=230815.484108 yield=730bps paused=false
+12:47:43   sources zhvi / realtor / fhfa → median 230815.484108

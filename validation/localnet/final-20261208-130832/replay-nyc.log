@@ -1,0 +1,12 @@
+12:56:52 replay feed R:NYC-HOME starts at 2008-01-31 = 455539.423790311
+12:56:52 REPLAY R:NYC-HOME: 2008-01-31 → 2008-06-30 (real data)
+12:56:52 REPLAY month 2008-02-29
+12:56:56 R:NYC-HOME round 1: value=454190.523835 yield=0bps paused=false
+12:57:59 REPLAY month 2008-03-31
+12:58:01 R:NYC-HOME round 2: value=452453.384899 yield=0bps paused=false
+12:59:07 REPLAY month 2008-04-30
+12:59:09 R:NYC-HOME round 3: value=450458.053612 yield=0bps paused=false
+13:00:15 REPLAY month 2008-05-31
+13:00:16 R:NYC-HOME round 4: value=447614.454501 yield=0bps paused=false
+13:01:23 REPLAY month 2008-06-30
+13:01:24 R:NYC-HOME round 5: value=444710.492499 yield=0bps paused=false

@@ -1,0 +1,487 @@
+
+> keepers@1.0.0 autopilot
+> tsx src/autopilot.ts --demo MIAMI-HOME --from 2008-01 --steps 6 --every 60
+
+12:54:21 [autopilot] root /home/ash10/LARP · release day 16 · data check 360/60 min
+12:54:21 [autopilot] demo replay: MIAMI-HOME from 2008-01, a print every 60s
+12:54:21 [indexer] fetch zhvi …
+12:54:22 [keepers] 12:54:22 keepers up · tick 30s · 216 perp tiles
+12:54:22 [replay] 12:54:22 replay feed R:MIAMI-HOME starts at 2008-01-31 = 273295.0876052527
+12:54:22 [replay] 12:54:22 REPLAY R:MIAMI-HOME: 2008-01-31 → 2008-06-30 (real data)
+12:54:22 [replay] 12:54:22 REPLAY month 2008-02-29
+12:54:22 [keepers] 12:54:22 market R:MIAMI-HOME round 1: "≥ 0% vs current value?"
+12:54:23 [keepers] 12:54:23 market R:MIAMI-HOME round 1: "≥ 0.3% vs current value?"
+12:54:23 [replay] 12:54:23 R:MIAMI-HOME round 1: value=268184.577324 yield=0bps paused=false
+12:54:25 [indexer] fetch zori …
+12:54:29 [indexer] fetch csushp …
+12:54:30 [indexer] fetch dining …
+12:54:31 [indexer] fetch lisbon …
+12:54:40 [indexer] fetch austin_stay …
+12:54:43 [indexer] fetch realtor …
+12:54:52 [indexer] fetch fhfa …
+12:54:56 [keepers] 12:54:56 funding 42e7HC rate=-8e-9
+12:54:59 [indexer] MIAMI-HOME    2026-10-31      478,672.99 USD                yoy 0.75%  yield 6.65%
+12:54:59 [indexer] MIAMI-RENT    2026-10-31        2,651.76 USD                yoy 2.11%  yield -
+12:54:59 [indexer] NYC-HOME      2026-10-31      730,097.77 USD                yoy 4.73%  yield 5.67%
+12:54:59 [indexer] NYC-RENT      2026-10-31        3,450.35 USD                yoy 4.16%  yield -
+12:54:59 [indexer] AUSTIN-HOME   2026-10-31      408,203.09 USD                yoy -4.09%  yield 4.65%
+12:54:59 [indexer] AUSTIN-RENT   2026-10-31        1,584.29 USD                yoy 1.11%  yield -
+12:54:59 [indexer] SF-HOME       2026-10-31    1,119,794.97 USD                yoy 3.56%  yield 3.66%
+12:54:59 [indexer] SF-RENT       2026-10-31        3,437.68 USD                yoy 12.16%  yield -
+12:54:59 [indexer] LA-HOME       2026-10-31      948,169.62 USD                yoy 1.1%  yield 3.68%
+12:54:59 [indexer] LA-RENT       2026-10-31        2,913.07 USD                yoy 2.1%  yield -
+12:54:59 [indexer] PHX-HOME      2026-10-31      438,867.21 USD                yoy -1.1%  yield 4.70%
+12:54:59 [indexer] PHX-RENT      2026-10-31        1,717.10 USD                yoy 1.43%  yield -
+12:54:59 [indexer] CHICAGOIL-HOME 2026-10-31      355,724.18 USD                yoy 5.06%  yield 7.16%
+12:54:59 [indexer] DALLASTX-HOME 2026-10-31      355,149.68 USD                yoy -1.95%  yield 5.56%
+12:54:59 [indexer] HOUSTONTX-HOME 2026-10-31      300,544.16 USD                yoy -1.79%  yield 6.48%
+12:54:59 [indexer] WASHINGDC-HOME 2026-10-31      567,915.39 USD                yoy 0.01%  yield 5.03%
+12:54:59 [indexer] PHILADEPA-HOME 2026-10-31      384,753.40 USD                yoy 2.44%  yield 5.87%
+12:54:59 [indexer] ATLANTAGA-HOME 2026-10-31      372,926.83 USD                yoy -1.59%  yield 5.88%
+12:54:59 [indexer] BOSTONMA-HOME 2026-10-31      724,414.04 USD                yoy 1.84%  yield 4.88%
+12:54:59 [indexer] RIVERSICA-HOME 2026-10-31      579,656.18 USD                yoy 0.7%  yield 5.22%
+12:54:59 [indexer] DETROITMI-HOME 2026-10-31      262,655.01 USD                yoy 1.59%  yield 6.87%
+12:54:59 [indexer] SEATTLEWA-HOME 2026-10-31      712,033.63 USD                yoy -2.15%  yield 3.75%
+12:54:59 [indexer] MINNEAPMN-HOME 2026-10-31      383,169.71 USD                yoy 1.63%  yield 5.43%
+12:54:59 [indexer] SANDIEGCA-HOME 2026-10-31      926,858.79 USD                yoy 0.88%  yield 3.80%
+12:54:59 [indexer] TAMPAFL-HOME  2026-10-31      356,169.82 USD                yoy -0.58%  yield 6.65%
+12:54:59 [indexer] DENVERCO-HOME 2026-10-31      551,274.41 USD                yoy -1.86%  yield 4.10%
+12:54:59 [indexer] BALTIMOMD-HOME 2026-10-31      395,589.21 USD                yoy 0.27%  yield 5.81%
+12:54:59 [indexer] STLOUISMO-HOME 2026-10-31      272,312.65 USD                yoy 3.12%  yield 6.24%
+12:54:59 [indexer] ORLANDOFL-HOME 2026-10-31      381,458.33 USD                yoy -1.22%  yield 6.00%
+12:54:59 [indexer] CHARLOTNC-HOME 2026-10-31      378,466.79 USD                yoy -1.05%  yield 5.43%
+12:54:59 [indexer] SANANTOTX-HOME 2026-10-31      272,474.92 USD                yoy -1.93%  yield 6.17%
+12:54:59 [indexer] PORTLANOR-HOME 2026-10-31      534,997.45 USD                yoy -0.31%  yield 4.04%
+12:54:59 [indexer] SACRAMECA-HOME 2026-10-31      570,742.77 USD                yoy 0.12%  yield 4.80%
+12:54:59 [indexer] PITTSBUPA-HOME 2026-10-31      225,658.47 USD                yoy 0.47%  yield 7.86%
+12:54:59 [indexer] CINCINNOH-HOME 2026-10-31      304,027.31 USD                yoy 2.06%  yield 6.08%
+12:54:59 [indexer] LASVEGANV-HOME 2026-10-31      419,364.50 USD                yoy -2.5%  yield 4.93%
+12:54:59 [indexer] KANSASCMO-HOME 2026-10-31      323,161.35 USD                yoy 3.57%  yield 5.62%
+12:54:59 [indexer] COLUMBUOH-HOME 2026-10-31      325,824.30 USD                yoy 1.24%  yield 5.61%
+12:54:59 [indexer] INDIANAIN-HOME 2026-10-31      290,340.09 USD                yoy 1.03%  yield 6.24%
+12:54:59 [indexer] CLEVELAOH-HOME 2026-10-31      249,000.35 USD                yoy 3.89%  yield 6.83%
+12:54:59 [indexer] SANJOSECA-HOME 2026-10-31    1,529,074.00 USD                yoy -0.14%  yield 2.99%
+12:54:59 [indexer] NASHVILTN-HOME 2026-10-31      446,521.05 USD                yoy -0.6%  yield 4.80%
+12:54:59 [indexer] VIRGINIVA-HOME 2026-10-31      371,351.45 USD                yoy 2.75%  yield 6.08%
+12:54:59 [indexer] PROVIDERI-HOME 2026-10-31      519,665.82 USD                yoy 3.46%  yield 4.95%
+12:54:59 [indexer] JACKSONFL-HOME 2026-10-31      348,782.90 USD                yoy 0.23%  yield 5.71%
+12:54:59 [indexer] MILWAUKWI-HOME 2026-10-31      382,089.03 USD                yoy 5.0%  yield 4.71%
+12:54:59 [indexer] OKLAHOMOK-HOME 2026-10-31      242,134.76 USD                yoy 0.9%  yield 6.79%
+12:54:59 [indexer] RALEIGHNC-HOME 2026-10-31      426,316.34 USD                yoy -1.8%  yield 4.67%
+12:54:59 [indexer] MEMPHISTN-HOME 2026-10-31      241,757.35 USD                yoy -0.02%  yield 6.95%
+12:54:59 [indexer] RICHMONVA-HOME 2026-10-31      390,168.88 USD                yoy 2.48%  yield 5.21%
+12:54:59 [indexer] LOUISVIKY-HOME 2026-10-31      276,650.89 USD                yoy 1.38%  yield 5.90%
+12:54:59 [indexer] NEWORLELA-HOME 2026-10-31      254,565.66 USD                yoy 1.04%  yield 7.38%
+12:54:59 [indexer] SALTLAKUT-HOME 2026-10-31      553,611.50 USD                yoy 0.58%  yield 3.55%
+12:54:59 [indexer] HARTFORCT-HOME 2026-10-31      397,327.08 USD                yoy 5.07%  yield 5.91%
+12:54:59 [indexer] BUFFALONY-HOME 2026-10-31      284,124.74 USD                yoy 3.31%  yield 6.10%
+12:54:59 [indexer] BIRMINGAL-HOME 2026-10-31      259,344.39 USD                yoy 2.33%  yield 6.51%
+12:54:59 [indexer] ROCHESTNY-HOME 2026-10-31      280,153.00 USD                yoy 4.85%  yield 6.54%
+12:54:59 [indexer] GRANDRAMI-HOME 2026-10-31      351,943.26 USD                yoy 4.69%  yield 5.81%
+12:54:59 [indexer] TUCSONAZ-HOME 2026-10-31      334,785.05 USD                yoy -1.75%  yield 5.35%
+12:54:59 [indexer] URBANHOHI-HOME 2026-10-31      857,731.89 USD                yoy 2.59%  yield 4.15%
+12:54:59 [indexer] TULSAOK-HOME  2026-10-31      250,538.84 USD                yoy 2.8%  yield 6.53%
+12:54:59 [indexer] FRESNOCA-HOME 2026-10-31      404,281.22 USD                yoy 0.86%  yield 5.87%
+12:54:59 [indexer] WORCESTMA-HOME 2026-10-31      472,954.66 USD                yoy 1.92%  yield 5.30%
+12:54:59 [indexer] OMAHANE-HOME  2026-10-31      304,000.81 USD                yoy 2.85%  yield 5.48%
+12:54:59 [indexer] BRIDGEPCT-HOME 2026-10-31      684,787.25 USD                yoy 6.05%  yield 4.91%
+12:54:59 [indexer] GREENVISC-HOME 2026-10-31      310,658.45 USD                yoy 1.0%  yield 5.99%
+12:54:59 [indexer] ALBUQUENM-HOME 2026-10-31      345,828.98 USD                yoy 1.43%  yield 5.21%
+12:54:59 [indexer] BAKERSFCA-HOME 2026-10-31      360,168.18 USD                yoy 0.06%  yield 6.00%
+12:54:59 [indexer] ALBANYNY-HOME 2026-10-31      369,947.21 USD                yoy 4.83%  yield 5.45%
+12:54:59 [indexer] KNOXVILTN-HOME 2026-10-31      361,500.32 USD                yoy 1.71%  yield 5.68%
+12:54:59 [indexer] BATONROLA-HOME 2026-10-31      245,537.46 USD                yoy 2.52%  yield 6.64%
+12:54:59 [indexer] MCALLENTX-HOME 2026-10-31      187,762.24 USD                yoy -0.29%  yield 7.24%
+12:54:59 [indexer] NEWHAVECT-HOME 2026-10-31      403,040.38 USD                yoy 4.86%  yield 5.95%
+12:54:59 [indexer] ELPASOTX-HOME 2026-10-31      233,261.47 USD                yoy 2.84%  yield 7.64%
+12:54:59 [indexer] ALLENTOPA-HOME 2026-10-31      362,646.41 USD                yoy 3.23%  yield 5.99%
+12:54:59 [indexer] OXNARDCA-HOME 2026-10-31      870,322.56 USD                yoy 0.95%  yield 4.03%
+12:54:59 [indexer] COLUMBISC-HOME 2026-10-31      252,398.88 USD                yoy 1.33%  yield 7.42%
+12:54:59 [indexer] NORTHPOFL-HOME 2026-10-31      404,781.39 USD                yoy -1.07%  yield 6.16%
+12:54:59 [indexer] CHARLESSC-HOME 2026-10-31      431,618.85 USD                yoy -0.22%  yield 5.67%
+12:54:59 [indexer] GREENSBNC-HOME 2026-10-31      258,924.99 USD                yoy 0.52%  yield 6.44%
+12:54:59 [indexer] STOCKTOCA-HOME 2026-10-31      518,228.56 USD                yoy -1.8%  yield 5.59%
+12:54:59 [indexer] CAPECORFL-HOME 2026-10-31      335,340.14 USD                yoy -2.77%  yield 6.41%
+12:54:59 [indexer] BOISECIID-HOME 2026-10-31      489,168.14 USD                yoy 1.75%  yield 4.68%
+12:54:59 [indexer] COLORADCO-HOME 2026-10-31      442,057.18 USD                yoy -1.66%  yield 4.72%
+12:54:59 [indexer] LITTLERAR-HOME 2026-10-31      227,541.31 USD                yoy 3.3%  yield 6.36%
+12:54:59 [indexer] LAKELANFL-HOME 2026-10-31      293,954.48 USD                yoy -2.05%  yield 7.31%
+12:54:59 [indexer] AKRONOH-HOME  2026-10-31      237,908.56 USD                yoy 3.97%  yield 6.53%
+12:54:59 [indexer] DESMOINIA-HOME 2026-10-31      289,556.54 USD                yoy 0.4%  yield 5.28%
+12:54:59 [indexer] SPRINGFMA-HOME 2026-10-31      370,600.98 USD                yoy 3.23%  yield 6.44%
+12:54:59 [indexer] OGDENUT-HOME  2026-10-31      505,291.13 USD                yoy 1.03%  yield 3.91%
+12:54:59 [indexer] MADISONWI-HOME 2026-10-31      439,636.77 USD                yoy 3.01%  yield 5.05%
+12:54:59 [indexer] WINSTONNC-HOME 2026-10-31      275,634.81 USD                yoy 1.35%  yield 6.51%
+12:54:59 [indexer] DELTONAFL-HOME 2026-10-31      329,797.89 USD                yoy 0.25%  yield 6.36%
+12:54:59 [indexer] SYRACUSNY-HOME 2026-10-31      266,567.77 USD                yoy 6.48%  yield 7.27%
+12:54:59 [indexer] PROVOUT-HOME  2026-10-31      533,615.69 USD                yoy 0.75%  yield 4.01%
+12:54:59 [indexer] TOLEDOOH-HOME 2026-10-31      201,281.34 USD                yoy 3.16%  yield 7.44%
+12:54:59 [indexer] WICHITAKS-HOME 2026-10-31      219,970.26 USD                yoy 2.66%  yield 6.44%
+12:54:59 [indexer] DURHAMNC-HOME 2026-10-31      398,546.76 USD                yoy -2.91%  yield 5.03%
+12:54:59 [indexer] AUGUSTAGA-HOME 2026-10-31      247,988.96 USD                yoy 2.61%  yield 7.11%
+12:54:59 [indexer] PALMBAYFL-HOME 2026-10-31      342,383.36 USD                yoy -0.06%  yield 6.61%
+12:54:59 [indexer] JACKSONMS-HOME 2026-10-31      208,951.79 USD                yoy 2.41%  yield 8.28%
+12:54:59 [indexer] HARRISBPA-HOME 2026-10-31      306,278.04 USD                yoy 2.43%  yield 5.77%
+12:54:59 [indexer] SPOKANEWA-HOME 2026-10-31      408,987.09 USD                yoy 0.03%  yield 4.36%
+12:54:59 [indexer] SCRANTOPA-HOME 2026-10-31      232,897.51 USD                yoy 2.78%  yield 6.97%
+12:54:59 [indexer] CHATTANTN-HOME 2026-10-31      317,451.87 USD                yoy -0.43%  yield 5.62%
+12:54:59 [indexer] MODESTOCA-HOME 2026-10-31      461,613.22 USD                yoy 0.27%  yield 5.33%
+12:54:59 [indexer] LANCASTPA-HOME 2026-10-31      384,397.24 USD                yoy 4.23%  yield 4.88%
+12:54:59 [indexer] PORTLANME-HOME 2026-10-31      529,928.45 USD                yoy 1.99%  yield 5.12%
+12:54:59 [indexer] YOUNGSTOH-HOME 2026-10-31      171,747.17 USD                yoy 4.45%  yield 7.38%
+12:54:59 [indexer] LANSINGMI-HOME 2026-10-31      243,699.74 USD                yoy 3.28%  yield 6.43%
+12:54:59 [indexer] FAYETTEAR-HOME 2026-10-31      362,029.25 USD                yoy 1.91%  yield 5.13%
+12:54:59 [indexer] FAYETTENC-HOME 2026-10-31      252,659.83 USD                yoy 0.03%  yield 6.83%
+12:54:59 [indexer] LEXINGTKY-HOME 2026-10-31      323,319.10 USD                yoy 3.11%  yield 5.84%
+12:54:59 [indexer] PENSACOFL-HOME 2026-10-31      306,016.60 USD                yoy 1.64%  yield 6.71%
+12:54:59 [indexer] SANTAROCA-HOME 2026-10-31      780,552.34 USD                yoy 1.12%  yield 4.06%
+12:54:59 [indexer] RENONV-HOME   2026-10-31      569,070.44 USD                yoy 2.53%  yield 4.34%
+12:54:59 [indexer] HUNTSVIAL-HOME 2026-10-31      312,821.64 USD                yoy 1.11%  yield 5.32%
+12:54:59 [indexer] PORTSTLFL-HOME 2026-10-31      381,407.12 USD                yoy -0.31%  yield 7.30%
+12:54:59 [indexer] LAFAYETLA-HOME 2026-10-31      201,279.69 USD                yoy 2.51%  yield 8.12%
+12:54:59 [indexer] MYRTLEBSC-HOME 2026-10-31      338,470.67 USD                yoy 0.61%  yield 6.10%
+12:54:59 [indexer] SPRINGFMO-HOME 2026-10-31      269,716.35 USD                yoy 3.17%  yield 5.52%
+12:54:59 [indexer] VISALIACA-HOME 2026-10-31      360,834.80 USD                yoy 1.86%  yield 5.90%
+12:54:59 [indexer] KILLEENTX-HOME 2026-10-31      247,100.33 USD                yoy -1.43%  yield 6.29%
+12:54:59 [indexer] ASHEVILNC-HOME 2026-10-31      412,348.81 USD                yoy -3.35%  yield 4.98%
+12:54:59 [indexer] YORKPA-HOME   2026-10-31      308,462.49 USD                yoy 3.5%  yield 5.28%
+12:54:59 [indexer] VALLEJOCA-HOME 2026-10-31      567,342.89 USD                yoy -0.62%  yield 5.20%
+12:54:59 [indexer] SANTAMACA-HOME 2026-10-31      999,167.12 USD                yoy 4.12%  yield 4.10%
+12:54:59 [indexer] SALINASCA-HOME 2026-10-31      844,068.82 USD                yoy 1.38%  yield 3.89%
+12:54:59 [indexer] SALEMOR-HOME  2026-10-31      444,183.90 USD                yoy 0.16%  yield 4.37%
+12:54:59 [indexer] MOBILEAL-HOME 2026-10-31      192,284.95 USD                yoy 0.41%  yield 7.93%
+12:54:59 [indexer] READINGPA-HOME 2026-10-31      313,523.48 USD                yoy 3.88%  yield 5.83%
+12:54:59 [indexer] CORPUSCTX-HOME 2026-10-31      218,023.01 USD                yoy 0.64%  yield 7.98%
+12:54:59 [indexer] BROWNSVTX-HOME 2026-10-31      202,253.18 USD                yoy 1.05%  yield 8.84%
+12:54:59 [indexer] MANCHESNH-HOME 2026-10-31      515,134.58 USD                yoy 2.03%  yield 4.91%
+12:54:59 [indexer] FORTWAYIN-HOME 2026-10-31      256,388.09 USD                yoy 3.66%  yield 5.86%
+12:54:59 [indexer] GULFPORMS-HOME 2026-10-31      221,718.29 USD                yoy 1.91%  yield 7.69%
+12:54:59 [indexer] SALISBUMD-HOME 2026-10-31      425,887.95 USD                yoy 0.26%  yield 5.32%
+12:54:59 [indexer] FLINTMI-HOME  2026-10-31      192,785.51 USD                yoy 3.7%  yield 6.42%
+12:54:59 [indexer] PEORIAIL-HOME 2026-10-31      171,129.28 USD                yoy 6.14%  yield 7.93%
+12:54:59 [indexer] CANTONOH-HOME 2026-10-31      216,634.92 USD                yoy 4.81%  yield 6.18%
+12:54:59 [indexer] SAVANNAGA-HOME 2026-10-31      338,209.86 USD                yoy -2.96%  yield 6.20%
+12:54:59 [indexer] ANCHORAAK-HOME 2026-10-31      421,714.71 USD                yoy 5.08%  yield 5.32%
+12:54:59 [indexer] BEAUMONTX-HOME 2026-10-31      185,212.39 USD                yoy 3.95%  yield 8.39%
+12:54:59 [indexer] SHREVEPLA-HOME 2026-10-31      181,544.02 USD                yoy 3.96%  yield 8.17%
+12:54:59 [indexer] TRENTONNJ-HOME 2026-10-31      437,681.78 USD                yoy -0.04%  yield 6.80%
+12:54:59 [indexer] MONTGOMAL-HOME 2026-10-31      211,442.46 USD                yoy 3.14%  yield 7.79%
+12:54:59 [indexer] DAVENPOIA-HOME 2026-10-31      193,760.30 USD                yoy 4.6%  yield 6.33%
+12:54:59 [indexer] TALLAHAFL-HOME 2026-10-31      279,563.88 USD                yoy 1.14%  yield 6.27%
+12:54:59 [indexer] EUGENEOR-HOME 2026-10-31      448,024.83 USD                yoy 0.85%  yield 4.78%
+12:54:59 [indexer] NAPLESFL-HOME 2026-10-31      552,420.83 USD                yoy -0.7%  yield 5.81%
+12:54:59 [indexer] ANNARBOMI-HOME 2026-10-31      407,729.08 USD                yoy 1.94%  yield 5.98%
+12:54:59 [indexer] OCALAFL-HOME  2026-10-31      267,716.39 USD                yoy -2.03%  yield 7.09%
+12:54:59 [indexer] HICKORYNC-HOME 2026-10-31      264,388.94 USD                yoy 1.38%  yield 7.21%
+12:54:59 [indexer] HUNTINGWV-HOME 2026-10-31      165,465.95 USD                yoy 1.55%  yield 7.88%
+12:54:59 [indexer] FORTCOLCO-HOME 2026-10-31      541,734.76 USD                yoy -0.34%  yield 4.32%
+12:54:59 [indexer] ROCKFORIL-HOME 2026-10-31      221,816.26 USD                yoy 8.17%  yield 7.45%
+12:54:59 [indexer] LINCOLNNE-HOME 2026-10-31      297,862.74 USD                yoy 2.89%  yield 5.12%
+12:54:59 [indexer] GAINESVFL-HOME 2026-10-31      296,639.69 USD                yoy -1.09%  yield 6.66%
+12:54:59 [indexer] BOULDERCO-HOME 2026-10-31      704,333.73 USD                yoy -0.42%  yield 4.15%
+12:54:59 [indexer] GREENBAWI-HOME 2026-10-31      342,808.36 USD                yoy 4.95%  yield 3.99%
+12:54:59 [indexer] COLUMBUGA-HOME 2026-10-31      208,237.04 USD                yoy 3.52%  yield 7.61%
+12:54:59 [indexer] SOUTHBEIN-HOME 2026-10-31      236,399.07 USD                yoy 6.11%  yield 6.33%
+12:54:59 [indexer] SPARTANSC-HOME 2026-10-31      274,267.83 USD                yoy 0.72%  yield 6.34%
+12:54:59 [indexer] GREELEYCO-HOME 2026-10-31      483,621.40 USD                yoy -2.09%  yield 4.31%
+12:54:59 [indexer] LUBBOCKTX-HOME 2026-10-31      210,029.96 USD                yoy 2.38%  yield 7.28%
+12:54:59 [indexer] CLARKSVTN-HOME 2026-10-31      287,566.39 USD                yoy 0.21%  yield 5.55%
+12:54:59 [indexer] ROANOKEVA-HOME 2026-10-31      295,953.67 USD                yoy 2.86%  yield 5.66%
+12:54:59 [indexer] EVANSVIIN-HOME 2026-10-31      224,157.47 USD                yoy 3.8%  yield 5.62%
+12:54:59 [indexer] KINGSPOTN-HOME 2026-10-31      243,175.65 USD                yoy 0.94%  yield 6.69%
+12:54:59 [indexer] KENNEWIWA-HOME 2026-10-31      433,137.79 USD                yoy 0.25%  yield 4.61%
+12:54:59 [indexer] UTICANY-HOME  2026-10-31      230,512.46 USD                yoy 4.96%  yield 7.30%
+12:54:59 [indexer] HAGERSTMD-HOME 2026-10-31      321,431.82 USD                yoy 2.02%  yield 5.91%
+12:54:59 [indexer] DULUTHMN-HOME 2026-10-31      259,505.91 USD                yoy 4.45%  yield 6.96%
+12:54:59 [indexer] OLYMPIAWA-HOME 2026-10-31      515,492.32 USD                yoy -0.3%  yield 4.74%
+12:54:59 [indexer] LONGVIETX-HOME 2026-10-31      215,771.73 USD                yoy 1.19%  yield 6.22%
+12:54:59 [indexer] WILMINGNC-HOME 2026-10-31      441,901.27 USD                yoy 0.78%  yield 4.74%
+12:54:59 [indexer] SANLUISCA-HOME 2026-10-31      894,411.91 USD                yoy 1.84%  yield 3.75%
+12:54:59 [indexer] CRESTVIFL-HOME 2026-10-31      436,664.66 USD                yoy 0.98%  yield 5.40%
+12:54:59 [indexer] MERCEDCA-HOME 2026-10-31      414,055.41 USD                yoy -0.19%  yield 5.77%
+12:54:59 [indexer] WACOTX-HOME   2026-10-31      249,405.06 USD                yoy 0.51%  yield 6.92%
+12:54:59 [indexer] CEDARRAIA-HOME 2026-10-31      243,155.14 USD                yoy 3.98%  yield 6.11%
+12:54:59 [indexer] ATLANTINJ-HOME 2026-10-31      384,365.88 USD                yoy 3.83%  yield 6.36%
+12:54:59 [indexer] BREMERTWA-HOME 2026-10-31      573,260.73 USD                yoy 0.87%  yield 4.25%
+12:54:59 [indexer] SIOUXFASD-HOME 2026-10-31      334,826.98 USD                yoy 0.9%  yield 4.52%
+12:54:59 [indexer] SANTACRCA-HOME 2026-10-31    1,139,853.54 USD                yoy 4.41%  yield 3.57%
+12:54:59 [indexer] ERIEPA-HOME   2026-10-31      221,522.18 USD                yoy 4.27%  yield 5.89%
+12:54:59 [indexer] NORWICHCT-HOME 2026-10-31      428,104.19 USD                yoy 7.15%  yield 5.86%
+12:54:59 [indexer] AMARILLTX-HOME 2026-10-31      219,284.08 USD                yoy 4.14%  yield 7.37%
+12:54:59 [indexer] LAREDOTX-HOME 2026-10-31      214,623.03 USD                yoy 1.79%  yield 6.14%
+12:54:59 [indexer] TUSCALOAL-HOME 2026-10-31      236,893.32 USD                yoy 0.71%  yield 8.72%
+12:54:59 [indexer] COLLEGETX-HOME 2026-10-31      303,568.79 USD                yoy -0.28%  yield 6.42%
+12:54:59 [indexer] KALAMAZMI-HOME 2026-10-31      273,221.48 USD                yoy 4.02%  yield 5.80%
+12:54:59 [indexer] LYNCHBUVA-HOME 2026-10-31      285,163.74 USD                yoy 2.61%  yield 5.30%
+12:54:59 [indexer] CHARLESWV-HOME 2026-10-31      149,643.26 USD                yoy 0.86%  yield 9.23%
+12:54:59 [indexer] YAKIMAWA-HOME 2026-10-31      346,009.68 USD                yoy 0.19%  yield 4.57%
+12:54:59 [indexer] FARGOND-HOME  2026-10-31      323,432.54 USD                yoy 3.34%  yield 4.13%
+12:54:59 [indexer] BINGHAMNY-HOME 2026-10-31      201,523.39 USD                yoy 6.91%  yield 9.73%
+12:54:59 [indexer] FORTSMIAR-HOME 2026-10-31      199,342.58 USD                yoy 3.86%  yield 6.42%
+12:54:59 [indexer] APPLETOWI-HOME 2026-10-31      346,368.37 USD                yoy 4.96%  yield 4.26%
+12:54:59 [indexer] TOPEKAKS-HOME 2026-10-31      215,758.97 USD                yoy 1.33%  yield 6.78%
+12:54:59 [indexer] MACONGA-HOME  2026-10-31      196,167.22 USD                yoy 2.61%  yield 7.48%
+12:54:59 [indexer] TYLERTX-HOME  2026-10-31      265,293.71 USD                yoy -0.42%  yield 5.78%
+12:54:59 [indexer] BARNSTAMA-HOME 2026-10-31      756,273.76 USD                yoy 3.04%  yield 4.05%
+12:54:59 [indexer] DAPHNEAL-HOME 2026-10-31      371,552.06 USD                yoy 0.18%  yield 5.46%
+12:54:59 [indexer] BELLINGWA-HOME 2026-10-31      602,568.08 USD                yoy -0.07%  yield 3.94%
+12:54:59 [indexer] BURLINGVT-HOME 2026-10-31      459,195.88 USD                yoy -0.3%  yield 6.76%
+12:54:59 [indexer] US-HOME       2026-09-01          335.75 index              yoy 2.09%  yield 6.30%
+12:54:59 [indexer] US-DINING     2026-10-01       92,921.00 USD millions/month yoy 7.05%  yield -
+12:54:59 [indexer] US-EATOUT     2026-10-01          400.85 index              yoy 4.0%  yield -
+12:54:59 [indexer] US-USEDCAR    2026-10-01          179.95 index              yoy -3.31%  yield -
+12:54:59 [indexer] US-HOTEL      2026-10-01          195.44 index              yoy 5.05%  yield -
+12:54:59 [indexer] US-AIRFARE    2026-10-01          328.32 index              yoy 22.94%  yield -
+12:54:59 [indexer] US-GAS        2026-10-01            4.45 USD/gallon         yoy 37.51%  yield -
+12:54:59 [indexer] US-EGGS       2026-10-01            2.32 USD/dozen          yoy -33.49%  yield -
+12:54:59 [indexer] US-POWER      2026-10-01            0.19 USD/kWh            yoy 1.06%  yield -
+12:54:59 [indexer] US-STARTS     2026-10-01        1,309.00 thousand units/yr  yoy 2.83%  yield -
+12:54:59 [indexer] LISBON-STAY   2026-09-19          140.00 EUR/night          yoy None%  yield -
+12:54:59 [indexer] AUSTIN-STAY   2026-09-17          230.00 USD/night          yoy None%  yield -
+12:54:59 [indexer] LISBON-RESTAURANT 2026-10-31          122.55 index (2016-01 = 100) yoy -0.54%  yield -
+12:54:59 [indexer] NYC-OFFICE    2026-10-31          102.69 index (2016-01 = 100) yoy 3.48%  yield -
+12:54:59 [indexer] LISBON-AIRBNB 2026-10-31          118.94 EUR per available night (index level, SIMULATED) yoy 20.99%  yield -
+12:54:59 [data] new data (latest as_of 2026-10-31): publishing through the council
+12:55:00 [publish] 12:55:00 MIAMI-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 MIAMI-RENT: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 NYC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 NYC-RENT: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 AUSTIN-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 AUSTIN-RENT: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SF-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SF-RENT: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LA-RENT: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 PHX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 PHX-RENT: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 CHICAGOIL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 DALLASTX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 HOUSTONTX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 WASHINGDC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 PHILADEPA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 ATLANTAGA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BOSTONMA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 RIVERSICA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 DETROITMI-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SEATTLEWA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 MINNEAPMN-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SANDIEGCA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 TAMPAFL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 DENVERCO-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BALTIMOMD-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 STLOUISMO-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 ORLANDOFL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 CHARLOTNC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SANANTOTX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 PORTLANOR-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SACRAMECA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 PITTSBUPA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 CINCINNOH-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LASVEGANV-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 KANSASCMO-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 COLUMBUOH-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 INDIANAIN-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 CLEVELAOH-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SANJOSECA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 NASHVILTN-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 VIRGINIVA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 PROVIDERI-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 JACKSONFL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 MILWAUKWI-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 OKLAHOMOK-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 RALEIGHNC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 MEMPHISTN-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 RICHMONVA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LOUISVIKY-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 NEWORLELA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SALTLAKUT-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 HARTFORCT-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BUFFALONY-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BIRMINGAL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 ROCHESTNY-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 GRANDRAMI-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 TUCSONAZ-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 URBANHOHI-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 TULSAOK-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 FRESNOCA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 WORCESTMA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 OMAHANE-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BRIDGEPCT-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 GREENVISC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 ALBUQUENM-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BAKERSFCA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 ALBANYNY-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 KNOXVILTN-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BATONROLA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 MCALLENTX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 NEWHAVECT-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 ELPASOTX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 ALLENTOPA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 OXNARDCA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 COLUMBISC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 NORTHPOFL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 CHARLESSC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 GREENSBNC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 STOCKTOCA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 CAPECORFL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BOISECIID-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 COLORADCO-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LITTLERAR-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LAKELANFL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 AKRONOH-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 DESMOINIA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SPRINGFMA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 OGDENUT-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 MADISONWI-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 WINSTONNC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 DELTONAFL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SYRACUSNY-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 PROVOUT-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 TOLEDOOH-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 WICHITAKS-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 DURHAMNC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 AUGUSTAGA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 PALMBAYFL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 JACKSONMS-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 HARRISBPA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SPOKANEWA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SCRANTOPA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 CHATTANTN-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 MODESTOCA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LANCASTPA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 PORTLANME-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 YOUNGSTOH-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LANSINGMI-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 FAYETTEAR-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 FAYETTENC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LEXINGTKY-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 PENSACOFL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SANTAROCA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 RENONV-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 HUNTSVIAL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 PORTSTLFL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LAFAYETLA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 MYRTLEBSC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SPRINGFMO-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 VISALIACA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 KILLEENTX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 ASHEVILNC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 YORKPA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 VALLEJOCA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SANTAMACA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SALINASCA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SALEMOR-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 MOBILEAL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 READINGPA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 CORPUSCTX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BROWNSVTX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 MANCHESNH-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 FORTWAYIN-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 GULFPORMS-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SALISBUMD-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 FLINTMI-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 PEORIAIL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 CANTONOH-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SAVANNAGA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 ANCHORAAK-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BEAUMONTX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SHREVEPLA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 TRENTONNJ-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 MONTGOMAL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 DAVENPOIA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 TALLAHAFL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 EUGENEOR-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 NAPLESFL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 ANNARBOMI-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 OCALAFL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 HICKORYNC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 HUNTINGWV-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 FORTCOLCO-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 ROCKFORIL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LINCOLNNE-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 GAINESVFL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BOULDERCO-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 GREENBAWI-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 COLUMBUGA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SOUTHBEIN-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SPARTANSC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 GREELEYCO-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LUBBOCKTX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 CLARKSVTN-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 ROANOKEVA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 EVANSVIIN-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 KINGSPOTN-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 KENNEWIWA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 UTICANY-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 HAGERSTMD-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 DULUTHMN-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 OLYMPIAWA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LONGVIETX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 WILMINGNC-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SANLUISCA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 CRESTVIFL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 MERCEDCA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 WACOTX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 CEDARRAIA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 ATLANTINJ-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BREMERTWA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SIOUXFASD-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 SANTACRCA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 ERIEPA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 NORWICHCT-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 AMARILLTX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LAREDOTX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 TUSCALOAL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 COLLEGETX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 KALAMAZMI-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LYNCHBUVA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 CHARLESWV-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 YAKIMAWA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 FARGOND-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BINGHAMNY-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 FORTSMIAR-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 APPLETOWI-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 TOPEKAKS-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 MACONGA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 TYLERTX-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BARNSTAMA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 DAPHNEAL-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BELLINGWA-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 BURLINGVT-HOME: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 US-HOME: no new Zillow month since 2026-09-01 — skip
+12:55:00 [publish] 12:55:00 US-DINING: no new Zillow month since 2026-10-01 — skip
+12:55:00 [publish] 12:55:00 US-EATOUT: no new Zillow month since 2026-10-01 — skip
+12:55:00 [publish] 12:55:00 US-USEDCAR: no new Zillow month since 2026-10-01 — skip
+12:55:00 [publish] 12:55:00 US-HOTEL: no new Zillow month since 2026-10-01 — skip
+12:55:00 [publish] 12:55:00 US-AIRFARE: no new Zillow month since 2026-10-01 — skip
+12:55:00 [publish] 12:55:00 US-GAS: no new Zillow month since 2026-10-01 — skip
+12:55:00 [publish] 12:55:00 US-EGGS: no new Zillow month since 2026-10-01 — skip
+12:55:00 [publish] 12:55:00 US-POWER: no new Zillow month since 2026-10-01 — skip
+12:55:00 [publish] 12:55:00 US-STARTS: no new Zillow month since 2026-10-01 — skip
+12:55:00 [publish] 12:55:00 LISBON-STAY: no new Zillow month since 2026-09-19 — skip
+12:55:00 [publish] 12:55:00 AUSTIN-STAY: no new Zillow month since 2026-09-17 — skip
+12:55:00 [publish] 12:55:00 LISBON-RESTAURANT: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 NYC-OFFICE: no new Zillow month since 2026-10-31 — skip
+12:55:00 [publish] 12:55:00 LISBON-AIRBNB: no new Zillow month since 2026-10-31 — skip
+12:55:00 [sync] > blocks-app@0.1.0 sync
+12:55:00 [sync] > node scripts/sync.mjs
+12:55:00 [sync] synced IDLs, 221 histories, config usdcMint=7QAjfp9N3jzSpJZUxaj5KrckuwtzVtbtewpbz4mnQVsh
+12:55:00 [sync] stats: 201 perps, median yield 587bps, 52 metros crashed >30% historically, median overrode Zillow in 71
+12:55:00 [data] published and synced: the app picks it up within a minute
+12:55:00 [data] next check in 360 min
+12:55:29 [replay] 12:55:29 REPLAY month 2008-03-31
+12:55:31 [replay] 12:55:31 R:MIAMI-HOME round 2: value=262251.896201 yield=0bps paused=false
+12:56:03 [keepers] 12:56:03 funding 42e7HC rate=-8e-9
+12:56:03 [keepers] 12:56:03 resolved mg1vhW → NO
+12:56:04 [keepers] 12:56:04 resolved FkFn2z → NO
+12:56:05 [keepers] 12:56:05 market R:MIAMI-HOME round 3: "≥ 0% vs current value?"
+12:56:06 [keepers] 12:56:06 market R:MIAMI-HOME round 3: "≥ 0.3% vs current value?"
+12:56:36 [replay] 12:56:36 REPLAY month 2008-04-30
+12:56:37 [replay] 12:56:37 R:MIAMI-HOME round 3: value=256781.912461 yield=0bps paused=false
+12:56:39 [keepers] 12:56:39 resolved 3vLuHh → NO
+12:56:40 [keepers] 12:56:40 resolved 5tooFN → NO
+12:56:40 [keepers] 12:56:40 market R:MIAMI-HOME round 4: "≥ 0% vs current value?"
+12:56:41 [keepers] 12:56:41 market R:MIAMI-HOME round 4: "≥ 0.3% vs current value?"
+12:57:14 [keepers] 12:57:14 funding 42e7HC rate=-8e-9
+12:57:14 [keepers] 12:57:14 market R:NYC-HOME round 2: "≥ 0% vs current value?"
+12:57:15 [keepers] 12:57:15 market R:NYC-HOME round 2: "≥ 0.3% vs current value?"

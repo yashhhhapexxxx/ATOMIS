@@ -1,0 +1,8 @@
+13:01:46 [keepers] 13:01:46 market R3:MIAMI-HOME round 1: "≥ 0% vs current value?"
+13:01:47 [keepers] 13:01:47 market R3:MIAMI-HOME round 1: "≥ 0.3% vs current value?"
+13:02:22 [keepers] 13:02:22 market R3:NYC-HOME round 1: "≥ 0% vs current value?"
+13:02:22 [keepers] 13:02:22 market R3:NYC-HOME round 1: "≥ 0.3% vs current value?"
+13:02:56 [keepers] 13:02:56 resolved 5NCMjn → NO
+13:02:57 [keepers] 13:02:57 resolved 7fN53w → NO
+13:02:58 [keepers] 13:02:58 resolved A76gdZ → NO
+13:02:59 [keepers] 13:02:59 resolved HZWF2s → NO

@@ -1,0 +1,48 @@
+▲ Next.js 16.5.0 (Turbopack)
+- Environments: .env.local
+⚠ Warning: Next.js ignored package-lock.json in /home/ash10 because it is outside the current Git repository (/home/ash10/LARP).
+ To use this directory, set `turbopack.root` in your Next.js config.
+
+✓ Running next.config.ts took 153ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 21.2s
+  Running TypeScript ...
+  Finished TypeScript in 16.2s ...
+  Collecting page data using 11 workers ...
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+  Generating static pages using 11 workers (0/20) ...
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+  Generating static pages using 11 workers (5/20) 
+  Generating static pages using 11 workers (10/20) 
+Error: Route "/predict/[key]": Next.js encountered URL data `usePathname()` in a Client Component outside of `<Suspense>`.
+
+This blocks prerendering because the value is only available at runtime.
+
+Ways to fix this:
+  - [stream] Wrap the component in `<Suspense fallback={...}>` so the hook value streams in after prerendering
+  - [block] Set `export const instant = false` to allow a blocking route
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-client-hook
+    at <unknown> (src/components/LiveEvents.tsx:17:25)
+    at div (<anonymous>)
+    at <unknown> (src/components/Providers.tsx:23:37)
+    at body (<anonymous>)
+    at html (<anonymous>)
+  15 |
+  16 | export default function LiveEvents() {
+> 17 |   const chain = useChain();
+     |                         ^
+  18 |   const tiles = useTiles();
+  19 |   const pm = usePmMarkets();
+  20 |   const s = useSigner(); {
+  digest: 'CLIENT_HOOK_DYNAMIC'
+}
+To get a more detailed stack trace and pinpoint the issue, try one of the following:
+  - Start the app in development mode by running `next dev`, then open "/predict/[key]" in your browser to investigate the error.
+  - Rerun the production build with `next build --debug-prerender` to generate better stack traces.
+Error occurred prerendering page "/predict/[key]". Read more: https://nextjs.org/docs/messages/prerender-error
+Export encountered an error on /(site)/predict/[key]/page: /predict/[key], exiting the build.
+NEXT_EXIT=1

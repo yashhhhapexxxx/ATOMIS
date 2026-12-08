@@ -1,0 +1,258 @@
+
+> keepers@1.0.0 autopilot
+> tsx src/autopilot.ts --demo MIAMI-HOME --from 2008-01 --steps 6 --every 60
+
+13:03:40 [autopilot] root /home/ash10/LARP · release day 16 · data check 360/60 min
+13:03:40 [autopilot] demo replay: MIAMI-HOME from 2008-01, a print every 60s
+13:03:40 [indexer] fetch zhvi …
+13:03:40 [keepers] 13:03:40 keepers up · tick 30s · 216 perp tiles
+13:03:41 [replay] 13:03:41 replay feed R4:MIAMI-HOME starts at 2008-01-31 = 273295.0876052527
+13:03:41 [replay] 13:03:41 REPLAY R4:MIAMI-HOME: 2008-01-31 → 2008-06-30 (real data)
+13:03:41 [replay] 13:03:41 REPLAY month 2008-02-29
+13:03:41 [keepers] 13:03:41 market R4:MIAMI-HOME round 1: "≥ 0% vs current value?"
+13:03:42 [keepers] 13:03:42 market R4:MIAMI-HOME round 1: "≥ 0.3% vs current value?"
+13:03:42 [replay] 13:03:42 R4:MIAMI-HOME round 1: value=268184.577324 yield=0bps paused=false
+13:03:44 [indexer] fetch zori …
+13:03:46 [indexer] fetch csushp …
+13:03:47 [indexer] fetch dining …
+13:03:49 [indexer] fetch lisbon …
+13:03:53 [indexer] fetch austin_stay …
+13:03:57 [indexer] fetch realtor …
+13:04:10 [indexer] fetch fhfa …
+13:04:15 [keepers] 13:04:15 funding 42e7HC rate=-8e-9
+13:04:16 [keepers] 13:04:16 resolved 4uvFmy → NO
+13:04:17 [keepers] 13:04:17 resolved Abrvuv → NO
+13:04:17 [indexer] MIAMI-HOME    2026-10-31      478,672.99 USD                yoy 0.75%  yield 6.65%
+13:04:17 [indexer] MIAMI-RENT    2026-10-31        2,651.76 USD                yoy 2.11%  yield -
+13:04:17 [indexer] NYC-HOME      2026-10-31      730,097.77 USD                yoy 4.73%  yield 5.67%
+13:04:17 [indexer] NYC-RENT      2026-10-31        3,450.35 USD                yoy 4.16%  yield -
+13:04:17 [indexer] AUSTIN-HOME   2026-10-31      408,203.09 USD                yoy -4.09%  yield 4.65%
+13:04:17 [indexer] AUSTIN-RENT   2026-10-31        1,584.29 USD                yoy 1.11%  yield -
+13:04:17 [indexer] SF-HOME       2026-10-31    1,119,794.97 USD                yoy 3.56%  yield 3.66%
+13:04:17 [indexer] SF-RENT       2026-10-31        3,437.68 USD                yoy 12.16%  yield -
+13:04:17 [indexer] LA-HOME       2026-10-31      948,169.62 USD                yoy 1.1%  yield 3.68%
+13:04:17 [indexer] LA-RENT       2026-10-31        2,913.07 USD                yoy 2.1%  yield -
+13:04:17 [indexer] PHX-HOME      2026-10-31      438,867.21 USD                yoy -1.1%  yield 4.70%
+13:04:17 [indexer] PHX-RENT      2026-10-31        1,717.10 USD                yoy 1.43%  yield -
+13:04:17 [indexer] CHICAGOIL-HOME 2026-10-31      355,724.18 USD                yoy 5.06%  yield 7.16%
+13:04:17 [indexer] DALLASTX-HOME 2026-10-31      355,149.68 USD                yoy -1.95%  yield 5.56%
+13:04:17 [indexer] HOUSTONTX-HOME 2026-10-31      300,544.16 USD                yoy -1.79%  yield 6.48%
+13:04:17 [indexer] WASHINGDC-HOME 2026-10-31      567,915.39 USD                yoy 0.01%  yield 5.03%
+13:04:17 [indexer] PHILADEPA-HOME 2026-10-31      384,753.40 USD                yoy 2.44%  yield 5.87%
+13:04:17 [indexer] ATLANTAGA-HOME 2026-10-31      372,926.83 USD                yoy -1.59%  yield 5.88%
+13:04:17 [indexer] BOSTONMA-HOME 2026-10-31      724,414.04 USD                yoy 1.84%  yield 4.88%
+13:04:17 [indexer] RIVERSICA-HOME 2026-10-31      579,656.18 USD                yoy 0.7%  yield 5.22%
+13:04:17 [indexer] DETROITMI-HOME 2026-10-31      262,655.01 USD                yoy 1.59%  yield 6.87%
+13:04:17 [indexer] SEATTLEWA-HOME 2026-10-31      712,033.63 USD                yoy -2.15%  yield 3.75%
+13:04:17 [indexer] MINNEAPMN-HOME 2026-10-31      383,169.71 USD                yoy 1.63%  yield 5.43%
+13:04:17 [indexer] SANDIEGCA-HOME 2026-10-31      926,858.79 USD                yoy 0.88%  yield 3.80%
+13:04:17 [indexer] TAMPAFL-HOME  2026-10-31      356,169.82 USD                yoy -0.58%  yield 6.65%
+13:04:17 [indexer] DENVERCO-HOME 2026-10-31      551,274.41 USD                yoy -1.86%  yield 4.10%
+13:04:17 [indexer] BALTIMOMD-HOME 2026-10-31      395,589.21 USD                yoy 0.27%  yield 5.81%
+13:04:17 [indexer] STLOUISMO-HOME 2026-10-31      272,312.65 USD                yoy 3.12%  yield 6.24%
+13:04:17 [indexer] ORLANDOFL-HOME 2026-10-31      381,458.33 USD                yoy -1.22%  yield 6.00%
+13:04:17 [indexer] CHARLOTNC-HOME 2026-10-31      378,466.79 USD                yoy -1.05%  yield 5.43%
+13:04:17 [indexer] SANANTOTX-HOME 2026-10-31      272,474.92 USD                yoy -1.93%  yield 6.17%
+13:04:17 [indexer] PORTLANOR-HOME 2026-10-31      534,997.45 USD                yoy -0.31%  yield 4.04%
+13:04:17 [indexer] SACRAMECA-HOME 2026-10-31      570,742.77 USD                yoy 0.12%  yield 4.80%
+13:04:17 [indexer] PITTSBUPA-HOME 2026-10-31      225,658.47 USD                yoy 0.47%  yield 7.86%
+13:04:17 [indexer] CINCINNOH-HOME 2026-10-31      304,027.31 USD                yoy 2.06%  yield 6.08%
+13:04:17 [indexer] LASVEGANV-HOME 2026-10-31      419,364.50 USD                yoy -2.5%  yield 4.93%
+13:04:17 [indexer] KANSASCMO-HOME 2026-10-31      323,161.35 USD                yoy 3.57%  yield 5.62%
+13:04:17 [indexer] COLUMBUOH-HOME 2026-10-31      325,824.30 USD                yoy 1.24%  yield 5.61%
+13:04:17 [indexer] INDIANAIN-HOME 2026-10-31      290,340.09 USD                yoy 1.03%  yield 6.24%
+13:04:17 [indexer] CLEVELAOH-HOME 2026-10-31      249,000.35 USD                yoy 3.89%  yield 6.83%
+13:04:17 [indexer] SANJOSECA-HOME 2026-10-31    1,529,074.00 USD                yoy -0.14%  yield 2.99%
+13:04:17 [indexer] NASHVILTN-HOME 2026-10-31      446,521.05 USD                yoy -0.6%  yield 4.80%
+13:04:17 [indexer] VIRGINIVA-HOME 2026-10-31      371,351.45 USD                yoy 2.75%  yield 6.08%
+13:04:17 [indexer] PROVIDERI-HOME 2026-10-31      519,665.82 USD                yoy 3.46%  yield 4.95%
+13:04:17 [indexer] JACKSONFL-HOME 2026-10-31      348,782.90 USD                yoy 0.23%  yield 5.71%
+13:04:17 [indexer] MILWAUKWI-HOME 2026-10-31      382,089.03 USD                yoy 5.0%  yield 4.71%
+13:04:17 [indexer] OKLAHOMOK-HOME 2026-10-31      242,134.76 USD                yoy 0.9%  yield 6.79%
+13:04:17 [indexer] RALEIGHNC-HOME 2026-10-31      426,316.34 USD                yoy -1.8%  yield 4.67%
+13:04:17 [indexer] MEMPHISTN-HOME 2026-10-31      241,757.35 USD                yoy -0.02%  yield 6.95%
+13:04:17 [indexer] RICHMONVA-HOME 2026-10-31      390,168.88 USD                yoy 2.48%  yield 5.21%
+13:04:17 [indexer] LOUISVIKY-HOME 2026-10-31      276,650.89 USD                yoy 1.38%  yield 5.90%
+13:04:17 [indexer] NEWORLELA-HOME 2026-10-31      254,565.66 USD                yoy 1.04%  yield 7.38%
+13:04:17 [indexer] SALTLAKUT-HOME 2026-10-31      553,611.50 USD                yoy 0.58%  yield 3.55%
+13:04:17 [indexer] HARTFORCT-HOME 2026-10-31      397,327.08 USD                yoy 5.07%  yield 5.91%
+13:04:17 [indexer] BUFFALONY-HOME 2026-10-31      284,124.74 USD                yoy 3.31%  yield 6.10%
+13:04:17 [indexer] BIRMINGAL-HOME 2026-10-31      259,344.39 USD                yoy 2.33%  yield 6.51%
+13:04:17 [indexer] ROCHESTNY-HOME 2026-10-31      280,153.00 USD                yoy 4.85%  yield 6.54%
+13:04:17 [indexer] GRANDRAMI-HOME 2026-10-31      351,943.26 USD                yoy 4.69%  yield 5.81%
+13:04:17 [indexer] TUCSONAZ-HOME 2026-10-31      334,785.05 USD                yoy -1.75%  yield 5.35%
+13:04:17 [indexer] URBANHOHI-HOME 2026-10-31      857,731.89 USD                yoy 2.59%  yield 4.15%
+13:04:17 [indexer] TULSAOK-HOME  2026-10-31      250,538.84 USD                yoy 2.8%  yield 6.53%
+13:04:17 [indexer] FRESNOCA-HOME 2026-10-31      404,281.22 USD                yoy 0.86%  yield 5.87%
+13:04:17 [indexer] WORCESTMA-HOME 2026-10-31      472,954.66 USD                yoy 1.92%  yield 5.30%
+13:04:17 [indexer] OMAHANE-HOME  2026-10-31      304,000.81 USD                yoy 2.85%  yield 5.48%
+13:04:17 [indexer] BRIDGEPCT-HOME 2026-10-31      684,787.25 USD                yoy 6.05%  yield 4.91%
+13:04:17 [indexer] GREENVISC-HOME 2026-10-31      310,658.45 USD                yoy 1.0%  yield 5.99%
+13:04:17 [indexer] ALBUQUENM-HOME 2026-10-31      345,828.98 USD                yoy 1.43%  yield 5.21%
+13:04:17 [indexer] BAKERSFCA-HOME 2026-10-31      360,168.18 USD                yoy 0.06%  yield 6.00%
+13:04:17 [indexer] ALBANYNY-HOME 2026-10-31      369,947.21 USD                yoy 4.83%  yield 5.45%
+13:04:17 [indexer] KNOXVILTN-HOME 2026-10-31      361,500.32 USD                yoy 1.71%  yield 5.68%
+13:04:17 [indexer] BATONROLA-HOME 2026-10-31      245,537.46 USD                yoy 2.52%  yield 6.64%
+13:04:17 [indexer] MCALLENTX-HOME 2026-10-31      187,762.24 USD                yoy -0.29%  yield 7.24%
+13:04:17 [indexer] NEWHAVECT-HOME 2026-10-31      403,040.38 USD                yoy 4.86%  yield 5.95%
+13:04:17 [indexer] ELPASOTX-HOME 2026-10-31      233,261.47 USD                yoy 2.84%  yield 7.64%
+13:04:17 [indexer] ALLENTOPA-HOME 2026-10-31      362,646.41 USD                yoy 3.23%  yield 5.99%
+13:04:17 [indexer] OXNARDCA-HOME 2026-10-31      870,322.56 USD                yoy 0.95%  yield 4.03%
+13:04:17 [indexer] COLUMBISC-HOME 2026-10-31      252,398.88 USD                yoy 1.33%  yield 7.42%
+13:04:17 [indexer] NORTHPOFL-HOME 2026-10-31      404,781.39 USD                yoy -1.07%  yield 6.16%
+13:04:17 [indexer] CHARLESSC-HOME 2026-10-31      431,618.85 USD                yoy -0.22%  yield 5.67%
+13:04:17 [indexer] GREENSBNC-HOME 2026-10-31      258,924.99 USD                yoy 0.52%  yield 6.44%
+13:04:17 [indexer] STOCKTOCA-HOME 2026-10-31      518,228.56 USD                yoy -1.8%  yield 5.59%
+13:04:17 [indexer] CAPECORFL-HOME 2026-10-31      335,340.14 USD                yoy -2.77%  yield 6.41%
+13:04:17 [indexer] BOISECIID-HOME 2026-10-31      489,168.14 USD                yoy 1.75%  yield 4.68%
+13:04:17 [indexer] COLORADCO-HOME 2026-10-31      442,057.18 USD                yoy -1.66%  yield 4.72%
+13:04:17 [indexer] LITTLERAR-HOME 2026-10-31      227,541.31 USD                yoy 3.3%  yield 6.36%
+13:04:17 [indexer] LAKELANFL-HOME 2026-10-31      293,954.48 USD                yoy -2.05%  yield 7.31%
+13:04:17 [indexer] AKRONOH-HOME  2026-10-31      237,908.56 USD                yoy 3.97%  yield 6.53%
+13:04:17 [indexer] DESMOINIA-HOME 2026-10-31      289,556.54 USD                yoy 0.4%  yield 5.28%
+13:04:17 [indexer] SPRINGFMA-HOME 2026-10-31      370,600.98 USD                yoy 3.23%  yield 6.44%
+13:04:17 [indexer] OGDENUT-HOME  2026-10-31      505,291.13 USD                yoy 1.03%  yield 3.91%
+13:04:17 [indexer] MADISONWI-HOME 2026-10-31      439,636.77 USD                yoy 3.01%  yield 5.05%
+13:04:17 [indexer] WINSTONNC-HOME 2026-10-31      275,634.81 USD                yoy 1.35%  yield 6.51%
+13:04:17 [indexer] DELTONAFL-HOME 2026-10-31      329,797.89 USD                yoy 0.25%  yield 6.36%
+13:04:17 [indexer] SYRACUSNY-HOME 2026-10-31      266,567.77 USD                yoy 6.48%  yield 7.27%
+13:04:17 [indexer] PROVOUT-HOME  2026-10-31      533,615.69 USD                yoy 0.75%  yield 4.01%
+13:04:17 [indexer] TOLEDOOH-HOME 2026-10-31      201,281.34 USD                yoy 3.16%  yield 7.44%
+13:04:17 [indexer] WICHITAKS-HOME 2026-10-31      219,970.26 USD                yoy 2.66%  yield 6.44%
+13:04:17 [indexer] DURHAMNC-HOME 2026-10-31      398,546.76 USD                yoy -2.91%  yield 5.03%
+13:04:17 [indexer] AUGUSTAGA-HOME 2026-10-31      247,988.96 USD                yoy 2.61%  yield 7.11%
+13:04:17 [indexer] PALMBAYFL-HOME 2026-10-31      342,383.36 USD                yoy -0.06%  yield 6.61%
+13:04:17 [indexer] JACKSONMS-HOME 2026-10-31      208,951.79 USD                yoy 2.41%  yield 8.28%
+13:04:17 [indexer] HARRISBPA-HOME 2026-10-31      306,278.04 USD                yoy 2.43%  yield 5.77%
+13:04:17 [indexer] SPOKANEWA-HOME 2026-10-31      408,987.09 USD                yoy 0.03%  yield 4.36%
+13:04:17 [indexer] SCRANTOPA-HOME 2026-10-31      232,897.51 USD                yoy 2.78%  yield 6.97%
+13:04:17 [indexer] CHATTANTN-HOME 2026-10-31      317,451.87 USD                yoy -0.43%  yield 5.62%
+13:04:17 [indexer] MODESTOCA-HOME 2026-10-31      461,613.22 USD                yoy 0.27%  yield 5.33%
+13:04:17 [indexer] LANCASTPA-HOME 2026-10-31      384,397.24 USD                yoy 4.23%  yield 4.88%
+13:04:17 [indexer] PORTLANME-HOME 2026-10-31      529,928.45 USD                yoy 1.99%  yield 5.12%
+13:04:17 [indexer] YOUNGSTOH-HOME 2026-10-31      171,747.17 USD                yoy 4.45%  yield 7.38%
+13:04:17 [indexer] LANSINGMI-HOME 2026-10-31      243,699.74 USD                yoy 3.28%  yield 6.43%
+13:04:17 [indexer] FAYETTEAR-HOME 2026-10-31      362,029.25 USD                yoy 1.91%  yield 5.13%
+13:04:17 [indexer] FAYETTENC-HOME 2026-10-31      252,659.83 USD                yoy 0.03%  yield 6.83%
+13:04:17 [indexer] LEXINGTKY-HOME 2026-10-31      323,319.10 USD                yoy 3.11%  yield 5.84%
+13:04:17 [indexer] PENSACOFL-HOME 2026-10-31      306,016.60 USD                yoy 1.64%  yield 6.71%
+13:04:17 [indexer] SANTAROCA-HOME 2026-10-31      780,552.34 USD                yoy 1.12%  yield 4.06%
+13:04:17 [indexer] RENONV-HOME   2026-10-31      569,070.44 USD                yoy 2.53%  yield 4.34%
+13:04:17 [indexer] HUNTSVIAL-HOME 2026-10-31      312,821.64 USD                yoy 1.11%  yield 5.32%
+13:04:17 [indexer] PORTSTLFL-HOME 2026-10-31      381,407.12 USD                yoy -0.31%  yield 7.30%
+13:04:17 [indexer] LAFAYETLA-HOME 2026-10-31      201,279.69 USD                yoy 2.51%  yield 8.12%
+13:04:17 [indexer] MYRTLEBSC-HOME 2026-10-31      338,470.67 USD                yoy 0.61%  yield 6.10%
+13:04:17 [indexer] SPRINGFMO-HOME 2026-10-31      269,716.35 USD                yoy 3.17%  yield 5.52%
+13:04:17 [indexer] VISALIACA-HOME 2026-10-31      360,834.80 USD                yoy 1.86%  yield 5.90%
+13:04:17 [indexer] KILLEENTX-HOME 2026-10-31      247,100.33 USD                yoy -1.43%  yield 6.29%
+13:04:17 [indexer] ASHEVILNC-HOME 2026-10-31      412,348.81 USD                yoy -3.35%  yield 4.98%
+13:04:17 [indexer] YORKPA-HOME   2026-10-31      308,462.49 USD                yoy 3.5%  yield 5.28%
+13:04:17 [indexer] VALLEJOCA-HOME 2026-10-31      567,342.89 USD                yoy -0.62%  yield 5.20%
+13:04:17 [indexer] SANTAMACA-HOME 2026-10-31      999,167.12 USD                yoy 4.12%  yield 4.10%
+13:04:17 [indexer] SALINASCA-HOME 2026-10-31      844,068.82 USD                yoy 1.38%  yield 3.89%
+13:04:17 [indexer] SALEMOR-HOME  2026-10-31      444,183.90 USD                yoy 0.16%  yield 4.37%
+13:04:17 [indexer] MOBILEAL-HOME 2026-10-31      192,284.95 USD                yoy 0.41%  yield 7.93%
+13:04:17 [indexer] READINGPA-HOME 2026-10-31      313,523.48 USD                yoy 3.88%  yield 5.83%
+13:04:17 [indexer] CORPUSCTX-HOME 2026-10-31      218,023.01 USD                yoy 0.64%  yield 7.98%
+13:04:17 [indexer] BROWNSVTX-HOME 2026-10-31      202,253.18 USD                yoy 1.05%  yield 8.84%
+13:04:17 [indexer] MANCHESNH-HOME 2026-10-31      515,134.58 USD                yoy 2.03%  yield 4.91%
+13:04:17 [indexer] FORTWAYIN-HOME 2026-10-31      256,388.09 USD                yoy 3.66%  yield 5.86%
+13:04:17 [indexer] GULFPORMS-HOME 2026-10-31      221,718.29 USD                yoy 1.91%  yield 7.69%
+13:04:17 [indexer] SALISBUMD-HOME 2026-10-31      425,887.95 USD                yoy 0.26%  yield 5.32%
+13:04:17 [indexer] FLINTMI-HOME  2026-10-31      192,785.51 USD                yoy 3.7%  yield 6.42%
+13:04:17 [indexer] PEORIAIL-HOME 2026-10-31      171,129.28 USD                yoy 6.14%  yield 7.93%
+13:04:17 [indexer] CANTONOH-HOME 2026-10-31      216,634.92 USD                yoy 4.81%  yield 6.18%
+13:04:17 [indexer] SAVANNAGA-HOME 2026-10-31      338,209.86 USD                yoy -2.96%  yield 6.20%
+13:04:17 [indexer] ANCHORAAK-HOME 2026-10-31      421,714.71 USD                yoy 5.08%  yield 5.32%
+13:04:17 [indexer] BEAUMONTX-HOME 2026-10-31      185,212.39 USD                yoy 3.95%  yield 8.39%
+13:04:17 [indexer] SHREVEPLA-HOME 2026-10-31      181,544.02 USD                yoy 3.96%  yield 8.17%
+13:04:17 [indexer] TRENTONNJ-HOME 2026-10-31      437,681.78 USD                yoy -0.04%  yield 6.80%
+13:04:17 [indexer] MONTGOMAL-HOME 2026-10-31      211,442.46 USD                yoy 3.14%  yield 7.79%
+13:04:17 [indexer] DAVENPOIA-HOME 2026-10-31      193,760.30 USD                yoy 4.6%  yield 6.33%
+13:04:17 [indexer] TALLAHAFL-HOME 2026-10-31      279,563.88 USD                yoy 1.14%  yield 6.27%
+13:04:17 [indexer] EUGENEOR-HOME 2026-10-31      448,024.83 USD                yoy 0.85%  yield 4.78%
+13:04:17 [indexer] NAPLESFL-HOME 2026-10-31      552,420.83 USD                yoy -0.7%  yield 5.81%
+13:04:17 [indexer] ANNARBOMI-HOME 2026-10-31      407,729.08 USD                yoy 1.94%  yield 5.98%
+13:04:17 [indexer] OCALAFL-HOME  2026-10-31      267,716.39 USD                yoy -2.03%  yield 7.09%
+13:04:17 [indexer] HICKORYNC-HOME 2026-10-31      264,388.94 USD                yoy 1.38%  yield 7.21%
+13:04:17 [indexer] HUNTINGWV-HOME 2026-10-31      165,465.95 USD                yoy 1.55%  yield 7.88%
+13:04:17 [indexer] FORTCOLCO-HOME 2026-10-31      541,734.76 USD                yoy -0.34%  yield 4.32%
+13:04:17 [indexer] ROCKFORIL-HOME 2026-10-31      221,816.26 USD                yoy 8.17%  yield 7.45%
+13:04:17 [indexer] LINCOLNNE-HOME 2026-10-31      297,862.74 USD                yoy 2.89%  yield 5.12%
+13:04:17 [indexer] GAINESVFL-HOME 2026-10-31      296,639.69 USD                yoy -1.09%  yield 6.66%
+13:04:17 [indexer] BOULDERCO-HOME 2026-10-31      704,333.73 USD                yoy -0.42%  yield 4.15%
+13:04:17 [indexer] GREENBAWI-HOME 2026-10-31      342,808.36 USD                yoy 4.95%  yield 3.99%
+13:04:17 [indexer] COLUMBUGA-HOME 2026-10-31      208,237.04 USD                yoy 3.52%  yield 7.61%
+13:04:17 [indexer] SOUTHBEIN-HOME 2026-10-31      236,399.07 USD                yoy 6.11%  yield 6.33%
+13:04:17 [indexer] SPARTANSC-HOME 2026-10-31      274,267.83 USD                yoy 0.72%  yield 6.34%
+13:04:17 [indexer] GREELEYCO-HOME 2026-10-31      483,621.40 USD                yoy -2.09%  yield 4.31%
+13:04:17 [indexer] LUBBOCKTX-HOME 2026-10-31      210,029.96 USD                yoy 2.38%  yield 7.28%
+13:04:17 [indexer] CLARKSVTN-HOME 2026-10-31      287,566.39 USD                yoy 0.21%  yield 5.55%
+13:04:17 [indexer] ROANOKEVA-HOME 2026-10-31      295,953.67 USD                yoy 2.86%  yield 5.66%
+13:04:17 [indexer] EVANSVIIN-HOME 2026-10-31      224,157.47 USD                yoy 3.8%  yield 5.62%
+13:04:17 [indexer] KINGSPOTN-HOME 2026-10-31      243,175.65 USD                yoy 0.94%  yield 6.69%
+13:04:17 [indexer] KENNEWIWA-HOME 2026-10-31      433,137.79 USD                yoy 0.25%  yield 4.61%
+13:04:17 [indexer] UTICANY-HOME  2026-10-31      230,512.46 USD                yoy 4.96%  yield 7.30%
+13:04:17 [indexer] HAGERSTMD-HOME 2026-10-31      321,431.82 USD                yoy 2.02%  yield 5.91%
+13:04:17 [indexer] DULUTHMN-HOME 2026-10-31      259,505.91 USD                yoy 4.45%  yield 6.96%
+13:04:17 [indexer] OLYMPIAWA-HOME 2026-10-31      515,492.32 USD                yoy -0.3%  yield 4.74%
+13:04:17 [indexer] LONGVIETX-HOME 2026-10-31      215,771.73 USD                yoy 1.19%  yield 6.22%
+13:04:17 [indexer] WILMINGNC-HOME 2026-10-31      441,901.27 USD                yoy 0.78%  yield 4.74%
+13:04:17 [indexer] SANLUISCA-HOME 2026-10-31      894,411.91 USD                yoy 1.84%  yield 3.75%
+13:04:17 [indexer] CRESTVIFL-HOME 2026-10-31      436,664.66 USD                yoy 0.98%  yield 5.40%
+13:04:17 [indexer] MERCEDCA-HOME 2026-10-31      414,055.41 USD                yoy -0.19%  yield 5.77%
+13:04:17 [indexer] WACOTX-HOME   2026-10-31      249,405.06 USD                yoy 0.51%  yield 6.92%
+13:04:17 [indexer] CEDARRAIA-HOME 2026-10-31      243,155.14 USD                yoy 3.98%  yield 6.11%
+13:04:17 [indexer] ATLANTINJ-HOME 2026-10-31      384,365.88 USD                yoy 3.83%  yield 6.36%
+13:04:17 [indexer] BREMERTWA-HOME 2026-10-31      573,260.73 USD                yoy 0.87%  yield 4.25%
+13:04:17 [indexer] SIOUXFASD-HOME 2026-10-31      334,826.98 USD                yoy 0.9%  yield 4.52%
+13:04:17 [indexer] SANTACRCA-HOME 2026-10-31    1,139,853.54 USD                yoy 4.41%  yield 3.57%
+13:04:17 [indexer] ERIEPA-HOME   2026-10-31      221,522.18 USD                yoy 4.27%  yield 5.89%
+13:04:17 [indexer] NORWICHCT-HOME 2026-10-31      428,104.19 USD                yoy 7.15%  yield 5.86%
+13:04:17 [indexer] AMARILLTX-HOME 2026-10-31      219,284.08 USD                yoy 4.14%  yield 7.37%
+13:04:17 [indexer] LAREDOTX-HOME 2026-10-31      214,623.03 USD                yoy 1.79%  yield 6.14%
+13:04:17 [indexer] TUSCALOAL-HOME 2026-10-31      236,893.32 USD                yoy 0.71%  yield 8.72%
+13:04:17 [indexer] COLLEGETX-HOME 2026-10-31      303,568.79 USD                yoy -0.28%  yield 6.42%
+13:04:17 [indexer] KALAMAZMI-HOME 2026-10-31      273,221.48 USD                yoy 4.02%  yield 5.80%
+13:04:17 [indexer] LYNCHBUVA-HOME 2026-10-31      285,163.74 USD                yoy 2.61%  yield 5.30%
+13:04:17 [indexer] CHARLESWV-HOME 2026-10-31      149,643.26 USD                yoy 0.86%  yield 9.23%
+13:04:17 [indexer] YAKIMAWA-HOME 2026-10-31      346,009.68 USD                yoy 0.19%  yield 4.57%
+13:04:17 [indexer] FARGOND-HOME  2026-10-31      323,432.54 USD                yoy 3.34%  yield 4.13%
+13:04:17 [indexer] BINGHAMNY-HOME 2026-10-31      201,523.39 USD                yoy 6.91%  yield 9.73%
+13:04:17 [indexer] FORTSMIAR-HOME 2026-10-31      199,342.58 USD                yoy 3.86%  yield 6.42%
+13:04:17 [indexer] APPLETOWI-HOME 2026-10-31      346,368.37 USD                yoy 4.96%  yield 4.26%
+13:04:17 [indexer] TOPEKAKS-HOME 2026-10-31      215,758.97 USD                yoy 1.33%  yield 6.78%
+13:04:17 [indexer] MACONGA-HOME  2026-10-31      196,167.22 USD                yoy 2.61%  yield 7.48%
+13:04:17 [indexer] TYLERTX-HOME  2026-10-31      265,293.71 USD                yoy -0.42%  yield 5.78%
+13:04:17 [indexer] BARNSTAMA-HOME 2026-10-31      756,273.76 USD                yoy 3.04%  yield 4.05%
+13:04:17 [indexer] DAPHNEAL-HOME 2026-10-31      371,552.06 USD                yoy 0.18%  yield 5.46%
+13:04:17 [indexer] BELLINGWA-HOME 2026-10-31      602,568.08 USD                yoy -0.07%  yield 3.94%
+13:04:17 [indexer] BURLINGVT-HOME 2026-10-31      459,195.88 USD                yoy -0.3%  yield 6.76%
+13:04:17 [indexer] US-HOME       2026-09-01          335.75 index              yoy 2.09%  yield 6.30%
+13:04:17 [indexer] US-DINING     2026-10-01       92,921.00 USD millions/month yoy 7.05%  yield -
+13:04:17 [indexer] US-EATOUT     2026-10-01          400.85 index              yoy 4.0%  yield -
+13:04:17 [indexer] US-USEDCAR    2026-10-01          179.95 index              yoy -3.31%  yield -
+13:04:17 [indexer] US-HOTEL      2026-10-01          195.44 index              yoy 5.05%  yield -
+13:04:17 [indexer] US-AIRFARE    2026-10-01          328.32 index              yoy 22.94%  yield -
+13:04:17 [indexer] US-GAS        2026-10-01            4.45 USD/gallon         yoy 37.51%  yield -
+13:04:17 [indexer] US-EGGS       2026-10-01            2.32 USD/dozen          yoy -33.49%  yield -
+13:04:17 [indexer] US-POWER      2026-10-01            0.19 USD/kWh            yoy 1.06%  yield -
+13:04:17 [indexer] US-STARTS     2026-10-01        1,309.00 thousand units/yr  yoy 2.83%  yield -
+13:04:17 [indexer] LISBON-STAY   2026-09-19          140.00 EUR/night          yoy None%  yield -
+13:04:17 [indexer] AUSTIN-STAY   2026-09-17          230.00 USD/night          yoy None%  yield -
+13:04:17 [indexer] LISBON-RESTAURANT 2026-10-31          122.55 index (2016-01 = 100) yoy -0.54%  yield -
+13:04:17 [indexer] NYC-OFFICE    2026-10-31          102.69 index (2016-01 = 100) yoy 3.48%  yield -
+13:04:17 [indexer] LISBON-AIRBNB 2026-10-31          118.94 EUR per available night (index level, SIMULATED) yoy 20.99%  yield -
+13:04:17 [data] no new data (latest as_of 2026-10-31)
+13:04:17 [data] next check in 360 min
+13:04:17 [keepers] 13:04:17 market R4:MIAMI-HOME round 2: "≥ 0% vs current value?"
+13:04:18 [keepers] 13:04:18 market R4:MIAMI-HOME round 2: "≥ 0.3% vs current value?"
+13:04:48 [replay] 13:04:48 REPLAY month 2008-03-31
+13:04:50 [replay] 13:04:50 R4:MIAMI-HOME round 2: value=262251.896201 yield=0bps paused=false
+13:04:51 [keepers] 13:04:51 resolved 3kW2Wx → NO
+13:04:52 [keepers] 13:04:52 resolved EDCVVu → NO
+13:04:53 [keepers] 13:04:53 market R4:MIAMI-HOME round 3: "≥ 0% vs current value?"
+13:04:53 [keepers] 13:04:53 market R4:MIAMI-HOME round 3: "≥ 0.3% vs current value?"
+13:05:03 [autopilot] stopping
+13:05:03 [replay] finished (1)
+13:05:03 [autopilot] stopping

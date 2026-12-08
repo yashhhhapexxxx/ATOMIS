@@ -1,0 +1,4 @@
+13:05:17 replay feed R4:MIAMI-HOME exists: continuing from its last value (set REPLAY_TAG for a fresh feed)
+13:05:17 REPLAY R4:MIAMI-HOME: 2008-03-31 → 2008-04-30 (real data)
+13:05:17 REPLAY month 2008-04-30
+13:05:19 R4:MIAMI-HOME round 3: value=256781.912461 yield=0bps paused=false

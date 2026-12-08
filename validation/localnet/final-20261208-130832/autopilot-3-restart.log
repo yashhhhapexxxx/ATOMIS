@@ -1,0 +1,26 @@
+
+> keepers@1.0.0 autopilot
+> tsx src/autopilot.ts --demo MIAMI-HOME --from 2008-01 --steps 6 --every 60
+
+13:08:08 [autopilot] root /home/ash10/LARP · release day 16 · data check 360/60 min
+13:08:08 [autopilot] demo replay: MIAMI-HOME from 2008-01, a print every 60s
+13:08:08 [indexer] fetch zhvi …
+13:08:09 [replay] 13:08:09 replay feed R4:MIAMI-HOME exists: continuing from its last value (set REPLAY_TAG for a fresh feed)
+13:08:09 [replay] 13:08:09 REPLAY R4:MIAMI-HOME: 2008-01-31 → 2008-06-30 (real data)
+13:08:09 [replay] 13:08:09 REPLAY month 2008-02-29
+13:08:09 [keepers] 13:08:09 keepers up · tick 30s · 216 perp tiles
+13:08:09 [keepers] 13:08:09 funding 42e7HC rate=-8e-9
+13:08:10 [keepers] 13:08:10 resolved 7Qe4vA → NO
+13:08:11 [keepers] 13:08:11 resolved AwSEpS → NO
+13:08:11 [replay] 13:08:11 R4:MIAMI-HOME round 4: value=268184.577324 yield=0bps paused=false
+13:08:11 [keepers] 13:08:11 market R4:MIAMI-HOME round 5: "≥ 0% vs current value?"
+13:08:12 [keepers] 13:08:12 market R4:MIAMI-HOME round 5: "≥ 0.3% vs current value?"
+13:08:12 [indexer] fetch zori …
+13:08:12 [keepers] 13:08:12 paid 1 holder(s) in market 7Qe4vA
+13:08:15 [indexer] fetch csushp …
+13:08:17 [indexer] fetch dining …
+13:08:18 [indexer] fetch lisbon …
+13:08:23 [indexer] fetch austin_stay …
+13:08:24 [autopilot] stopping
+13:08:24 [autopilot] stopping
+13:08:24 [replay] finished (1)

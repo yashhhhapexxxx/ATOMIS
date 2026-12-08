@@ -1,0 +1,15 @@
+{
+  "market": "7Qe4vA2zJPNo7hkjUxhuNP1dhpTWe7Wd5TYnbPvUpDQt",
+  "feed": "G8qVZLmncdYG5mou1aCYVTSQBtZ3Gk64ntxE9wTGBPji",
+  "roundTarget": 3,
+  "strikeBps": 0,
+  "refValue": 262251896201,
+  "side": "NO",
+  "stake": 10,
+  "owner": "3NvJRTmSYA6Q7uA5a3bytxyvJ9nrw2vtU2q8SxNBJUs8",
+  "userUsdc": "5gVcD6eP2jwBkPp6SbzuLdSGXKXCxtes5W7kv4oeYnQG",
+  "shares": "12nFMWBHRp122hkjDsjj6MWG9z4HZAmkaj7aKcubxpnf",
+  "noShares": 19.926089,
+  "usdcBefore": 1000.055111,
+  "placedAt": "2026-12-08T13:04:57.657Z"
+}

@@ -1,0 +1,8 @@
+    Finished `release` profile [optimized] target(s) in 1.44s
+   Compiling blocks_predict v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_predict)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 39.21s
+     Running unittests src/lib.rs (/home/ash10/LARP/blocks/target/debug/deps/blocks_predict-1dad38b33b4e6781)
+     Running tests/e2e.rs (/home/ash10/LARP/blocks/target/debug/deps/e2e-f502f9634c0cd226)
+     Running tests/redeem_for.rs (/home/ash10/LARP/blocks/target/debug/deps/redeem_for-df3b3ecbd75dea39)
+     Running tests/royalty_route.rs (/home/ash10/LARP/blocks/target/debug/deps/royalty_route-555c0a56e087c01d)
+BUILD_EXIT=0

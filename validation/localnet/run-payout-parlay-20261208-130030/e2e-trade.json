@@ -1,0 +1,24 @@
+{
+  "market": "4kCFGjMmsDVS1M35UdoWPP6sNYkHJmi5GFEx3Gb8yZRf",
+  "yes": "3Bn2cN2c2DngE7QcnBNHsNhoQWiJMmq6PyxTV7nXrLRS",
+  "no": "3NvJRTmSYA6Q7uA5a3bytxyvJ9nrw2vtU2q8SxNBJUs8",
+  "yesAta": "2YEksrfvia4DxigAaVZdCNSYVZEZj4Zi8hWPLew5gAo5",
+  "noAta": "5gVcD6eP2jwBkPp6SbzuLdSGXKXCxtes5W7kv4oeYnQG",
+  "parlay": "5XUeDrywxX88vxxwsuZcwbSUF3aFYobSVMEXfizuHD8V",
+  "parlayOwner": "3LmaaYp3Gf2e7VThgm64M8QUN4GhqVgSqAh8y2aJJELq",
+  "parlayAta": "CNJWgLDvdymXpEkmdN9u5LrUz3zTrXFaMNMjnZt6mKJX",
+  "otherLeg": "7H8rKyLRapxGHZUhGe6DfPyhSePSDLfNNKzNwSujtWSU",
+  "feed": "CzKsBqbs2owY8ksiJzGwCzyZB4e2h9jiZ5VsYh1DwR3V",
+  "roundTarget": 4,
+  "stakeYes": 20,
+  "stakeNo": 20,
+  "sharesYes": "B3uKeJ9GZvvK6YjDh5gTUndrSNsmryEMBb8CzRP7yHew",
+  "sharesNo": "GetxhgaQ7GCUe8AyHnMKvZfd2c5airek9Gb8J7MJCrtq",
+  "payout": 19400000,
+  "catchup": {
+    "market": "B9v74YXfr8P1sqHtRaEUMGMYkeGwWGZFyNnBYsE6ZwW4",
+    "shares": "C1FWdqstibpjcBGLciKR6MNhuTkyTMDFRt4srwP4shiE",
+    "roundTarget": 3,
+    "stake": 10
+  }
+}

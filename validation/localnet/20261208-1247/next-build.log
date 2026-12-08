@@ -1,0 +1,51 @@
+▲ Next.js 16.5.0 (Turbopack)
+- Environments: .env.local
+⚠ Warning: Next.js ignored package-lock.json in /home/ash10 because it is outside the current Git repository (/home/ash10/LARP).
+ To use this directory, set `turbopack.root` in your Next.js config.
+
+✓ Running next.config.ts took 95ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.3s
+  Running TypeScript ...
+  Finished TypeScript in 7.9s ...
+  Collecting page data using 11 workers ...
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+  Generating static pages using 11 workers (0/20) ...
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+  Generating static pages using 11 workers (5/20) 
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+  Generating static pages using 11 workers (10/20) 
+  Generating static pages using 11 workers (15/20) 
+✓ Generating static pages using 11 workers (20/20) in 1571ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /admin/content
+├ ƒ /api/faucet
+├ ƒ /api/shield/attest
+├ ƒ /api/site-content
+├ ○ /arena
+├ ◐ /council
+├ ○ /earn
+├ ○ /events
+├ ○ /markets
+├ ○ /numbers
+├ ○ /perps
+├ ○ /portfolio
+├ ○ /predict
+├   /predict/[key]
+│ └ ◐ /predict/[key]
+├ ○ /shield
+└   /tile/[id]
+  └ ◐ /tile/[id]
+
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+

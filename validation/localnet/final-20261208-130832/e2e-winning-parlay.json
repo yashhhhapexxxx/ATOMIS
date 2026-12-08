@@ -1,0 +1,29 @@
+{
+  "parlay": "5Ms77QPmrzs738eVXLSZGqmv4mZhGR4p1hDXRAFo6TDY",
+  "owner": "3LmaaYp3Gf2e7VThgm64M8QUN4GhqVgSqAh8y2aJJELq",
+  "userUsdc": "CNJWgLDvdymXpEkmdN9u5LrUz3zTrXFaMNMjnZt6mKJX",
+  "usdcBefore": 990,
+  "stake": 5,
+  "payout": 19.399999,
+  "picks": [
+    false,
+    false
+  ],
+  "legs": [
+    {
+      "market": "7fN53wuBXzdzY2uC5VoLt9K6JYjQ1NiiVNm8DXtxsyVM",
+      "feed": "2E1dMS82ZQQ22VTC4uVkkgv17zYk8sLxfNFgDKhYqeLy",
+      "roundTarget": 1,
+      "strikeBps": 0,
+      "refValue": 203955857423
+    },
+    {
+      "market": "HZWF2sSQCNRjY9iJwwKzUcdnPyuhdZc9Mtg74cm1XQw1",
+      "feed": "Euga992obccQsxUH319PavujHos5z2P7cVts9DCzhTZY",
+      "roundTarget": 1,
+      "strikeBps": 0,
+      "refValue": 421859119943
+    }
+  ],
+  "usdcAfterPlace": 985
+}

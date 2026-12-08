@@ -1,0 +1,38 @@
+   Compiling blocks_perps v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_perps)
+   Compiling blocks_shield v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_shield)
+    Finished `release` profile [optimized] target(s) in 10.98s
+   Compiling blocks_oracle v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_oracle)
+   Compiling blocks_perps v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_perps)
+   Compiling blocks_shield v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_shield)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.01s
+     Running unittests src/lib.rs (/home/ash10/LARP/blocks/target/debug/deps/blocks_shield-7c5a058b93b09bf9)
+   Compiling blocks_predict v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_predict)
+    Finished `release` profile [optimized] target(s) in 4.59s
+   Compiling blocks_oracle v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_oracle)
+   Compiling blocks_perps v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_perps)
+   Compiling blocks_predict v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_predict)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.37s
+     Running unittests src/lib.rs (/home/ash10/LARP/blocks/target/debug/deps/blocks_predict-1dad38b33b4e6781)
+     Running tests/e2e.rs (/home/ash10/LARP/blocks/target/debug/deps/e2e-f502f9634c0cd226)
+     Running tests/redeem_for.rs (/home/ash10/LARP/blocks/target/debug/deps/redeem_for-df3b3ecbd75dea39)
+     Running tests/royalty_route.rs (/home/ash10/LARP/blocks/target/debug/deps/royalty_route-555c0a56e087c01d)
+   Compiling blocks_perps v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_perps)
+    Finished `release` profile [optimized] target(s) in 6.35s
+   Compiling blocks_oracle v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_oracle)
+   Compiling blocks_perps v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_perps)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.81s
+     Running unittests src/lib.rs (/home/ash10/LARP/blocks/target/debug/deps/blocks_perps-227cabe87695fcb3)
+   Compiling blocks_oracle v0.1.0 (/home/ash10/LARP/blocks/programs/blocks_oracle)
+    Finished `release` profile [optimized] target(s) in 6.04s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running unittests src/lib.rs (/home/ash10/LARP/blocks/target/debug/deps/blocks_oracle-bb936f1a14247a98)
+Requesting airdrop of 100 SOL
+Error: error sending request for url (http://127.0.0.1:8899/)
+Waiting for first slot 1...
+Waiting for first slot 2...
+Waiting for first slot 3...
+Requesting airdrop of 100 SOL
+
+Signature: 3k74oYBpmur6LcTeUjhW11AzkUBQj52kJZUyvV9Nv3xFgz8RiRE6oDhcUSNt1iqJXcSEcgm6gkPYjikCjxrjJKXC
+
+100 SOL
