@@ -307,18 +307,22 @@ pub mod blocks_predict {
 
     /// Winning shares pay 1 USDC each (a voided market pays $0.50 per YES or NO share).
     pub fn redeem(ctx: Context<Redeem>) -> Result<()> {
-        let m = &ctx.accounts.market;
-        require!(m.resolved, PmError::NotReady);
         let s = &ctx.accounts.shares;
-        let (yes_cut, no_cut) = if m.voided { (s.yes, s.no) } else if m.outcome_yes { (s.yes, 0) } else { (0, s.no) };
-        let owed = if m.voided { (s.yes + s.no) / 2 } else { yes_cut + no_cut };
-        let pay = owed.min(free_vault(ctx.accounts.vault.amount, m.sealed_deposits));
-        if pay > 0 {
-            pay_from_vault(&ctx.accounts.market, &ctx.accounts.vault, &ctx.accounts.user_usdc, &ctx.accounts.token_program, pay)?;
-        }
-        let m = &mut ctx.accounts.market;
-        m.yes_out = m.yes_out.saturating_sub(yes_cut);
-        m.no_out = m.no_out.saturating_sub(no_cut);
+        let (yes, no) = (s.yes, s.no);
+        let (owner, market_key) = (s.owner, ctx.accounts.market.key());
+        let payout = do_redeem(&mut ctx.accounts.market, &ctx.accounts.vault, &ctx.accounts.shares, &ctx.accounts.user_usdc, &ctx.accounts.token_program)?;
+        emit!(Redeemed { market: market_key, owner, yes, no, payout, outcome_yes: ctx.accounts.market.outcome_yes, voided: ctx.accounts.market.voided });
+        Ok(())
+    }
+
+    /// Permissionless payout after resolution. Anyone (normally the keeper) can call it, but the USDC can only
+    /// go to a token account owned by the shares' owner, and the closed account's rent goes back to the owner.
+    pub fn redeem_for(ctx: Context<RedeemFor>) -> Result<()> {
+        let s = &ctx.accounts.shares;
+        let (yes, no) = (s.yes, s.no);
+        let (owner, market_key) = (s.owner, ctx.accounts.market.key());
+        let payout = do_redeem(&mut ctx.accounts.market, &ctx.accounts.vault, &ctx.accounts.shares, &ctx.accounts.owner_usdc, &ctx.accounts.token_program)?;
+        emit!(Redeemed { market: market_key, owner, yes, no, payout, outcome_yes: ctx.accounts.market.outcome_yes, voided: ctx.accounts.market.voided });
         Ok(())
     }
 
@@ -528,6 +532,28 @@ pub fn sealed_reveal_allowed(resolved: bool, now: i64, expiry_ts: i64, feed_roun
 /// Refund only after expiry and only if the bet was never revealed.
 pub fn sealed_refund_allowed(now: i64, expiry_ts: i64, revealed: bool) -> bool {
     now >= expiry_ts && !revealed
+}
+
+/// Shared payout for `redeem` and `redeem_for`: pays what the shares are owed (from the vault) and releases them
+/// from the market's outstanding totals. The shares account itself is closed by the caller's `close = owner`.
+fn do_redeem<'info>(
+    market: &mut Box<Account<'info, PmMarket>>,
+    vault: &Box<Account<'info, TokenAccount>>,
+    shares: &Account<'info, UserShares>,
+    dest: &Box<Account<'info, TokenAccount>>,
+    tp: &Program<'info, Token>,
+) -> Result<u64> {
+    require!(market.resolved, PmError::NotReady);
+    let s = shares;
+    let (yes_cut, no_cut) = if market.voided { (s.yes, s.no) } else if market.outcome_yes { (s.yes, 0) } else { (0, s.no) };
+    let owed = if market.voided { (s.yes + s.no) / 2 } else { yes_cut + no_cut };
+    let pay = owed.min(free_vault(vault.amount, market.sealed_deposits));
+    if pay > 0 {
+        pay_from_vault(market, vault, dest, tp, pay)?;
+    }
+    market.yes_out = market.yes_out.saturating_sub(yes_cut);
+    market.no_out = market.no_out.saturating_sub(no_cut);
+    Ok(pay)
 }
 
 fn pay_from_vault<'info>(
@@ -756,6 +782,23 @@ pub struct Redeem<'info> {
 }
 
 #[derive(Accounts)]
+pub struct RedeemFor<'info> {
+    /// CHECK: rent receiver; must be the shares' owner (has_one on `shares`)
+    #[account(mut)]
+    pub owner: UncheckedAccount<'info>,
+    #[account(mut, has_one = vault)]
+    pub market: Box<Account<'info, PmMarket>>,
+    #[account(mut)]
+    pub vault: Box<Account<'info, TokenAccount>>,
+    #[account(mut, close = owner, has_one = owner, has_one = market,
+              seeds = [SHARES_SEED, market.key().as_ref(), owner.key().as_ref()], bump)]
+    pub shares: Account<'info, UserShares>,
+    #[account(mut, token::mint = market.usdc_mint, constraint = owner_usdc.owner == owner.key() @ PmError::BadParams)]
+    pub owner_usdc: Box<Account<'info, TokenAccount>>,
+    pub token_program: Program<'info, Token>,
+}
+
+#[derive(Accounts)]
 pub struct Sweep<'info> {
     pub creator: Signer<'info>,
     #[account(mut, has_one = vault, has_one = creator)]
@@ -834,6 +877,8 @@ pub struct SealedRevealed { pub market: Pubkey, pub owner: Pubkey, pub nonce: u6
 pub struct SealedRefunded { pub market: Pubkey, pub owner: Pubkey, pub nonce: u64, pub deposit: u64 }
 #[event]
 pub struct ParlayCreated { pub parlay: Pubkey, pub owner: Pubkey, pub legs: u8, pub stake: u64, pub payout: u64 }
+#[event]
+pub struct Redeemed { pub market: Pubkey, pub owner: Pubkey, pub yes: u64, pub no: u64, pub payout: u64, pub outcome_yes: bool, pub voided: bool }
 #[event]
 pub struct ParlaySettled { pub parlay: Pubkey, pub won: bool, pub payout: u64 }
 
