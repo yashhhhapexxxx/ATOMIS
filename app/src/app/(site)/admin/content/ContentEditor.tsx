@@ -58,7 +58,7 @@ export default function ContentEditor() {
   return (
     <div className="space-y-6">
       <section className="card p-5 sm:p-6">
-        <h2 className="font-bold">Brand</h2>
+        <h2 className="font-medium">Brand</h2>
         <div className="grid sm:grid-cols-2 gap-4 mt-4">
           <label className="text-sm">
             <span className="text-muted">Name</span>
@@ -80,7 +80,7 @@ export default function ContentEditor() {
       </section>
 
       <section className="card p-5 sm:p-6">
-        <h2 className="font-bold">Hero heading and copy</h2>
+        <h2 className="font-medium">Hero heading and copy</h2>
         <p className="text-xs text-muted mt-1">
           These fields are read by the server from <code>content/site.json</code>. No rebuild is needed.
         </p>
@@ -101,7 +101,7 @@ export default function ContentEditor() {
       </section>
 
       <section className="card p-5 sm:p-6">
-        <h2 className="font-bold">Calls to action</h2>
+        <h2 className="font-medium">Calls to action</h2>
         <div className="grid sm:grid-cols-2 gap-5 mt-4">
           <div className="space-y-2">
             <div className="text-sm font-semibold">Primary</div>
@@ -124,7 +124,7 @@ export default function ContentEditor() {
       </section>
 
       <section className="card p-5 sm:p-6">
-        <h2 className="font-bold">Scroll sequence</h2>
+        <h2 className="font-medium">Scroll sequence</h2>
         <div className="grid sm:grid-cols-2 gap-4 mt-4">
           <label className="text-sm">
             <span className="text-muted">Brand mark revealed at the end</span>
@@ -170,7 +170,7 @@ export default function ContentEditor() {
       </section>
 
       <section className="card p-5 sm:p-6">
-        <h2 className="font-bold">Publish</h2>
+        <h2 className="font-medium">Publish</h2>
         <p className="text-xs text-muted mt-1">
           Set <code>CONTENT_ADMIN_TOKEN</code> on the server to require a write token in production.
           In development, writes work without one.

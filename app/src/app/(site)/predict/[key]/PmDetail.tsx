@@ -1,11 +1,12 @@
 "use client";
+import { ArrowLeft } from "@phosphor-icons/react";
 // One prediction market: info card, chance, probability history, description, stats and the trade card.
 import { useState } from "react";
 import Link from "next/link";
 import { pda } from "@/chain";
 import { leff } from "@/chain/math";
 import { useTiles, usd } from "@/lib/data";
-import { category, describe, fmtRef, label, left, priceCurve, releaseDate, useNow, usePmMarkets, type PmView, pmStatus } from "@/lib/pm";
+import { category, closeDate, describe, fmtRef, label, left, priceCurve, releaseDate, useNow, usePmMarkets, type PmView, pmStatus } from "@/lib/pm";
 import { usePmHistory, type HistPoint } from "@/lib/pmHistory";
 import PmCard from "@/components/PmCard";
 import PmGauge from "@/components/PmGauge";
@@ -26,12 +27,12 @@ export default function PmDetail({ marketKey }: { marketKey: string }) {
 
   return (
     <div className="space-y-6">
-      <Link href="/predict" className="inline-flex text-sm font-semibold text-muted hover:text-text">← All markets</Link>
+      <Link href="/predict" className="inline-flex text-sm font-semibold text-muted hover:text-text"><ArrowLeft size={14} className="inline-block align-[-2px]" aria-hidden /> All markets</Link>
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="min-w-0 space-y-5">
           <PmInfoCard m={m} category={category(t)} city={city} now={now} />
 
-          <section className="grid gap-5 rounded-[22px] border border-line bg-white p-5 md:grid-cols-[auto_1fr] md:items-center">
+          <section className="grid gap-5 pf-card p-5 md:grid-cols-[auto_1fr] md:items-center">
             <div className="flex flex-col items-center gap-3">
               <PmGauge p={m.pYes} size={170} />
               <div className="grid w-full grid-cols-2 gap-2">
@@ -48,19 +49,20 @@ export default function PmDetail({ marketKey }: { marketKey: string }) {
 
           {hasPrice ? <HistoryChart m={m} now={now} /> : <Empty title="No price data yet" text="This market has no pm-AMM state to chart." />}
 
-          <section className="space-y-3 rounded-[22px] border border-line bg-white p-5">
-            <h2 className="text-lg font-bold">Description</h2>
+          <section className="space-y-3 pf-card p-5">
+            <h2 className="text-lg font-medium">Description</h2>
             <ul className="space-y-2 text-sm leading-relaxed text-muted">
               {desc.map((line, i) => <li key={i} className={line.startsWith("Source:") ? "font-semibold text-text" : ""}>{line}</li>)}
             </ul>
           </section>
 
-          <section className="grid grid-cols-2 gap-3 rounded-[22px] border border-line bg-white p-5 md:grid-cols-3">
+          <section className="grid grid-cols-2 gap-3 pf-card p-5 md:grid-cols-3">
             <Stat label="Volume" value={usd(m.volume)} />
             <Stat label="Time left" value={m.resolved ? "Resolved" : status === "CLOSED" ? "Closed" : left(m.expiryTs - now)} />
             <Stat label="Round" value={`${m.roundTarget}`} />
             <Stat label="Liquidity (L)" value={usd(m.l)} />
-            <Stat label="Release date" value={releaseDate(m)} />
+            <Stat label="Trading closes" value={closeDate(m)} />
+            <Stat label="Print released" value={releaseDate(m)} />
             <Stat label="Oracle" value="3-of-5 council" />
           </section>
 
@@ -77,8 +79,8 @@ export default function PmDetail({ marketKey }: { marketKey: string }) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-[#f8f1e7]/60 p-3">
-      <div className="text-[11px] font-semibold uppercase tracking-[1.2px] text-muted">{label}</div>
+    <div className="rounded-xl bg-[var(--surface-sunk)]/60 p-3">
+      <div className="text-[11px] font-semibold tracking-[1.2px] text-muted">{label}</div>
       <div className="num mt-1 font-bold">{value}</div>
     </div>
   );
@@ -86,7 +88,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 function Empty({ title, text }: { title: string; text: string }) {
   return (
-    <div className="rounded-[22px] border border-dashed border-line bg-white p-8 text-center">
+    <div className="rounded-[22px] border border-dashed border-line bg-surface p-8 text-center">
       <div className="font-semibold">{title}</div>
       <p className="mt-1 text-sm text-muted">{text}</p>
     </div>
@@ -95,10 +97,10 @@ function Empty({ title, text }: { title: string; text: string }) {
 
 function NotFound({ marketKey }: { marketKey: string }) {
   return (
-    <div className="rounded-[22px] border border-line bg-white p-10 text-center">
-      <h1 className="text-xl font-bold">Market not found</h1>
+    <div className="pf-card p-10 text-center">
+      <h1 className="text-xl font-medium">Market not found</h1>
       <p className="mt-2 text-sm text-muted">No market at {marketKey.slice(0, 8)}…. It may not have loaded yet, or the address is wrong.</p>
-      <Link href="/predict" className="mt-4 inline-block rounded-full bg-[#2b2118] px-5 py-2 text-sm font-semibold text-[#f8f1e7]">Back to Predict</Link>
+      <Link href="/predict" className="mt-4 inline-block rounded-full bg-[var(--primary)] px-5 py-2 text-sm font-semibold text-[var(--on-primary)]">Back to Predict</Link>
     </div>
   );
 }
@@ -137,16 +139,16 @@ function HistoryChart({ m, now }: { m: PmView; now: number }) {
   const hovered = hover !== null && pts.length ? (pts.filter((p) => p.t <= hover).pop() ?? pts[0]) : null;
 
   return (
-    <section className="space-y-3 rounded-[22px] border border-line bg-white p-5">
+    <section className="space-y-3 pf-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold">Chance over time</h2>
+          <h2 className="text-lg font-medium">Chance over time</h2>
           <p className="text-xs text-muted">YES probability from on-chain trades</p>
         </div>
-        <div className="flex gap-1 rounded-full border border-line bg-white p-0.5 text-xs font-semibold">
+        <div className="flex gap-1 rounded-full border border-line bg-surface p-1 text-xs font-semibold">
           {(Object.keys(RANGES) as Range[]).map((r) => (
             <button key={r} onClick={() => setRange(r)} aria-pressed={range === r}
-              className={`rounded-full px-3 py-1 ${range === r ? "bg-[#2b2118] text-[#f8f1e7]" : "text-muted hover:text-text"}`}>{r}</button>
+              className={`rounded-full px-3 py-1 ${range === r ? "bg-[var(--primary)] text-[var(--on-primary)]" : "text-muted hover:text-text"}`}>{r}</button>
           ))}
         </div>
       </div>
@@ -165,16 +167,16 @@ function HistoryChart({ m, now }: { m: PmView; now: number }) {
                   <text x={PL - 6} y={y(g) + 4} textAnchor="end" className="fill-current text-[10px] opacity-60">{Math.round(g * 100)}%</text>
                 </g>
               ))}
-              {pts.length > 1 && <path d={path} fill="none" stroke="#af8e5b" strokeWidth="2.2" strokeLinejoin="round" />}
-              {pts.length === 1 && <circle cx={x(pts[0].t)} cy={y(pts[0].p)} r="3.5" fill="#af8e5b" />}
-              <circle cx={x(t1)} cy={y(pts[pts.length - 1].p)} r="4" fill="#af8e5b" stroke="#fff" strokeWidth="1.5" />
-              {hovered && <line x1={x(hovered.t)} x2={x(hovered.t)} y1={PT} y2={H - PB} stroke="#8a6a38" strokeOpacity="0.5" />}
+              {pts.length > 1 && <path d={path} fill="none" stroke="var(--brass)" strokeWidth="2.2" strokeLinejoin="round" />}
+              {pts.length === 1 && <circle cx={x(pts[0].t)} cy={y(pts[0].p)} r="3.5" fill="var(--brass)" />}
+              <circle cx={x(t1)} cy={y(pts[pts.length - 1].p)} r="4" fill="var(--brass)" stroke="#fff" strokeWidth="1.5" />
+              {hovered && <line x1={x(hovered.t)} x2={x(hovered.t)} y1={PT} y2={H - PB} stroke="var(--brass-text)" strokeOpacity="0.5" />}
               <text x={PL} y={H - 6} className="fill-current text-[10px] opacity-60">{fmt(t0)}</text>
               <text x={W - PR} y={H - 6} textAnchor="end" className="fill-current text-[10px] opacity-60">{fmt(t1)}</text>
             </svg>
             {hovered && (
-              <div className="pointer-events-none absolute top-2 rounded-lg border border-line bg-white px-3 py-1.5 text-xs shadow" style={{ left: `${Math.min(80, Math.max(0, (x(hovered.t) / W) * 100))}%` }}>
-                <div className="num text-base font-bold text-[#8a6a38]">{(hovered.p * 100).toFixed(1)}% YES</div>
+              <div className="pointer-events-none absolute top-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs shadow" style={{ left: `${Math.min(80, Math.max(0, (x(hovered.t) / W) * 100))}%` }}>
+                <div className="num text-base font-bold text-[var(--brass-text)]">{(hovered.p * 100).toFixed(1)}% YES</div>
                 <div className="text-muted">{new Date(hovered.t * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</div>
               </div>
             )}
@@ -200,12 +202,12 @@ function CurveCard({ m, now }: { m: PmView; now: number }) {
   const dx = ((Math.max(-3 * m.l, Math.min(3 * m.l, m.d)) + 3 * m.l) / (6 * m.l)) * CW;
   const dy = CH - 14 - m.pYes * (CH - 28);
   return (
-    <section className="space-y-2 rounded-[22px] border border-line bg-white p-5">
-      <h2 className="text-lg font-bold">pm-AMM price curve</h2>
-      <p className="text-xs text-muted">How the YES price moves with the pool position. The dot is the current price. This is the pricing curve, not a history.</p>
+    <section className="space-y-2 pf-card p-5">
+      <h2 className="text-lg font-medium">pm-AMM price curve</h2>
+      <p className="text-xs text-muted">Pricing curve. The dot is the current price.</p>
       <svg viewBox={`0 0 ${CW} ${CH}`} className="h-auto w-full" role="img" aria-label="pm-AMM price curve">
-        <polyline points={line} fill="none" stroke="#e8aab6" strokeWidth="2.5" strokeLinejoin="round" />
-        <circle cx={dx} cy={dy} r="5" fill="#af8e5b" stroke="#fff" strokeWidth="1.5" />
+        <polyline points={line} fill="none" stroke="var(--predict)" strokeWidth="2.5" strokeLinejoin="round" />
+        <circle cx={dx} cy={dy} r="5" fill="var(--brass)" stroke="#fff" strokeWidth="1.5" />
         <text x="0" y={CH - 1} className="fill-current text-[10px] opacity-60">−3L</text>
         <text x={CW / 2} y={CH - 1} textAnchor="middle" className="fill-current text-[10px] opacity-60">pool position</text>
         <text x={CW} y={CH - 1} textAnchor="end" className="fill-current text-[10px] opacity-60">+3L</text>

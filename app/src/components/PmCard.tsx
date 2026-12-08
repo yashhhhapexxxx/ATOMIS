@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BN, humanError, pda, programs, PublicKey } from "@/chain";
+import { BN, humanError, pda, programs, PublicKey, withTimeout } from "@/chain";
 import { leff, priceYes, quoteBuy } from "@/chain/math";
 import { printOut, question, useNow, type PmView } from "@/lib/pm";
 import { usd } from "@/lib/data";
@@ -48,10 +48,10 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked, header =
     try {
       const market = new PublicKey(m.key);
       const minShares = Math.floor((yes ? qYes : qNo).shares * 0.98 * 1e6); // 2% slippage guard
-      await s.p.predict.methods.buy(yes, new BN(Math.round(amt * 1e6)), new BN(minShares)).accountsPartial({
+      await withTimeout(s.p.predict.methods.buy(yes, new BN(Math.round(amt * 1e6)), new BN(minShares)).accountsPartial({
         owner: s.owner, market, feed: new PublicKey(m.feed), vault: new PublicKey(m.vault), shares: pda.shares(market, s.owner),
         userUsdc: s.usdcAta, tokenProgram: TOKEN, systemProgram: SYS,
-      }).preInstructions([cuIx()]).rpc();
+      }).preInstructions([cuIx()]).rpc());
       setMsg({ ok: true, text: `Bought ${yes ? "YES" : "NO"} for ${usd(amt)}` });
       refresh(); sharesQ.refetch();
     } catch (e) { setMsg({ ok: false, text: humanError(e) }); } finally { setBusy(false); }
@@ -89,13 +89,13 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked, header =
   const cents = (p: number) => `${(p * 100).toFixed(1)}¢`;
 
   return (
-    <div className="overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_20px_60px_-30px_rgba(232,170,182,0.45)]">
+    <div className="overflow-hidden pf-card">
       {header && (
       <div className="space-y-2 p-4 pb-3">
         <div className="flex items-start gap-3">
           <div className="flex-1 font-semibold leading-snug">{question(m, city)}</div>
           <div className="text-right">
-            <div className={`num text-2xl font-bold ${m.pYes >= 0.5 ? "text-up" : "text-down"}`}>{Math.round(m.pYes * 100)}%</div>
+            <div className={`num text-2xl font-medium ${m.pYes >= 0.5 ? "text-up" : "text-down"}`}>{Math.round(m.pYes * 100)}%</div>
             <div className="text-[10px] text-muted">chance</div>
           </div>
         </div>
@@ -110,7 +110,7 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked, header =
         <div className="space-y-2 border-t border-line p-4">
           {m.voided ? <p className="text-sm font-semibold text-muted">Voided. Every YES and NO share redeems at $0.50.</p>
             : <p className={`text-sm font-semibold ${m.outcomeYes ? "text-up" : "text-down"}`}>Resolved {m.outcomeYes ? "YES" : "NO"} at {usd(m.resolvedValue)}</p>}
-          {redeemable && <button className="w-full rounded-2xl py-3 font-bold text-[#2b2118]" style={{ background: "linear-gradient(120deg,#e0b45c 0%,#d6a27c 60%,#e8aab6 100%)" }} disabled={busy} onClick={redeem}>{busy ? "Redeeming…" : `Redeem ${held.toFixed(2)} shares`}</button>}
+          {redeemable && <button className="w-full rounded-2xl py-3 font-bold text-[var(--dark)]" style={{ background: "var(--brass)" }} disabled={busy} onClick={redeem}>{busy ? "Redeeming…" : `Redeem ${held.toFixed(2)} shares`}</button>}
         </div>
       ) : onPick && !closed ? (
         <div className="flex gap-2 border-t border-line p-4">
@@ -120,28 +120,28 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked, header =
       ) : closed ? <p className="border-t border-line p-4 text-sm text-muted">{printOut(m) ? "Trading is closed: the print is out and the oracle is settling this market." : "Trading is closed. The market stays listed until the oracle resolves or voids it."}</p> : (
         <>
           <div className="flex items-center justify-between border-t border-line px-4 pt-3">
-            <div className="flex gap-4 text-lg font-bold">
+            <div className="flex gap-4 text-lg font-medium">
               {(["buy", "sell"] as const).map((k) => (
-                <button key={k} onClick={() => setMode(k)} className={`pb-2 text-sm font-bold tracking-[1.2px] ${mode === k ? "border-b-2 border-[#af8e5b]" : "text-muted"}`}>{k === "buy" ? "BUY" : "SELL"}</button>
+                <button key={k} onClick={() => setMode(k)} className={`pb-2 text-sm font-bold tracking-[1.2px] ${mode === k ? "border-b-2 border-[var(--brass)]" : "text-muted"}`}>{k === "buy" ? "BUY" : "SELL"}</button>
               ))}
             </div>
             <span className="pb-2 text-xs font-bold tracking-[1.2px]" title="Fills against the pm-AMM pool. Limit orders are not supported on-chain yet.">DOLLARS</span>
           </div>
           <div className="space-y-3 p-3">
-            <div className="grid grid-cols-2 gap-1 rounded-full bg-[#f8f1e7] p-1" role="radiogroup" aria-label="Outcome">
-              <button role="radio" aria-checked={side} onClick={() => setSide(true)} className={`rounded-full py-2.5 text-sm font-semibold ${side ? "bg-up text-white" : "text-muted"}`}>YES {cents(m.pYes)}</button>
-              <button role="radio" aria-checked={!side} onClick={() => setSide(false)} className={`rounded-full py-2.5 text-sm font-semibold ${!side ? "bg-down text-white" : "text-muted"}`}>NO {cents(1 - m.pYes)}</button>
+            <div className="grid grid-cols-2 gap-1 rounded-full bg-[var(--surface-sunk)] p-1" role="radiogroup" aria-label="Outcome">
+              <button role="radio" aria-checked={side} onClick={() => setSide(true)} className={`rounded-full py-3 text-sm font-semibold ${side ? "bg-up text-white" : "text-muted"}`}>YES {cents(m.pYes)}</button>
+              <button role="radio" aria-checked={!side} onClick={() => setSide(false)} className={`rounded-full py-3 text-sm font-semibold ${!side ? "bg-down text-white" : "text-muted"}`}>NO {cents(1 - m.pYes)}</button>
             </div>
             {mode === "buy" ? (
               <div className="rounded-2xl bg-panel-2/60 px-3 pb-3 pt-4 text-center">
                 <div className="text-sm font-semibold">Amount</div>
                 <label className="mt-2 flex items-baseline justify-center">
-                  <span className="text-4xl font-bold text-muted/60">$</span>
+                  <span className="text-4xl font-medium text-muted/60">$</span>
                   <input type="number" inputMode="decimal" min={0.1} value={amt} onChange={(e) => setAmt(Math.max(0, Number(e.target.value)))}
                     aria-label="Stake in USDC" className="num bg-transparent text-5xl font-bold outline-none text-center" style={{ width: `${Math.max(2, String(amt).length + 0.5)}ch` }} />
                 </label>
-                <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-                  {[1, 20, 100].map((v) => <button key={v} onClick={() => setAmt((a) => Math.round((a + v) * 100) / 100)} className="rounded-lg border border-line bg-panel px-3 py-1.5 text-xs font-semibold hover:border-text/30">+${v}</button>)}
+                <div className="mt-3 flex flex-wrap justify-center gap-2">
+                  {[1, 20, 100].map((v) => <button key={v} onClick={() => setAmt((a) => Math.round((a + v) * 100) / 100)} className="rounded-lg border border-line bg-panel px-3 py-2 text-xs font-semibold hover:border-text/30">+${v}</button>)}
                 </div>
               </div>
             ) : (
@@ -149,8 +149,8 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked, header =
                 <div className="text-sm font-semibold">Shares to sell</div>
                 <div className="num mt-2 text-5xl font-bold">{sellShares.toFixed(2)}</div>
                 <div className="text-[11px] text-muted num">you hold {heldSide.toFixed(2)} {side ? "YES" : "NO"}</div>
-                <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-                  {[25, 50, 75, 100].map((v) => <button key={v} onClick={() => setSellPct(v)} className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${sellPct === v ? "border-text bg-panel" : "border-line bg-panel"}`}>{v === 100 ? "Max" : `${v}%`}</button>)}
+                <div className="mt-3 flex flex-wrap justify-center gap-2">
+                  {[25, 50, 75, 100].map((v) => <button key={v} onClick={() => setSellPct(v)} className={`rounded-lg border px-3 py-2 text-xs font-semibold ${sellPct === v ? "border-text bg-panel" : "border-line bg-panel"}`}>{v === 100 ? "Max" : `${v}%`}</button>)}
                 </div>
               </div>
             )}
@@ -162,10 +162,10 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked, header =
                 {mode === "buy" && <div className="text-xs text-muted num">Odds · {Math.round((side ? m.pYes : 1 - m.pYes) * 100)}% chance</div>}
                 <div className="text-[11px] text-muted num">{mode === "buy" ? `Avg. price ${cents(avg)} · ${q.shares.toFixed(2)} shares` : `at ${cents(side ? m.pYes : 1 - m.pYes)}, before price impact`}</div>
               </div>
-              <div className="num text-3xl font-bold text-up">{usd(mode === "buy" ? q.shares : sellEst, 2)}</div>
+              <div className="num text-3xl font-medium text-up">{usd(mode === "buy" ? q.shares : sellEst, 2)}</div>
             </div>
             {!s ? <p className="text-center text-xs text-muted">Connect a wallet to trade.</p> :
-              <button className="w-full rounded-2xl py-4 text-base font-bold text-[#2b2118] disabled:opacity-50" style={{ background: "linear-gradient(120deg,#e0b45c 0%,#d6a27c 60%,#e8aab6 100%)" }} disabled={busy || (mode === "buy" ? amt < 0.1 : sellShares <= 0)}
+              <button className="w-full rounded-2xl py-4 text-base font-bold text-[var(--dark)] disabled:opacity-50" style={{ background: "var(--brass)" }} disabled={busy || (mode === "buy" ? amt < 0.1 : sellShares <= 0)}
                 onClick={() => (mode === "buy" ? buy(side) : sell(side))}>
                 {busy ? "Confirm in wallet…" : mode === "buy" ? `Buy ${side ? "Yes" : "No"}` : sellShares <= 0 ? `No ${side ? "YES" : "NO"} shares` : `Sell ${side ? "Yes" : "No"}`}
               </button>}

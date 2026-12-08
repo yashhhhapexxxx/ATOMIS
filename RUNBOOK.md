@@ -34,6 +34,15 @@ cd ~/LARP/indexer && python3 -m indexer.compute --refresh    # download → 210 
 cd ~/LARP/keepers && npx tsx src/publish.ts                  # only tiles with a new Zillow month get a new round
 ```
 
+## Run the autopilot
+One command keeps everything moving with nobody at the keyboard: the keepers (funding, liquidations, print markets, resolve/void, parlays, payouts) restarted on crash, plus a data watcher that re-runs the indexer, publishes new prints through the council and re-syncs the app.
+```bash
+cd keepers && npm run autopilot                                              # localnet: keepers + data watcher
+npm run autopilot -- --demo MIAMI-HOME --from 2008-01 --steps 24 --every 90  # live demo for the video
+npm run autopilot -- --env ../app/.env.local                                 # devnet via Helius
+```
+Zillow's monthly data lands on the 16th (see zillow.com/research/calendar). If the machine was off or asleep, just start the autopilot again: it checks for data at once and the keepers resolve and pay anything already due.
+
 ## Demo (Austin 2022 crash replay, safe to rehearse and re-run)
 ```bash
 cd ~/LARP/keepers

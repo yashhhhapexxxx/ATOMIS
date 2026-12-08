@@ -1,4 +1,5 @@
 "use client";
+import { Check } from "@phosphor-icons/react";
 import { SRC_LABEL } from "./ui";
 import { usd, type LiveFeed, type Tile } from "@/lib/data";
 
@@ -22,7 +23,7 @@ export default function OraclePanel({ t, feed }: { t: Tile; feed?: LiveFeed }) {
               const dv = (v / o.consensus - 1) * 100;
               return (
                 <tr key={i} className="border-t border-line">
-                  <td className="py-1.5">#{i + 1} {SRC_LABEL[src] ?? src}
+                  <td className="py-2">#{i + 1} {SRC_LABEL[src] ?? src}
                     <div className="text-[11px] text-muted">{tr ? `${tr.period} YoY ${tr.yoy_pct}% → monthly rate` : `level as of ${t.as_of}`} · sha256 {o.shas[i].slice(0, 10)}…</div></td>
                   <td className="text-right">{usd(v / 1e6)}</td>
                   <td className={`text-right ${Math.abs(dv) < 0.01 ? "text-gold" : "text-muted"}`}>{Math.abs(dv) < 0.01 ? "median" : `${dv > 0 ? "+" : ""}${dv.toFixed(2)}%`}</td>
@@ -39,11 +40,10 @@ export default function OraclePanel({ t, feed }: { t: Tile; feed?: LiveFeed }) {
       <div className="grid grid-cols-2 gap-2 text-sm num">
         <div className="bg-bg rounded-lg p-2"><div className="text-[11px] text-muted">Indexer median</div>{usd(median)}</div>
         <div className="bg-bg rounded-lg p-2"><div className="text-[11px] text-muted">On chain now</div>{feed ? usd(feed.value) : "–"}
-          {feed && Math.round(feed.value * 1e6) === Math.round(median * 1e6) && <span className="text-up text-xs"> ✓ match</span>}</div>
+          {feed && Math.round(feed.value * 1e6) === Math.round(median * 1e6) && <span className="text-up text-xs"> <Check size={12} className="inline-block align-[-2px]" aria-hidden /> match</span>}</div>
       </div>
       <p className="text-[11px] text-muted">
-        5 council members, 3 needed. Each commits a hash, then reveals; commits close at the first reveal (no copying). A move over 5% pauses
-        the feed until reviewed. Zillow is the main source; Realtor.com (asking prices) and FHFA (quarterly) are independent cross-checks.
+        3 of 5 council members must agree. Moves over 5% pause the feed.
       </p>
     </div>
   );

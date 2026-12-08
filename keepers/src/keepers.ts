@@ -9,9 +9,11 @@
 //                  unused seed USDC (sweep), void markets whose print can never arrive
 //   5. parlays   — settle parlays whose legs are all resolved (pays winners, frees pool reserve, closes the account)
 //   6. arbitrage — HOUSE vs RENT bundle gap over ARB_THRESHOLD_BPS: dry-run log by default, trades only with ARB_EXECUTE=1
+//   7. payouts   — after resolution, redeem_for every holder: winners are paid to their wallet with no click
 import { getAssociatedTokenAddressSync, getOrCreateAssociatedTokenAccount, TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { Transaction, TransactionInstruction } from "@solana/web3.js";
 import {
-  admin, BN, connection, cu, ensureInsurance, loadTiles, log, oracle, pda, perps, predict, PERP_TILES, PublicKey, shield,
+  admin, BN, connection, cu, ensureInsurance, loadTiles, log, oracle, pda, perps, predict, PERP_TILES, provider, PublicKey, shield,
   readState, sleep, SHIELD_PROGRAM_ID, SystemProgram, withFailover,
 } from "./common";
 import { arbitrage } from "./arbitrage";
@@ -24,9 +26,9 @@ const VOID_GRACE = 45 * 86400; // = blocks_predict::VOID_GRACE_SECS
 // + l 8 + d 8 + yes_out 8 + no_out 8 + volume 8 = 212 → fetch only unresolved markets ("1" = base58 of 0x00)
 const UNRESOLVED = [{ memcmp: { offset: 212, bytes: "1" } }];
 // P5: trading must close before the next print is public. Zillow publishes monthly; the release day is
-// configurable (ZILLOW_RELEASE_DAY, default 14 is an ASSUMPTION: confirm on zillow.com/research/data) and
+// configurable (ZILLOW_RELEASE_DAY, default 16: monthly data update per zillow.com/research/calendar) and
 // trading closes RELEASE_BUFFER_DAYS before it. Markets whose window has already closed are not created.
-const RELEASE_DAY = Number(process.env.ZILLOW_RELEASE_DAY ?? 14);
+const RELEASE_DAY = Number(process.env.ZILLOW_RELEASE_DAY ?? 16); // zillow.com/research/calendar: monthly update on the 16th
 const RELEASE_BUFFER_DAYS = Number(process.env.RELEASE_BUFFER_DAYS ?? 2);
 /** Trading close for the next print: RELEASE_DAY − buffer of the next month strictly after `nowSecs`. */
 export function nextCloseTs(nowSecs: number): number {
@@ -261,6 +263,34 @@ async function royalties() {
   }
 }
 
+/** Permissionless payouts: after resolution, redeem_for pays each holder's USDC to their own wallet. Up to 5 ix per tx. */
+async function payouts() {
+  const resolved: any[] = await predict.account.pmMarket.all([{ memcmp: { offset: 212, bytes: "2" } }]); // resolved == true
+  for (const { publicKey: market, account: m } of resolved) {
+    const holders: any[] = await predict.account.userShares.all([{ memcmp: { offset: 40, bytes: market.toBase58() } }]);
+    const ixs: TransactionInstruction[] = [];
+    const flush = async () => {
+      if (ixs.length === 0) return;
+      const batch = ixs.splice(0);
+      try {
+        await withFailover("payout", () => provider.sendAndConfirm(new Transaction().add(cu(), ...batch)));
+        log(`paid ${batch.length} holder(s) in market ${market.toBase58().slice(0, 6)}`);
+      } catch (e: any) { log(`payout skip: ${e.message?.slice(0, 80)}`); }
+    };
+    for (const { account: s } of holders) {
+      const owner: PublicKey = s.owner;
+      const ownerUsdc = getAssociatedTokenAddressSync(m.usdcMint, owner);
+      // never create the holder's token account at their expense: skip and log instead
+      if (!(await connection().getAccountInfo(ownerUsdc))) { log(`payout skip ${owner.toBase58().slice(0, 6)}: no USDC account`); continue; }
+      ixs.push(await predict.methods.redeemFor().accountsPartial({
+        owner, market, vault: m.vault, shares: pda.shares(market, owner), ownerUsdc, tokenProgram: TOKEN_PROGRAM_ID,
+      }).instruction());
+      if (ixs.length === 5) await flush();
+    }
+    await flush();
+  }
+}
+
 async function main() {
   const state = readState();
   if (!state.usdcMint) throw new Error("run bootstrap first");
@@ -277,6 +307,7 @@ async function main() {
       ["liquidations", () => liquidations(keeperUsdc)],
       ["leverage", () => (syncLeverage ? leverageCaps() : Promise.resolve())],
       ["markets", () => markets(now, usdc)],
+      ["payouts", () => payouts()],
       ["parlays", () => parlays()],
       ["royalties", () => royalties()],
       ["arbitrage", () => arbitrage()],

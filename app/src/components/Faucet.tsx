@@ -21,7 +21,7 @@ export default function Faucet() {
         qc.invalidateQueries({ queryKey: ["wallet"] });
         setTimeout(() => setState("idle"), 4000);
       }}>
-      {state === "busy" ? "Sending…" : state === "ok" ? "✓ +1,000 USDC" : state === "err" ? "Faucet error" : "Faucet"}
+      {state === "busy" ? "Sending…" : state === "ok" ? "+1,000 USDC sent" : state === "err" ? "Faucet error" : "Faucet"}
     </button>
   );
 }

@@ -5,7 +5,7 @@ import { useRef } from "react";
 
 const WORD = "ATOMIS";
 const FONT = "Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif";
-const GOLD = "linear-gradient(180deg, #8a6430 0%, #c9973f 45%, #f3e2bd 100%)";
+const GOLD = "linear-gradient(180deg, var(--brass-text) 0%, var(--brass) 45%, var(--brass-tint) 100%)";
 
 export default function Wordmark() {
   const ref = useRef<HTMLDivElement>(null);
@@ -17,11 +17,11 @@ export default function Wordmark() {
     <section
       ref={ref}
       aria-label="Atomis Markets"
-      className="relative w-full overflow-hidden bg-[#f7f7f7] select-none"
+      className="relative w-full overflow-hidden bg-[var(--surface-sunk)] select-none"
     >
       <div
         aria-hidden="true"
-        className="relative flex justify-center whitespace-nowrap uppercase"
+        className="relative flex justify-center whitespace-nowrap"
         style={{
           fontFamily: FONT,
           fontSize: "clamp(80px, 24vw, 420px)",

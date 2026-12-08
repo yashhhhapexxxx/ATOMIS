@@ -27,7 +27,7 @@ console.log(`synced IDLs, ${fs.readdirSync(hist).length} histories, config usdcM
 {
   const tiles = JSON.parse(fs.readFileSync(path.join(root, "indexer/out/tiles.json"), "utf8")).tiles;
   const homes = tiles.filter((t) => t.kind === "home" && t.oracle);
-  const USDC_RATE_BPS = 400;
+  const USDC_RATE_BPS = 380; // same cash rate as the keepers (cashRateBps: 12-month avg 3-month T-bill)
   const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
   const name = (t) => t.name.replace(/ homes$/, "");
 

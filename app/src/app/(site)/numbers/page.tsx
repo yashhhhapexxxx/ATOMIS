@@ -1,8 +1,12 @@
 "use client";
+// Research. Bento layout (reference: Attio's grid): every tile opens with a bold title and a grey line,
+// then one visual. Same figures and copy as before, only arranged and drawn.
+import { ArrowUpRight } from "@phosphor-icons/react";
 import Link from "next/link";
+import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { bps, pct, usd } from "@/lib/data";
-import { Stat } from "@/components/ui";
 
 interface Row { id: string; name: string; yoy_pct: number; yield_bps: number; level: number; carry_pct: number }
 interface Stats {
@@ -23,121 +27,186 @@ const LESSONS = [
   { who: "CME housing futures, HedgeStreet, London FOX", what: "Died for lack of a natural short side.", fix: "Owner Shield: homeowners are the natural shorts, hedge in one click", src: "" },
 ];
 
+const EASE = [0.32, 0.72, 0, 1] as const;
+
+function Tile({ span, title, desc, children, i = 0 }: { span: string; title: string; desc?: React.ReactNode; children: React.ReactNode; i?: number }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.article className={`rs-tile ${span}`} initial={reduce ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8, ease: EASE, delay: (i % 3) * 0.08 }}>
+      <p className="rs-t"><b>{title}</b>{desc && <> {desc}</>}</p>
+      <div className="rs-viz">{children}</div>
+    </motion.article>
+  );
+}
+
+// grows from zero when scrolled into view
+function Grow({ dir, v, className, style }: { dir: "x" | "y"; v: number; className?: string; style?: React.CSSProperties }) {
+  const reduce = useReducedMotion();
+  const k = dir === "x" ? "scaleX" : "scaleY";
+  return <motion.i className={className} style={{ ...style, transformOrigin: dir === "x" ? "left" : "bottom" }}
+    initial={reduce ? false : { [k]: 0 }} whileInView={{ [k]: Math.max(0.02, v) }} viewport={{ once: true }} transition={{ duration: 1, ease: EASE }} />;
+}
+
 export default function Numbers() {
   const q = useQuery({ queryKey: ["stats"], queryFn: async () => (await (await fetch("/data/stats.json")).json()) as Stats, staleTime: Infinity });
+  const [hb, setHb] = useState<number | null>(null);
+  const [tab, setTab] = useState(0);
+  const [dd, setDd] = useState(0);
   const s = q.data;
   if (!s) return <p className="text-muted">Loading…</p>;
   const maxB = Math.max(...s.yield_buckets.map((b) => b.n));
   const o = s.oracle;
+  const KPI = [
+    { label: "Housing perps", value: String(s.perps), sub: `${s.metros} metros + US index` },
+    { label: "Median rent yield", value: bps(s.median_yield_bps), sub: `${bps(s.min_yield_bps)} to ${bps(s.max_yield_bps)}`, tone: "brass" },
+    { label: "Positive carry", value: `${s.positive_carry}/${s.metros}`, sub: `yield above ${bps(s.usdc_rate_bps)} cash rate`, tone: "up" },
+    { label: "Rising YoY", value: `${s.rising}`, sub: `${s.falling} falling: shorts and hedgers matter`, tone: "up" },
+    { label: "3-source oracle", value: `${o.three_sources}/${o.cities}`, sub: "Zillow · Realtor.com · FHFA" },
+    { label: "Median overrode Zillow", value: `${o.median_not_zillow} cities`, sub: `max shift ${o.max_median_vs_zillow_pct}%` },
+    { label: "Crashed > 30% before", value: `${s.crashed_over_30pct} cities`, sub: "peak-to-trough, real history", tone: "down" },
+    { label: "Median worst drawdown", value: pct(s.drawdown_median_pct, 1), sub: "why owners need a hedge", tone: "down" },
+  ];
+  const LISTS = [
+    { title: "Highest rent yield", rows: s.top_yield, val: (r: Row) => bps(r.yield_bps), n: (r: Row) => r.yield_bps, tone: "brass" },
+    { title: "Fastest rising (YoY)", rows: s.top_risers, val: (r: Row) => pct(r.yoy_pct), n: (r: Row) => r.yoy_pct, tone: "up" },
+    { title: "Falling: where shorts and hedges pay", rows: s.top_fallers, val: (r: Row) => pct(r.yoy_pct), n: (r: Row) => -r.yoy_pct, tone: "down" },
+  ];
+  const L = LISTS[tab];
+  const lmax = Math.max(...L.rows.map(L.n));
+  const ddMax = Math.max(...s.drawdowns_worst.map((d) => -d.dd_pct));
+  const D = s.drawdowns_worst[dd];
+  const gapMax = Math.max(o.realtor_abs_dev_median_pct, o.fhfa_abs_dev_median_pct, o.max_median_vs_zillow_pct);
+  const a = s.austin;
+
   return (
-    <div className="space-y-8">
-      <header className="rise">
-        <h1 className="text-4xl font-extrabold tracking-tight">The numbers</h1>
-        <p className="text-muted mt-2 max-w-3xl">Every figure on this page is computed from public data files (Zillow, Realtor.com, FHFA, FRED), the same files whose
-          sha256 hashes the oracle puts on chain. Data as of {s.as_of}. {s.history_months_total.toLocaleString()} city-months of real history.</p>
+    <div className="rs">
+      <header className="pf-head">
+        <div>
+          <h1 className="pf-h1">The numbers</h1>
+          <p className="pf-sub rs-lede">Every figure on this page is computed from public data files (Zillow, Realtor.com, FHFA, FRED), the same files whose
+            sha256 hashes the oracle puts on chain. Data as of {s.as_of}. {s.history_months_total.toLocaleString()} city-months of real history.</p>
+        </div>
       </header>
 
-      <section className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
-        <Stat label="Housing perps" value={String(s.perps)} sub={`${s.metros} metros + US index`} />
-        <Stat label="Median rent yield" value={bps(s.median_yield_bps)} tone="gold" sub={`${bps(s.min_yield_bps)} to ${bps(s.max_yield_bps)}`} />
-        <Stat label="Positive carry" value={`${s.positive_carry}/${s.metros}`} tone="up" sub={`yield above ${bps(s.usdc_rate_bps)} cash rate`} />
-        <Stat label="Rising YoY" value={`${s.rising}`} tone="up" sub={`${s.falling} falling: shorts and hedgers matter`} />
-        <Stat label="3-source oracle" value={`${o.three_sources}/${o.cities}`} sub="Zillow · Realtor.com · FHFA" />
-        <Stat label="Median overrode Zillow" value={`${o.median_not_zillow} cities`} sub={`max shift ${o.max_median_vs_zillow_pct}%`} />
-        <Stat label="Crashed > 30% before" value={`${s.crashed_over_30pct} cities`} tone="down" sub="peak-to-trough, real history" />
-        <Stat label="Median worst drawdown" value={pct(s.drawdown_median_pct, 1)} tone="down" sub="why owners need a hedge" />
+      <section className="rs-kpis" aria-label="Key figures">
+        {KPI.map((k, i) => (
+          <motion.div key={k.label} className="rs-kpi" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE, delay: i * 0.04 }}>
+            <span className="rs-kpi-l">{k.label}</span>
+            <span className={`rs-kpi-v num ${k.tone ? `is-${k.tone}` : ""}`}>{k.value}</span>
+            <span className="rs-kpi-s">{k.sub}</span>
+          </motion.div>
+        ))}
       </section>
 
-      <section className="grid lg:grid-cols-2 gap-5">
-        <div className="card p-4">
-          <h2 className="font-bold mb-1">What longs earn: rent yield across {s.metros} cities</h2>
-          <p className="text-xs text-muted mb-3">Gross yield = Zillow rent × 12 ÷ Zillow home value. Net carry to longs = yield − {bps(s.usdc_rate_bps)} USDC rate.</p>
-          <div className="space-y-1.5">
-            {s.yield_buckets.map((b) => (
-              <div key={b.label} className="flex items-center gap-2 text-sm num">
-                <span className="w-16 text-muted">{b.label}</span>
-                <div className="flex-1 bg-bg rounded h-5 overflow-hidden"><div className="h-full bg-gold/80" style={{ width: `${(b.n / maxB) * 100}%` }} /></div>
-                <span className="w-8 text-right">{b.n}</span>
+      <div className="rs-grid">
+        <Tile span="rs-5" title={`What longs earn: rent yield across ${s.metros} cities.`}
+          desc={<>Gross yield = Zillow rent × 12 ÷ Zillow home value. Net carry to longs = yield − {bps(s.usdc_rate_bps)} USDC rate.</>}>
+          <div className="rs-cols" onPointerLeave={() => setHb(null)}>
+            {s.yield_buckets.map((b, i) => (
+              <div key={b.label} className={`rs-col ${hb === i ? "is-on" : ""} ${hb != null && hb !== i ? "is-dim" : ""}`} onPointerEnter={() => setHb(i)}>
+                <span className="rs-col-n num">{b.n}</span>
+                <div className="rs-col-bar"><Grow dir="y" v={b.n / maxB} /></div>
+                <span className="rs-col-l num">{b.label}</span>
               </div>
             ))}
           </div>
-        </div>
-        <div className="card p-4">
-          <h2 className="font-bold mb-1">Does the oracle agree with itself?</h2>
-          <p className="text-xs text-muted mb-3">Each council member reveals the value implied by one source; the chain stores the median.</p>
-          <dl className="grid grid-cols-2 gap-y-2 text-sm num">
-            <dt className="text-muted">Cities with all 3 sources</dt><dd className="text-right">{o.three_sources} / {o.cities}</dd>
-            <dt className="text-muted">Realtor.com vs Zillow (median gap)</dt><dd className="text-right">{o.realtor_abs_dev_median_pct}%</dd>
-            <dt className="text-muted">FHFA vs Zillow (median gap)</dt><dd className="text-right">{o.fhfa_abs_dev_median_pct}%</dd>
-            <dt className="text-muted">Largest median vs Zillow shift</dt><dd className="text-right">{o.max_median_vs_zillow_pct}%</dd>
-            <dt className="text-muted">Cities where Zillow was the outlier</dt><dd className="text-right">{o.median_not_zillow}</dd>
-            <dt className="text-muted">Median YoY: Realtor.com asking / FHFA</dt><dd className="text-right">{pct(o.realtor_yoy_median_pct)} / {pct(o.fhfa_yoy_median_pct)}</dd>
-          </dl>
-          <p className="text-[11px] text-muted mt-3">Asking prices (Realtor.com) are falling while transaction prices (FHFA) still rise: exactly the disagreement a single-source oracle would hide.</p>
-        </div>
-      </section>
+        </Tile>
 
-      {s.austin && (
-        <section className="card p-5">
-          <h2 className="font-bold">The demo scenario is real: Austin, {s.austin.from.slice(0, 7)} → {s.austin.to.slice(0, 7)}</h2>
-          <div className="grid sm:grid-cols-4 gap-3 mt-3">
-            <Stat label="Austin home index" value={pct(s.austin.change_pct)} tone="down" sub={`${usd(s.austin.from_v)} → ${usd(s.austin.to_v)}`} />
-            <Stat label="Typical owner lost" value={usd(s.austin.homeowner_loss_on_home)} tone="down" sub="on the home's value" />
-            <Stat label="Owner Shield 1× short" value={pct(s.austin.short1x_hedge_gain_pct)} tone="up" sub="offsets the loss, no sale needed" />
-            <Stat label="Unhedged 5× long" value={pct(s.austin.long5x_return_pct, 1)} tone="down" sub="Atomis liquidates in 25% steps" />
+        <Tile span="rs-7" i={1} title="Does the oracle agree with itself?" desc="Each council member reveals the value implied by one source; the chain stores the median.">
+          <div className="rs-oracle">
+            <div className="rs-big">
+              <div><span className="num">{o.three_sources} / {o.cities}</span><small>Cities with all 3 sources</small></div>
+              <div><span className="num">{o.median_not_zillow}</span><small>Cities where Zillow was the outlier</small></div>
+            </div>
+            <ul className="rs-gaps">
+              {[
+                ["Realtor.com vs Zillow (median gap)", o.realtor_abs_dev_median_pct],
+                ["FHFA vs Zillow (median gap)", o.fhfa_abs_dev_median_pct],
+                ["Largest median vs Zillow shift", o.max_median_vs_zillow_pct],
+              ].map(([k, v]) => (
+                <li key={k as string}><span>{k}</span><b className="num">{v}%</b>
+                  <div className="rs-track"><Grow dir="x" v={(v as number) / gapMax} /></div></li>
+              ))}
+              <li className="rs-yoy"><span>Median YoY: Realtor.com asking / FHFA</span><b className="num">{pct(o.realtor_yoy_median_pct)} / {pct(o.fhfa_yoy_median_pct)}</b></li>
+            </ul>
+            <p className="rs-note">Asking prices (Realtor.com) are falling while transaction prices (FHFA) still rise: exactly the disagreement a single-source oracle would hide.</p>
           </div>
-          <p className="text-sm text-muted mt-3">Replay it on chain: <code className="num">npx tsx src/publish.ts --replay AUSTIN-HOME --from 2022-06</code>. REPLAY markets are labelled and separate from live ones.</p>
-        </section>
-      )}
+        </Tile>
 
-      <section className="grid lg:grid-cols-3 gap-5">
-        <Table title="Highest rent yield" rows={s.top_yield} col={(r) => <span className="text-gold">{bps(r.yield_bps)}</span>} />
-        <Table title="Fastest rising (YoY)" rows={s.top_risers} col={(r) => <span className="text-up">{pct(r.yoy_pct)}</span>} />
-        <Table title="Falling: where shorts and hedges pay" rows={s.top_fallers} col={(r) => <span className="text-down">{pct(r.yoy_pct)}</span>} />
-      </section>
+        {a && (
+          <Tile span="rs-7" title={`The demo scenario is real: Austin, ${a.from.slice(0, 7)} → ${a.to.slice(0, 7)}.`}
+            desc={<>REPLAY markets are labelled and separate from live ones.</>}>
+            <div className="rs-austin">
+              {[
+                { label: "Austin home index", v: a.change_pct, sub: `${usd(a.from_v)} → ${usd(a.to_v)}` },
+                { label: "Typical owner lost", v: null, money: a.homeowner_loss_on_home, sub: "on the home's value" },
+                { label: "Owner Shield 1× short", v: a.short1x_hedge_gain_pct, sub: "offsets the loss, no sale needed" },
+                { label: "Unhedged 5× long", v: a.long5x_return_pct, sub: "Atomis liquidates in 25% steps" },
+              ].map((r) => (
+                <div key={r.label} className="rs-arow">
+                  <span className="rs-arow-l">{r.label}<small>{r.sub}</small></span>
+                  <div className="rs-dv">
+                    <i className="rs-zero" />
+                    {r.v != null && <Grow dir="x" v={Math.abs(r.v) / 70} className={r.v < 0 ? "is-neg" : "is-pos"} />}
+                  </div>
+                  <b className={`num ${r.v == null || r.v < 0 ? "is-down" : "is-up"}`}>{r.v != null ? pct(r.v, 1) : usd(r.money!)}</b>
+                </div>
+              ))}
+              <p className="rs-note">Replay it on chain: <code className="num">npx tsx src/publish.ts --replay AUSTIN-HOME --from 2022-06</code></p>
+            </div>
+          </Tile>
+        )}
 
-      <section className="card p-4">
-        <h2 className="font-bold mb-2">Housing does crash: worst peak-to-trough falls in our 200 cities</h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm num">
-            <thead className="text-xs text-muted"><tr className="[&>th]:text-left [&>th]:font-normal [&>th]:py-1"><th>City</th><th>Peak</th><th>Trough</th><th>Fall</th></tr></thead>
-            <tbody>{s.drawdowns_worst.map((d) => (
-              <tr key={d.id} className="border-t border-line [&>td]:py-1.5">
-                <td><Link className="hover:text-accent" href={`/markets?m=${encodeURIComponent(d.id)}`}>{d.name}</Link></td>
-                <td>{d.peak.slice(0, 7)} · {usd(d.peak_v)}</td><td>{d.trough.slice(0, 7)} · {usd(d.trough_v)}</td>
-                <td className="text-down">{pct(d.dd_pct, 1)}</td>
-              </tr>))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+        <Tile span="rs-5" i={1} title={`Housing does crash: worst peak-to-trough falls in our ${s.metros} cities.`}>
+          <div className="rs-dd">
+            <div className="rs-dd-head">
+              <Link href={`/markets?m=${encodeURIComponent(D.id)}`} className="rs-dd-name">{D.name}</Link>
+              <span className="num is-down rs-dd-v">{pct(D.dd_pct, 1)}</span>
+              <span className="rs-dd-s num">{D.peak.slice(0, 7)} · {usd(D.peak_v)} → {D.trough.slice(0, 7)} · {usd(D.trough_v)}</span>
+            </div>
+            <div className="rs-dd-bars" role="list">
+              {s.drawdowns_worst.map((d, i) => (
+                <button key={d.id} type="button" role="listitem" aria-label={`${d.name} ${pct(d.dd_pct, 1)}`}
+                  className={`rs-dd-bar ${dd === i ? "is-on" : ""}`} onPointerEnter={() => setDd(i)} onFocus={() => setDd(i)} onClick={() => setDd(i)}>
+                  <Grow dir="y" v={-d.dd_pct / ddMax} />
+                </button>
+              ))}
+            </div>
+          </div>
+        </Tile>
 
-      <section className="card p-4">
-        <h2 className="font-bold mb-2">What went wrong before, and what Atomis does instead</h2>
-        <table className="w-full text-sm">
-          <tbody>{LESSONS.map((l) => (
-            <tr key={l.who + l.what} className="border-t border-line align-top [&>td]:py-2 [&>td]:pr-3">
-              <td className="font-semibold w-56">{l.who}</td>
-              <td className="text-muted">{l.what} {l.src && <a href={l.src} target="_blank" rel="noreferrer" className="text-accent text-xs">source ↗</a>}</td>
-              <td className="text-up">{l.fix}</td>
-            </tr>))}
-          </tbody>
-        </table>
-      </section>
-    </div>
-  );
-}
+        <Tile span="rs-12" title={L.title + "."}>
+          <div className="pf-tabs rs-tabs" role="tablist">
+            {LISTS.map((l, i) => (
+              <button key={l.title} role="tab" aria-selected={tab === i} className={tab === i ? "is-on" : ""} onClick={() => setTab(i)}>{l.title}</button>
+            ))}
+          </div>
+          <ol className="rs-rank">
+            {L.rows.map((r, i) => (
+              <motion.li key={`${tab}-${r.id}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE, delay: i * 0.025 }}>
+                <span className="rs-rank-i num">{i + 1}</span>
+                <Link href={`/markets?m=${encodeURIComponent(r.id)}`} className="rs-rank-n">{r.name}</Link>
+                <span className="rs-rank-lv num">{usd(r.level)}</span>
+                <div className="rs-track"><i className={`is-${L.tone}`} style={{ transform: `scaleX(${Math.max(0.02, L.n(r) / lmax)})` }} /></div>
+                <b className={`num is-${L.tone}`}>{L.val(r)}</b>
+              </motion.li>
+            ))}
+          </ol>
+        </Tile>
 
-function Table({ title, rows, col }: { title: string; rows: Row[]; col: (r: Row) => React.ReactNode }) {
-  return (
-    <div className="card p-4">
-      <h3 className="font-bold mb-2">{title}</h3>
-      <table className="w-full text-sm num"><tbody>{rows.map((r) => (
-        <tr key={r.id} className="border-t border-line [&>td]:py-1.5">
-          <td><Link className="hover:text-accent" href={`/markets?m=${encodeURIComponent(r.id)}`}>{r.name}</Link></td>
-          <td className="text-right text-muted">{usd(r.level)}</td>
-          <td className="text-right">{col(r)}</td>
-        </tr>))}</tbody></table>
+        <Tile span="rs-12" title="What went wrong before, and what Atomis does instead.">
+          <div className="rs-lessons">
+            {LESSONS.map((l) => (
+              <div key={l.who + l.what} className="rs-lesson">
+                <b>{l.who}</b>
+                <p>{l.what} {l.src && <a href={l.src} target="_blank" rel="noreferrer" className="rs-src">source <ArrowUpRight size={12} className="inline-block align-[-2px]" aria-hidden /></a>}</p>
+                <p className="rs-fix">{l.fix}</p>
+              </div>
+            ))}
+          </div>
+        </Tile>
+      </div>
     </div>
   );
 }

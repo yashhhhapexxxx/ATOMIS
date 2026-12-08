@@ -8,7 +8,7 @@ export default function StatTile({ label, value, prefix = "", suffix = "", decim
 }) {
   return (
     <SpotlightCard theme="light" spotlightColor="rgba(224,180,92,0.28)" className="rounded-[20px] p-5">
-      <div className="text-[11px] font-semibold uppercase tracking-[1.4px] text-muted">{label}</div>
+      <div className="text-[11px] font-semibold tracking-[1.4px] text-muted">{label}</div>
       <div className="num mt-2 text-3xl font-light tracking-[-0.03em]">
         {value == null ? "–" : <CountUp to={value} prefix={prefix} suffix={suffix} decimals={decimals} separator="," format={compact ? "compact" : "standard"} duration={1.4} />}
       </div>

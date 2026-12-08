@@ -1,5 +1,5 @@
 {
-  "generated_at": 1796675755957,
+  "generated_at": 1796733182480,
   "as_of": "2026-10-31",
   "perps": 201,
   "metros": 200,
@@ -8,8 +8,8 @@
   "median_yield_bps": 587,
   "min_yield_bps": 299,
   "max_yield_bps": 973,
-  "positive_carry": 188,
-  "usdc_rate_bps": 400,
+  "positive_carry": 192,
+  "usdc_rate_bps": 380,
   "yield_buckets": [
     {
       "label": "0–4%",
@@ -43,7 +43,7 @@
       "yoy_pct": 6.91,
       "yield_bps": 973,
       "level": 201523.386482,
-      "carry_pct": 5.73
+      "carry_pct": 5.93
     },
     {
       "id": "CHARLESWV-HOME",
@@ -51,7 +51,7 @@
       "yoy_pct": 0.86,
       "yield_bps": 923,
       "level": 149643.26469,
-      "carry_pct": 5.23
+      "carry_pct": 5.43
     },
     {
       "id": "BROWNSVTX-HOME",
@@ -59,7 +59,7 @@
       "yoy_pct": 1.05,
       "yield_bps": 884,
       "level": 202253.177966,
-      "carry_pct": 4.84
+      "carry_pct": 5.04
     },
     {
       "id": "TUSCALOAL-HOME",
@@ -67,7 +67,7 @@
       "yoy_pct": 0.71,
       "yield_bps": 872,
       "level": 237036.201522,
-      "carry_pct": 4.72
+      "carry_pct": 4.92
     },
     {
       "id": "BEAUMONTX-HOME",
@@ -75,7 +75,7 @@
       "yoy_pct": 3.95,
       "yield_bps": 839,
       "level": 185212.386548,
-      "carry_pct": 4.39
+      "carry_pct": 4.59
     },
     {
       "id": "JACKSONMS-HOME",
@@ -83,7 +83,7 @@
       "yoy_pct": 2.41,
       "yield_bps": 828,
       "level": 208951.794385,
-      "carry_pct": 4.28
+      "carry_pct": 4.48
     },
     {
       "id": "SHREVEPLA-HOME",
@@ -91,7 +91,7 @@
       "yoy_pct": 3.96,
       "yield_bps": 817,
       "level": 181544.024751,
-      "carry_pct": 4.17
+      "carry_pct": 4.37
     },
     {
       "id": "LAFAYETLA-HOME",
@@ -99,7 +99,7 @@
       "yoy_pct": 2.51,
       "yield_bps": 812,
       "level": 201279.688425,
-      "carry_pct": 4.12
+      "carry_pct": 4.32
     },
     {
       "id": "CORPUSCTX-HOME",
@@ -107,7 +107,7 @@
       "yoy_pct": 0.64,
       "yield_bps": 798,
       "level": 218023.009184,
-      "carry_pct": 3.98
+      "carry_pct": 4.18
     },
     {
       "id": "MOBILEAL-HOME",
@@ -115,7 +115,7 @@
       "yoy_pct": 0.41,
       "yield_bps": 793,
       "level": 192505.995174,
-      "carry_pct": 3.93
+      "carry_pct": 4.13
     }
   ],
   "top_risers": [
@@ -125,7 +125,7 @@
       "yoy_pct": 8.17,
       "yield_bps": 745,
       "level": 222116.141377,
-      "carry_pct": 3.45
+      "carry_pct": 3.65
     },
     {
       "id": "NORWICHCT-HOME",
@@ -133,7 +133,7 @@
       "yoy_pct": 7.15,
       "yield_bps": 586,
       "level": 428104.18764,
-      "carry_pct": 1.86
+      "carry_pct": 2.06
     },
     {
       "id": "BINGHAMNY-HOME",
@@ -141,7 +141,7 @@
       "yoy_pct": 6.91,
       "yield_bps": 973,
       "level": 201523.386482,
-      "carry_pct": 5.73
+      "carry_pct": 5.93
     },
     {
       "id": "SYRACUSNY-HOME",
@@ -149,7 +149,7 @@
       "yoy_pct": 6.48,
       "yield_bps": 727,
       "level": 266567.765853,
-      "carry_pct": 3.27
+      "carry_pct": 3.47
     },
     {
       "id": "PEORIAIL-HOME",
@@ -157,7 +157,7 @@
       "yoy_pct": 6.14,
       "yield_bps": 793,
       "level": 171129.278024,
-      "carry_pct": 3.93
+      "carry_pct": 4.13
     },
     {
       "id": "SOUTHBEIN-HOME",
@@ -165,7 +165,7 @@
       "yoy_pct": 6.11,
       "yield_bps": 633,
       "level": 236232.812871,
-      "carry_pct": 2.33
+      "carry_pct": 2.53
     },
     {
       "id": "BRIDGEPCT-HOME",
@@ -173,7 +173,7 @@
       "yoy_pct": 6.05,
       "yield_bps": 491,
       "level": 684787.254424,
-      "carry_pct": 0.91
+      "carry_pct": 1.11
     },
     {
       "id": "ANCHORAAK-HOME",
@@ -181,7 +181,7 @@
       "yoy_pct": 5.08,
       "yield_bps": 532,
       "level": 421714.705748,
-      "carry_pct": 1.32
+      "carry_pct": 1.52
     },
     {
       "id": "HARTFORCT-HOME",
@@ -189,7 +189,7 @@
       "yoy_pct": 5.07,
       "yield_bps": 591,
       "level": 397327.078747,
-      "carry_pct": 1.91
+      "carry_pct": 2.11
     },
     {
       "id": "CHICAGOIL-HOME",
@@ -197,7 +197,7 @@
       "yoy_pct": 5.06,
       "yield_bps": 716,
       "level": 355724.181788,
-      "carry_pct": 3.16
+      "carry_pct": 3.36
     }
   ],
   "top_fallers": [
@@ -207,7 +207,7 @@
       "yoy_pct": -4.09,
       "yield_bps": 465,
       "level": 408203.090804,
-      "carry_pct": 0.65
+      "carry_pct": 0.85
     },
     {
       "id": "ASHEVILNC-HOME",
@@ -215,7 +215,7 @@
       "yoy_pct": -3.35,
       "yield_bps": 498,
       "level": 412492.350224,
-      "carry_pct": 0.98
+      "carry_pct": 1.18
     },
     {
       "id": "SAVANNAGA-HOME",
@@ -223,7 +223,7 @@
       "yoy_pct": -2.96,
       "yield_bps": 620,
       "level": 338442.388665,
-      "carry_pct": 2.2
+      "carry_pct": 2.4
     },
     {
       "id": "DURHAMNC-HOME",
@@ -231,7 +231,7 @@
       "yoy_pct": -2.91,
       "yield_bps": 503,
       "level": 398212.739233,
-      "carry_pct": 1.03
+      "carry_pct": 1.23
     },
     {
       "id": "CAPECORFL-HOME",
@@ -239,7 +239,7 @@
       "yoy_pct": -2.77,
       "yield_bps": 641,
       "level": 335340.135964,
-      "carry_pct": 2.41
+      "carry_pct": 2.61
     },
     {
       "id": "LASVEGANV-HOME",
@@ -247,7 +247,7 @@
       "yoy_pct": -2.5,
       "yield_bps": 493,
       "level": 419364.500568,
-      "carry_pct": 0.93
+      "carry_pct": 1.13
     },
     {
       "id": "SEATTLEWA-HOME",
@@ -255,7 +255,7 @@
       "yoy_pct": -2.15,
       "yield_bps": 375,
       "level": 712533.766977,
-      "carry_pct": -0.25
+      "carry_pct": -0.05
     },
     {
       "id": "GREELEYCO-HOME",
@@ -263,7 +263,7 @@
       "yoy_pct": -2.09,
       "yield_bps": 431,
       "level": 483621.397355,
-      "carry_pct": 0.31
+      "carry_pct": 0.51
     },
     {
       "id": "LAKELANFL-HOME",
@@ -271,7 +271,7 @@
       "yoy_pct": -2.05,
       "yield_bps": 731,
       "level": 293954.477834,
-      "carry_pct": 3.31
+      "carry_pct": 3.51
     },
     {
       "id": "OCALAFL-HOME",
@@ -279,7 +279,7 @@
       "yoy_pct": -2.03,
       "yield_bps": 709,
       "level": 267716.387179,
-      "carry_pct": 3.09
+      "carry_pct": 3.29
     }
   ],
   "drawdowns_worst": [

@@ -16,3 +16,4 @@ data/raw/*.gz
 papers/dl*/
 __pycache__/
 *.pyc
+demo-logs/

@@ -1,37 +1,39 @@
 "use client";
-// Shared layout kit for every app page (Zona-style format, Atomis palette: gold, white, a little pink).
+import { CaretRight, Check } from "@phosphor-icons/react";
+// Shared layout kit for every app page. Same look as the Portfolio dashboard: 24px cards with a hairline,
+// grey labels over large light numbers, dark pills for the active choice, brass only as an accent.
 // Order on a page: big stats row → listing table (left) + action card (right) → price ticker (fixed, bottom).
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { playHalftone } from "@/lib/halftone";
 import CountUp from "@/components/reactbits/CountUp";
 import MarketIcon from "@/components/MarketIcon";
 import { cityName, fmtLevel, pct, useChain, useTiles, type Tile } from "@/lib/data";
 
-export const GOLD = "#af8e5b";
-export const GOLD_DEEP = "#8a6a38";
-export const INK = "#2b2118";
-export const PINK = "#e8aab6";
-export const BLUSH = "#fcf1f1";
-export const CREAM = "#f8f1e7";
-export const GOLD_GRAD = "linear-gradient(135deg,#e0b45c 0%,#af8e5b 55%,#c99a6a 100%)";
-/** Primary call-to-action: gold into a soft rose. */
-export const CTA_GRAD = "linear-gradient(120deg,#e0b45c 0%,#d6a27c 60%,#e8aab6 100%)";
-export const DARK_GOLD = "linear-gradient(150deg,#2b2118 0%,#4a3826 60%,#6b5235 100%)";
+export const GOLD = "var(--brass)";
+export const GOLD_DEEP = "var(--brass-text)";
+export const INK = "var(--dark)";
+export const PINK = "var(--predict)";
+export const BLUSH = "var(--predict-tint)";
+export const CREAM = "var(--surface-sunk)";
+export const GOLD_GRAD = "var(--brass)";
+/** Primary call-to-action: solid brass with ink text. */
+export const CTA_GRAD = "var(--brass)";
+export const DARK_GOLD = "var(--dark)";
 
 /** Theme tokens for the app shell (overrides globals.css inside the (site) layout). */
-export const APP_THEME = {
-  "--bg": "#fdfaf6", "--panel": "#ffffff", "--panel-2": "#f8efe9", "--line": "#efe4da",
-  "--text": "#1f1a15", "--muted": "#857867", "--accent": "#a07a3c", "--gold": "#a07a3c",
-  background: "radial-gradient(1200px 500px at 85% -10%, #fbe3e6 0%, transparent 60%), radial-gradient(900px 420px at -10% 0%, #f6ead3 0%, transparent 55%), #fdfaf6",
-} as CSSProperties;
+export const APP_THEME = { background: "var(--bg)" } as CSSProperties;
 
 /** Page title row: eyebrow + headline. Kept short so the stats lead. */
-export function PageHead({ eyebrow, title, sub }: { eyebrow: string; title: ReactNode; sub?: string }) {
+export function PageHead({ eyebrow, title, sub, actions }: { eyebrow?: string; title: ReactNode; sub?: string; actions?: ReactNode }) {
   return (
-    <header className="rise">
-      <div className="text-[11px] font-semibold uppercase tracking-[1.4px]" style={{ color: GOLD_DEEP }}>{eyebrow}</div>
-      <h1 className="mt-1.5 text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.05]">{title}</h1>
-      {sub && <p className="mt-1.5 max-w-2xl text-sm text-muted">{sub}</p>}
+    <header className="pf-head rise">
+      <div>
+        {eyebrow && <div className="kit-eyebrow">{eyebrow}</div>}
+        <h1 className="pf-h1">{title}</h1>
+        {sub && <p className="pf-sub">{sub}</p>}
+      </div>
+      {actions && <div className="pf-actions">{actions}</div>}
     </header>
   );
 }
@@ -40,11 +42,11 @@ export interface BigStat { label: string; node?: ReactNode; value?: number | nul
 /** "Total Market $36.32K" row: label over a big number, no boxes. */
 export function BigStats({ items }: { items: BigStat[] }) {
   return (
-    <section className="flex flex-wrap gap-x-14 gap-y-4">
+    <section className="kit-stats">
       {items.map((s) => (
-        <div key={s.label}>
-          <div className="text-[15px] text-muted">{s.label}</div>
-          <div className={`num mt-0.5 text-[34px] font-bold tracking-[-0.02em] ${s.tone === "up" ? "text-up" : s.tone === "down" ? "text-down" : ""}`}>
+        <div key={s.label} className="pf-card pf-stat">
+          <div className="pf-label">{s.label}</div>
+          <div className={`num pf-stat-v ${s.tone === "up" ? "text-up" : s.tone === "down" ? "text-down" : ""}`}>
             {s.node != null ? s.node : s.value == null ? "–" : <CountUp to={s.value} prefix={s.prefix ?? ""} suffix={s.suffix ?? ""} decimals={s.decimals ?? 0} separator="," format={s.compact ? "compact" : "standard"} duration={1.2} />}
           </div>
         </div>
@@ -56,7 +58,7 @@ export function BigStats({ items }: { items: BigStat[] }) {
 /** Two-column body: listing on the left, sticky action card on the right. */
 export function SplitLayout({ list, side }: { list: ReactNode; side: ReactNode }) {
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
       <div className="min-w-0">{list}</div>
       <aside className="xl:sticky xl:top-24">{side}</aside>
     </div>
@@ -65,14 +67,14 @@ export function SplitLayout({ list, side }: { list: ReactNode; side: ReactNode }
 
 export interface Col { label: ReactNode; align?: "left" | "right"; className?: string }
 /** The listing shell: rounded white card, optional toolbar, header row, rows. */
-export function ListCard({ toolbar, cols, children, footer, minWidth = 860 }: { toolbar?: ReactNode; cols: Col[]; children: ReactNode; footer?: ReactNode; minWidth?: number }) {
+export function ListCard({ toolbar, cols, children, footer, minWidth = 860, maxHeight }: { toolbar?: ReactNode; cols: Col[]; children: ReactNode; footer?: ReactNode; minWidth?: number; maxHeight?: string }) {
   return (
-    <div className="overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_20px_60px_-30px_rgba(138,106,56,0.25)]">
-      {toolbar && <div className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">{toolbar}</div>}
-      <div className="overflow-x-auto">
+    <div className="pf-card overflow-hidden">
+      {toolbar && <div className="kit-toolbar">{toolbar}</div>}
+      <div className={`overflow-x-auto ${maxHeight ? "kit-scroll" : ""}`} style={maxHeight ? { maxHeight } : undefined} {...(maxHeight ? { "data-lenis-prevent": true } : {})}>
         <table className="w-full text-sm" style={{ minWidth }}>
-          <thead><tr className="border-b border-line text-[13px] text-muted">
-            {cols.map((c, i) => <th key={i} className={`px-5 py-4 font-medium ${c.align === "right" ? "text-right" : "text-left"} ${c.className ?? ""}`}>{c.label}</th>)}
+          <thead className={maxHeight ? "kit-sticky" : undefined}><tr className="border-b border-line text-[12px] text-[var(--text-3)]">
+            {cols.map((c, i) => <th key={i} className={`px-5 py-3 font-medium whitespace-nowrap ${c.align === "right" ? "text-right" : "text-left"} ${c.className ?? ""}`}>{c.label}</th>)}
           </tr></thead>
           <tbody>{children}</tbody>
         </table>
@@ -84,12 +86,12 @@ export function ListCard({ toolbar, cols, children, footer, minWidth = 860 }: { 
 
 /** Row classes: the selected row gets a blush fill and a gold edge. */
 export const rowCls = (active: boolean) =>
-  `cursor-pointer border-b border-line/70 last:border-0 transition-colors ${active ? "bg-[#fcf1f1] shadow-[inset_3px_0_0_#af8e5b]" : "hover:bg-[#fdf7f2]"}`;
+  `cursor-pointer border-b border-line last:border-0 transition-colors ${active ? "bg-[var(--surface-sunk)] shadow-[inset_2px_0_0_var(--text)]" : "hover:bg-[var(--surface-sunk)]"}`;
 
-/** The square button at the end of a row: ✓ when selected, › otherwise (links out when href is set). */
+/** The square button at the end of a row: a check when selected, a caret otherwise (links out when href is set). */
 export function RowArrow({ active, href, onClick, label = "Open" }: { active: boolean; href?: string; onClick?: () => void; label?: string }) {
-  const cls = `grid h-11 w-11 place-items-center rounded-xl border transition ${active ? "border-[#af8e5b] bg-[#f8f1e7] text-[#8a6a38]" : "border-line text-muted hover:border-[#af8e5b] hover:text-[#8a6a38]"}`;
-  const icon = active ? <span aria-hidden>✓</span> : <span aria-hidden className="text-lg leading-none">›</span>;
+  const cls = `grid h-9 w-9 place-items-center rounded-[10px] transition ${active ? "bg-[var(--text)] text-[var(--bg)]" : "text-muted shadow-[inset_0_0_0_1px_var(--line)] hover:bg-[var(--surface-sunk)] hover:text-[var(--text)]"}`;
+  const icon = active ? <Check size={16} weight="bold" aria-hidden /> : <CaretRight size={16} aria-hidden />;
   return href ? <Link href={href} aria-label={label} className={cls} onClick={(e) => e.stopPropagation()}>{icon}</Link>
     : <button aria-label={label} className={cls} onClick={(e) => { e.stopPropagation(); onClick?.(); }}>{icon}</button>;
 }
@@ -99,7 +101,7 @@ export function AssetCell({ t, title, sub, size = 38 }: { t?: Tile; title: React
   return (
     <span className="flex items-center gap-3">
       {t ? <MarketIcon t={t} size={size} /> : <span className="rounded-full" style={{ width: size, height: size, background: GOLD_GRAD }} />}
-      <span className="min-w-0"><span className="block truncate font-bold tracking-tight">{title}</span>{sub != null && <span className="block truncate text-[13px] text-muted">{sub}</span>}</span>
+      <span className="min-w-0"><span className="block truncate font-medium tracking-tight">{title}</span>{sub != null && <span className="block truncate text-[13px] text-muted">{sub}</span>}</span>
     </span>
   );
 }
@@ -110,8 +112,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, full = true }: {
     <div className={`flex gap-2 ${full ? "" : "flex-wrap"}`}>
       {tabs.map(([k, l]) => (
         <button key={k} onClick={() => onChange(k)} aria-pressed={value === k}
-          className={`${full ? "flex-1" : ""} rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${value === k ? "border-transparent text-[#2b2118]" : "border-line text-muted hover:text-text"}`}
-          style={value === k ? { background: CTA_GRAD } : undefined}>{l}</button>
+          className={`${full ? "flex-1" : ""} h-10 rounded-full px-4 text-sm font-medium transition ${value === k ? "bg-[var(--text)] text-[var(--bg)]" : "text-muted shadow-[inset_0_0_0_1px_var(--line)] hover:text-text"}`}>{l}</button>
       ))}
     </div>
   );
@@ -121,24 +122,24 @@ export function Tabs<T extends string>({ tabs, value, onChange, full = true }: {
 export function Chips<T extends string>({ items, value, onChange }: { items: readonly (readonly [T, ReactNode])[]; value: T; onChange: (v: T) => void }) {
   return (
     <>{items.map(([k, l]) => (
-      <button key={k} onClick={() => onChange(k)} className={`rounded-full px-4 py-1.5 text-sm ${value === k ? "bg-[#2b2118] font-semibold text-[#f8f1e7]" : "text-muted hover:bg-[#f8f1e7]"}`}>{l}</button>
+      <button key={k} onClick={() => onChange(k)} className={`h-9 rounded-full px-4 text-sm transition ${value === k ? "bg-[var(--text)] font-medium text-[var(--bg)]" : "text-muted shadow-[inset_0_0_0_1px_var(--line)] hover:text-[var(--text)]"}`}>{l}</button>
     ))}</>
   );
 }
 
 /** Action card shell (the right-hand panel). */
 export function ActionCard({ children }: { children: ReactNode }) {
-  return <div className="space-y-5 rounded-[22px] border border-line bg-white p-6 shadow-[0_20px_60px_-30px_rgba(232,170,182,0.45)]">{children}</div>;
+  return <div className="pf-card space-y-5 p-6">{children}</div>;
 }
 
 /** Big amount input with a token chip on the right and a $ value under it. */
 export function AmountBox({ value, onChange, unit = "USDC", sub, t, max }: { value: number; onChange: (v: number) => void; unit?: string; sub?: ReactNode; t?: Tile; max?: number }) {
   return (
-    <div className="rounded-2xl bg-[#f8f1e7]/70 px-5 py-4">
+    <div className="rounded-2xl bg-[var(--bg)] px-5 py-4 shadow-[inset_0_0_0_1px_var(--line)]">
       <div className="flex items-center gap-3">
         <input type="number" min={0} max={max} value={Number.isFinite(value) && value !== 0 ? value : ""} placeholder="0"
-          onChange={(e) => onChange(Math.max(0, Number(e.target.value)))} className="num w-full min-w-0 bg-transparent text-3xl font-semibold outline-none placeholder:text-[#c9b9a3]" />
-        <span className="flex shrink-0 items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-semibold shadow-sm">
+          onChange={(e) => onChange(Math.max(0, Number(e.target.value)))} className="num w-full min-w-0 bg-transparent text-3xl font-normal tracking-[-0.02em] outline-none placeholder:text-[var(--text-2)]" />
+        <span className="flex shrink-0 items-center gap-2 rounded-full bg-surface px-3 py-2 text-sm font-medium shadow-[inset_0_0_0_1px_var(--line)]">
           {t ? <MarketIcon t={t} size={20} /> : <span className="grid h-5 w-5 place-items-center rounded-full text-[10px] font-bold text-white" style={{ background: GOLD_GRAD }}>$</span>}{unit}
         </span>
       </div>
@@ -152,7 +153,7 @@ export function PctChips({ onPick, disabled }: { onPick: (f: number) => void; di
   return (
     <div className="grid grid-cols-4 gap-2">
       {[0.25, 0.5, 0.75, 1].map((f) => (
-        <button key={f} disabled={disabled} onClick={() => onPick(f)} className="rounded-lg border border-line py-1.5 text-xs text-muted transition hover:border-[#af8e5b] hover:text-[#8a6a38] disabled:opacity-40">{f === 1 ? "Max" : `${f * 100}%`}</button>
+        <button key={f} disabled={disabled} onClick={() => onPick(f)} className="h-8 rounded-full text-xs text-muted shadow-[inset_0_0_0_1px_var(--line)] transition hover:bg-[var(--surface-sunk)] hover:text-[var(--text)] disabled:opacity-40">{f === 1 ? "Max" : `${f * 100}%`}</button>
       ))}
     </div>
   );
@@ -161,11 +162,11 @@ export function PctChips({ onPick, disabled }: { onPick: (f: number) => void; di
 /** Label/value lines; `boxed` draws the Health Factor-style panel. */
 export function InfoRows({ rows, boxed }: { rows: { label: ReactNode; value: ReactNode; dot?: string; tone?: "up" | "down" }[]; boxed?: boolean }) {
   return (
-    <dl className={`space-y-2.5 text-sm ${boxed ? "rounded-2xl border border-line p-4" : ""}`}>
+    <dl className={`space-y-3 text-sm ${boxed ? "rounded-2xl bg-[var(--bg)] p-4" : ""}`}>
       {rows.map((r, i) => (
         <div key={i} className="flex items-center justify-between gap-3">
           <dt className="flex items-center gap-2 text-muted">{r.dot && <span className="h-2.5 w-2.5 rounded-full" style={{ background: r.dot }} />}{r.label}</dt>
-          <dd className={`num font-semibold ${r.tone === "up" ? "text-up" : r.tone === "down" ? "text-down" : ""}`}>{r.value}</dd>
+          <dd className={`num font-medium ${r.tone === "up" ? "text-up" : r.tone === "down" ? "text-down" : ""}`}>{r.value}</dd>
         </div>
       ))}
     </dl>
@@ -175,15 +176,30 @@ export function InfoRows({ rows, boxed }: { rows: { label: ReactNode; value: Rea
 /** Full-width primary button. */
 export function Cta({ children, onClick, disabled, busy }: { children: ReactNode; onClick?: () => void; disabled?: boolean; busy?: boolean }) {
   return (
-    <button onClick={onClick} disabled={disabled || busy} className="w-full rounded-2xl py-4 text-base font-bold text-[#2b2118] shadow-[0_12px_30px_-12px_rgba(214,162,124,0.8)] transition hover:brightness-105 disabled:opacity-50 disabled:shadow-none" style={{ background: CTA_GRAD }}>
+    <button data-fx onClick={onClick} disabled={disabled || busy} className={`cta ${busy ? "fx-busy" : ""}`}>
       {busy ? "Confirm in wallet…" : children}
     </button>
   );
 }
 
+/** Result line under an action. A success also plays the liquid halftone wave over the card it sits in
+ *  (only successes: a failure should feel calm, not celebrated). */
 export function Notice({ msg }: { msg: { ok: boolean; text: string } | null }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!msg?.ok || !el) return;
+    const card = el.closest<HTMLElement>("[data-wave-root], .pf-card, .card, .rounded-2xl, section") ?? el.parentElement!;
+    const r = card.getBoundingClientRect(), n = el.getBoundingClientRect();
+    const c = document.createElement("canvas");
+    Object.assign(c.style, { position: "fixed", left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`,
+      borderRadius: getComputedStyle(card).borderRadius, pointerEvents: "none", zIndex: "60" });
+    document.body.appendChild(c);
+    playHalftone(c, { x: n.left - r.left + n.width / 2, y: n.top - r.top + n.height / 2, glitch: card }).then(() => c.remove());
+    return () => c.remove();
+  }, [msg]);
   if (!msg) return null;
-  return <p className={`rounded-xl px-4 py-2 text-sm ${msg.ok ? "bg-[#f8f1e7] text-[#8a6a38]" : "bg-[#fcecee] text-down"}`}>{msg.text}</p>;
+  return <p ref={ref} role="status" className={`rounded-xl px-4 py-2 text-sm ${msg.ok ? "bg-[var(--up-tint)] text-[var(--up)]" : "bg-[var(--surface-sunk)] text-down"}`}>{msg.text}</p>;
 }
 
 /** Fixed price tape along the bottom of every app page. Pinned cities first, then the largest markets. */
@@ -197,7 +213,7 @@ export function Ticker() {
     .slice(0, 24);
   if (!list.length) return null;
   const item = (t: Tile, k: string) => (
-    <Link key={k} href={`/markets?m=${encodeURIComponent(t.id)}`} className="flex shrink-0 items-center gap-2 border-r border-line px-5 text-sm hover:text-[#8a6a38]">
+    <Link key={k} href={`/markets?m=${encodeURIComponent(t.id)}`} className="flex shrink-0 items-center gap-2 border-r border-line px-5 text-sm hover:text-[var(--brass-text)]">
       <MarketIcon t={t} size={20} />
       <b className="font-semibold">{t.kind === "macro" || t.id === "US-DINING" ? t.id.replace(/^US-/, "") : cityName(t).replace(/,.*$/, "")}{t.kind === "rent" ? " Rent" : ""}</b>
       <span className="num text-muted">{fmtLevel(t, live[t.id]?.index ?? t.level)}</span>
@@ -205,8 +221,8 @@ export function Ticker() {
     </Link>
   );
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 overflow-hidden border-t border-line bg-white/90 backdrop-blur-xl">
-      <div className="ticker-track flex w-max py-2.5">{list.map((t) => item(t, t.id))}{list.map((t) => item(t, `${t.id}-b`))}</div>
+    <div className="ticker-bar fixed inset-x-0 bottom-0 z-30 overflow-hidden">
+      <div className="ticker-track flex w-max py-3">{list.map((t) => item(t, t.id))}{list.map((t) => item(t, `${t.id}-b`))}</div>
       <style>{`.ticker-track{animation:atomis-tick 70s linear infinite}.ticker-track:hover{animation-play-state:paused}@keyframes atomis-tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media (prefers-reduced-motion:reduce){.ticker-track{animation:none}}`}</style>
     </div>
   );
