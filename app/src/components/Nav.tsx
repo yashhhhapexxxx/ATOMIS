@@ -50,6 +50,42 @@ function Roll({ text }: { text: string }) {
   return <span className="roll">{row("roll-a")}{row("roll-b")}</span>;
 }
 
+// Menu preview = the real page, live. Each page loads in a scaled-down desktop-width iframe the first
+// time it is shown, so the preview is always the current build, never a stale screenshot. The saved
+// image sits underneath only until the page has loaded.
+const VIEW_W = 1440;
+function LivePreviews({ items, shown }: { items: Item[]; shown: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0); // 0 = hidden (phone layout): load nothing
+  const [seen, setSeen] = useState<string[]>([]);
+  const [ready, setReady] = useState<string[]>([]);
+  if (!seen.includes(shown)) setSeen([...seen, shown]);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setScale(el.clientWidth / VIEW_W));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={box} className="menu-live">
+      {items.map((it) => {
+        const on = shown === it.href;
+        return (
+          <div key={it.href} className={`menu-frame ${on ? "is-on" : ""}`}>
+            <img src={it.img} alt="" />
+            {scale > 0 && seen.includes(it.href) && (
+              <iframe src={it.href} title="" tabIndex={-1} scrolling="no" aria-hidden="true" onLoad={() => setReady((r) => [...r, it.href])}
+                className={ready.includes(it.href) ? "is-ready" : ""}
+                style={{ width: VIEW_W, height: `${100 / scale}%`, transform: `scale(${scale})` }} />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function Nav() {
   const path = usePathname();
   const chain = useChain();
@@ -133,9 +169,7 @@ export default function Nav() {
               </nav>
 
               <div className="menu-media" aria-hidden="true">
-                {ALL.map((it) => (
-                  <img key={it.href} src={it.img} alt="" className={shown.href === it.href ? "is-on" : ""} />
-                ))}
+                <LivePreviews items={ALL} shown={shown.href} />
                 <div className="menu-caption">
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.p key={shown.href} {...swap} transition={{ duration: 0.35, ease: EASE }}>{shown.note}</motion.p>

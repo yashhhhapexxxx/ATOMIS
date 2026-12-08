@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import Nav from "@/components/Nav";
+import FooterAndTicker from "@/components/MarketTicker";
 import SiteFooter from "@/components/SiteFooter";
-import { APP_THEME, Ticker } from "@/components/kit";
+import { APP_THEME } from "@/components/kit";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -10,8 +11,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <Nav />
       </Suspense>
       <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 py-8 min-h-[calc(100svh-72px)] bg-bg">{children}</main>
-      <SiteFooter bottomGap={48} />
-      <Ticker />
+      <Suspense fallback={<SiteFooter />}>
+        <FooterAndTicker />
+      </Suspense>
     </div>
   );
 }
