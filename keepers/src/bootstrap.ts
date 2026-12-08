@@ -5,7 +5,7 @@ import { createMint, getAccount, getOrCreateAssociatedTokenAccount, mintTo, TOKE
 import { LAMPORTS_PER_SOL, sendAndConfirmTransaction, SystemProgram as SP, Transaction } from "@solana/web3.js";
 import {
   admin, BN, CLUSTER, connection, councilKeys, ensureInsurance, feedId, loadTiles, log, MARKET_PARAMS_V2, NO_METHOD_HASH,
-  cashRateBps, maxMoveBps, oracle, pda, perps, predict, PERP_TILES, PublicKey, readState, SystemProgram, writeState,
+  cashRateBps, maxMoveBps, oracle, pda, perps, predict, PERP_TILES, PublicKey, readState, shield, SystemProgram, writeState,
 } from "./common";
 
 const exists = async (k: any) => (await connection().getAccountInfo(k)) !== null;
@@ -106,6 +106,14 @@ async function main() {
     await mintTo(conn, admin, usdc, pda.parlayVault(pool), admin, 200_000 * 1e6);
     log("parlay pool seeded with $200k demo USDC");
   }
+  // Owner Shield: the program needs its config (with the attestor's key) before any owner can attest.
+  // The app's dev attestor signs with the admin key (ATTESTOR_KEYPAIR_PATH / FAUCET_KEYPAIR_PATH), so the
+  // attestor here is the admin. Idempotent: skipped if the config already exists.
+  const shieldConfig = pda.shieldConfig();
+  if (!(await connection().getAccountInfo(shieldConfig))) {
+    await shield.methods.initConfig(admin.publicKey).accountsPartial({ admin: admin.publicKey, config: shieldConfig, systemProgram: SystemProgram.programId }).rpc();
+    log(`shield config created (attestor ${admin.publicKey.toBase58().slice(0, 6)})`);
+  } else log("shield config present");
   log("bootstrap done");
 }
 

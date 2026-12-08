@@ -11,6 +11,7 @@ import { bps, cityName, compact, fmtLevel, pct, useChain, useHistory, useTiles, 
 import { usePmMarkets } from "@/lib/pm";
 import { Bar, SourceBadge } from "@/components/ui";
 import TradePanel, { Positions } from "@/components/TradePanel";
+import { useSigner } from "@/lib/wallet";
 import PmCard from "@/components/PmCard";
 import MarketIcon from "@/components/MarketIcon";
 
@@ -50,6 +51,7 @@ export default function MarketsTerminal() {
   const tiles = useTiles();
   const chain = useChain();
   const pm = usePmMarkets();
+  const s = useSigner();
   const router = useRouter();
   const path = usePathname();
   const params = useSearchParams();
@@ -76,7 +78,7 @@ export default function MarketsTerminal() {
   }, [all, tab, q, chain.data]);
 
   if (tiles.isLoading) return <p className="text-muted">Loading markets…</p>;
-  if (!t) return <p className="text-muted">No perp markets in the indexer data.</p>;
+  if (tiles.isError || !t) return <p className="text-muted">{tiles.isError ? "Could not load the market list. Refresh to try again." : "No markets are listed yet."}</p>;
 
   const live = chain.data?.live[t.id];
   const feed = chain.data?.feeds[t.id];
@@ -245,15 +247,16 @@ export default function MarketsTerminal() {
       {/* bottom: positions + prediction markets on this city */}
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_640px]">
         <div className="space-y-3">
-          {live ? <Positions m={live} city={marketName(t)} /> : null}
-          {!live && <div className="card p-4 text-sm text-muted">Connect a wallet and open a position to see it here.</div>}
+          {live ? <Positions m={live} city={marketName(t)} empty={<div className="card p-4 text-sm text-muted">{s ? "No open position here yet." : "Connect a wallet to see your positions here."}</div>} />
+            : <div className="card p-4 text-sm text-muted">{chain.isError ? "Could not read this market from the chain." : chain.isLoading ? "Loading market…" : "This market is not live yet."}</div>}
         </div>
         <section className="space-y-2">
           <div className="flex items-baseline justify-between">
             <h2 className="font-bold">Predict {isOther(t) ? marketName(t) : city.replace(/,.*$/, "")}&apos;s next print</h2>
             <Link href="/events" className="text-sm text-accent hover:underline">All predictions <ArrowRight size={14} className="inline-block align-[-2px]" aria-hidden /></Link>
           </div>
-          {pmMarkets.length === 0 ? <p className="text-sm text-muted">No open prediction markets on this feed yet.</p>
+          {pm.isError ? <p className="text-sm text-muted">Could not load prediction markets from the chain.</p>
+            : pmMarkets.length === 0 ? <p className="text-sm text-muted">No open prediction markets on this feed yet.</p>
             : <div className="grid sm:grid-cols-2 gap-3">{pmMarkets.map((m) => <PmCard key={m.key} m={m} city={city} unit={t.unit} />)}</div>}
         </section>
       </div>

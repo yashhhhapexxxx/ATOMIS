@@ -12,7 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CLUSTER, connection, fx, humanError, num, pda, programs, PublicKey, RPC_URL } from "@/chain";
 import { pnl } from "@/chain/math";
 import { cityName, useChain, useTiles, usd, type Tile } from "@/lib/data";
-import { question, usePmMarkets } from "@/lib/pm";
+import { pmStatus, question, useNow, usePmMarkets } from "@/lib/pm";
 import { epochOf, shieldPda } from "@/lib/shield";
 import { cuIx, SYS, TOKEN, useRefresh, useSigner, useUsdcBalance } from "@/lib/wallet";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
@@ -22,7 +22,7 @@ const ConnectWallet = dynamic(() => import("@/components/ConnectWallet"), { ssr:
 
 const LP_COOLDOWN = 7 * 86400;
 const isOther = (t: Tile) => t.kind === "macro" || t.id === "US-DINING";
-const nameOf = (t?: Tile) => (!t ? "Unknown market" : isOther(t) ? t.name.replace(/ \(CPI\)$/, "") : `${cityName(t).replace(/,.*$/, "")} ${t.kind === "rent" ? "Rent" : "House"}`);
+const nameOf = (t?: Tile, tileId?: string) => (!t ? (tileId || "Unknown market") : isOther(t) ? t.name.replace(/ \(CPI\)$/, "") : `${cityName(t).replace(/,.*$/, "")} ${t.kind === "rent" ? "Rent" : "House"}`);
 const signed = (v: number, d = 2) => `${v >= 0 ? "+" : "−"}${usd(Math.abs(v), d)}`;
 const tone = (v: number) => (v > 0 ? "text-up" : v < 0 ? "text-down" : "text-muted");
 
@@ -107,7 +107,7 @@ export default function PortfolioPage() {
   const [view, setView] = useState<View>("overview");
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const now = Date.now() / 1000;
+  const now = useNow();
   const epochNow = epochOf(now);
 
   const tileById = useMemo(() => new Map((tiles.data?.tiles ?? []).map((t) => [t.id, t])), [tiles.data]);
@@ -177,9 +177,9 @@ export default function PortfolioPage() {
   const yieldYr = perps.reduce((x, p) => x + (p.m ? (p.isLong ? p.m.longApr : -p.m.longApr) * p.size : 0), 0);
   // health: worst position's margin vs the 10% maintenance requirement, mapped to 0–100
   const health = perps.length ? Math.round(Math.min(...perps.map((p) => Math.max(0, Math.min(100, ((p.equity / Math.max(1e-9, 0.1 * p.size)) - 1) / 9 * 100))))) : null;
-  const exposure = [...perps.map((p) => ({ k: p.key, name: nameOf(p.t), v: p.size, long: p.isLong }))].sort((a, b) => b.v - a.v).slice(0, 12);
+  const exposure = [...perps.map((p) => ({ k: p.key, name: nameOf(p.t, p.m?.tile), v: p.size, long: p.isLong }))].sort((a, b) => b.v - a.v).slice(0, 12);
   const alloc = [
-    { k: "Cash", v: cash, c: "var(--line)" },
+    { k: "Wallet USDC", v: cash, c: "var(--line)" },
     { k: "Perps", v: Math.max(0, perpsEq), c: "var(--brass)" },
     { k: "Predictions", v: predEq, c: "var(--predict)" },
     { k: "LP vaults", v: lpEq, c: "var(--dark)" },
@@ -196,9 +196,9 @@ export default function PortfolioPage() {
 
       {/* 2. stat strip */}
       <section className="grid gap-3 rounded-[22px] border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StripStat label="Your deposits" value={s ? usd(deposits, 2) : "$0"} sub={s ? `cash ${usd(cash, 2)}` : undefined} />
+        <StripStat label="Collateral in open positions" value={s ? usd(deposits, 2) : "$0"} sub={s ? `wallet USDC ${usd(cash, 2)}` : undefined} />
         <StripStat label="Your earnings" value={`${earnings >= 0 ? "+" : "−"}${usd(Math.abs(earnings), 2)}`} tone={earnings >= 0 ? "up" : "down"} sub="PnL + rent, unrealised" />
-        <StripStat label="Projected annual yield" value={`${yieldYr >= 0 ? "" : "−"}${usd(Math.abs(yieldYr), 2)}/yr`} tone={yieldYr >= 0 ? "up" : "down"} sub="funding at today's rates" />
+        <StripStat label="Projected annual yield" value={`${yieldYr >= 0 ? "" : "−"}${usd(Math.abs(yieldYr), 2)}/yr`} tone={yieldYr >= 0 ? "up" : "down"} sub="projection at the current funding rate" />
         <div className="rounded-2xl bg-[var(--bg)] px-4 py-3">
           <div className="text-[11px] font-semibold tracking-[1.2px] text-muted">Position health</div>
           <div className="mt-2 flex items-center gap-3">
@@ -224,13 +224,14 @@ export default function PortfolioPage() {
           </nav>
 
           <Notice msg={msg} />
+          {h.isLoading && <p className="rounded-xl bg-[var(--bg)] px-4 py-2 text-sm text-muted">Reading your positions from the chain…</p>}
           {h.isError && <p className="rounded-xl bg-[var(--predict-tint)] px-4 py-2 text-sm text-down">Could not read the chain: {humanError(h.error)}</p>}
 
           {view === "overview" && (
             <>
               {/* dashboard KPI cards */}
               <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-                <Kpi dark label="Account value" value={usd(equity, 2)} sub="cash + open positions ≈" bars={alloc.map((a) => a.v)} />
+                <Kpi dark label="Account value" value={usd(equity, 2)} sub="wallet USDC + open positions ≈" bars={alloc.map((a) => a.v)} />
                 <Kpi label="Unrealised PnL" value={`${upnl >= 0 ? "+" : "−"}${usd(Math.abs(upnl), 2)}`} tone={upnl >= 0 ? "up" : "down"} sub={`${perps.length} open perp${perps.length === 1 ? "" : "s"}`} />
                 <Kpi label="Rent & funding" value={`${funding >= 0 ? "+" : "−"}${usd(Math.abs(funding), 4)}`} tone={funding >= 0 ? "up" : "down"} sub="received (+) or paid (−)" />
                 <Kpi label="Claimable royalties" value={usd(claimable, 2)} sub="Shield data, closed epochs" />
@@ -263,7 +264,7 @@ export default function PortfolioPage() {
                 <ListCard minWidth={880} cols={[{ label: "Market" }, { label: "Side" }, { label: "Size", align: "right" }, { label: "Entry → Mark", align: "right" }, { label: "PnL", align: "right" }, { label: "Rent / funding", align: "right" }, { label: "Margin", align: "right" }, { label: "" }]}>
                   {perps.map((p) => (
                     <tr key={p.key} className="border-b border-line/70 last:border-0">
-                      <td className="px-5 py-4"><Link href={p.m ? `/markets?m=${encodeURIComponent(p.m.tile)}` : "#"}><AssetCell t={p.t} title={nameOf(p.t)} sub={p.t?.id} size={32} /></Link></td>
+                      <td className="px-5 py-4"><Link href={p.m ? `/markets?m=${encodeURIComponent(p.m.tile)}` : "#"}><AssetCell t={p.t} title={nameOf(p.t, p.m?.tile)} sub={p.t?.id ?? p.m?.tile} size={32} /></Link></td>
                       <td className={`px-5 py-4 font-semibold ${p.isLong ? "text-up" : "text-down"}`}>{p.isLong ? "Long" : "Short"} {p.lev.toFixed(1)}×</td>
                       <td className="px-5 py-4 text-right num">{usd(p.size, 2)}</td>
                       <td className="px-5 py-4 text-right num text-muted">{usd(p.entry)} → <span className="text-text">{p.m ? usd(p.m.mark) : "–"}</span></td>
@@ -280,12 +281,12 @@ export default function PortfolioPage() {
                 <ListCard minWidth={760} cols={[{ label: "Market" }, { label: "YES", align: "right" }, { label: "NO", align: "right" }, { label: "Price", align: "right" }, { label: "Value ≈", align: "right" }, { label: "Status" }, { label: "" }]}>
                   {preds.map((x) => (
                     <tr key={x.market} className="border-b border-line/70 last:border-0">
-                      <td className="px-5 py-4"><AssetCell t={x.t} size={32} title={<span className="text-sm">{x.m && x.t ? question(x.m, cityName(x.t)) : nameOf(x.t)}</span>} /></td>
+                      <td className="px-5 py-4"><AssetCell t={x.t} size={32} title={<span className="text-sm">{x.m && x.t ? question(x.m, cityName(x.t)) : nameOf(x.t, x.m?.tileId)}</span>} /></td>
                       <td className="px-5 py-4 text-right num">{x.yes.toFixed(2)}</td>
                       <td className="px-5 py-4 text-right num">{x.no.toFixed(2)}</td>
                       <td className="px-5 py-4 text-right num text-muted">{x.m ? `${(x.m.pYes * 100).toFixed(1)}¢` : "–"}</td>
                       <td className="px-5 py-4 text-right num">{usd(x.value, 2)}</td>
-                      <td className="px-5 py-4 text-sm">{!x.m ? "–" : x.m.voided ? "Voided · $0.50" : x.m.resolved ? (x.m.outcomeYes ? "Resolved YES" : "Resolved NO") : "Open"}</td>
+                      <td className="px-5 py-4 text-sm">{!x.m ? "–" : x.m.voided ? "Voided · $0.50" : x.m.resolved ? (x.m.outcomeYes ? "Resolved YES" : "Resolved NO") : pmStatus(x.m, now) === "LIVE" ? "Open" : "Closed"}</td>
                       <td className="px-5 py-4 text-right">{x.m?.resolved || x.m?.voided
                         ? <SmallBtn busy={busy === x.market} disabled={!!busy} onClick={() => redeem(x)}>Redeem</SmallBtn>
                         : <Link href="/predict" className="text-sm font-semibold text-[var(--brass-text)] hover:underline">Trade <ArrowRight size={14} className="inline-block align-[-2px]" aria-hidden /></Link>}</td>
@@ -293,7 +294,7 @@ export default function PortfolioPage() {
                   ))}
                   {openParlays.map((p) => (
                     <tr key={p.key} className="border-b border-line/70 last:border-0">
-                      <td className="px-5 py-4 text-sm font-semibold" colSpan={4}>{p.n}-leg parlay <span className="font-normal text-muted">· {p.legs.map((l, i) => { const m = pmByKey.get(l); const t = m ? tileByFeed.get(m.feed) : undefined; return `${p.picks[i] ? "YES" : "NO"} ${nameOf(t)}`; }).join(" · ")}</span></td>
+                      <td className="px-5 py-4 text-sm font-semibold" colSpan={4}>{p.n}-leg parlay <span className="font-normal text-muted">· {p.legs.map((l, i) => { const m = pmByKey.get(l); const t = m ? tileByFeed.get(m.feed) : undefined; return `${p.picks[i] ? "YES" : "NO"} ${nameOf(t, m?.tileId)}`; }).join(" · ")}</span></td>
                       <td className="px-5 py-4 text-right num">{usd(p.stake, 2)} → {usd(p.payout, 2)}</td>
                       <td className="px-5 py-4 text-sm">Open</td>
                       <td className="px-5 py-4 text-right"><Link href="/predict" className="text-sm font-semibold text-[var(--brass-text)] hover:underline">Settle <ArrowRight size={14} className="inline-block align-[-2px]" aria-hidden /></Link></td>

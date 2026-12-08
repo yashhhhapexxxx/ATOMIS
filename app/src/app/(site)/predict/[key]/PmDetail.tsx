@@ -20,7 +20,7 @@ export default function PmDetail({ marketKey }: { marketKey: string }) {
   const m = pm.data?.find((x) => x.key === marketKey);
   if (!m) return <NotFound marketKey={marketKey} />;
   const t = tiles.data?.tiles.find((x) => pda.feed(x.id).toBase58() === m.feed);
-  const city = label(t);
+  const city = label(t, m.tileId);
   const desc = describe(m, t);
   const status = pmStatus(m, now);
   const hasPrice = m.l > 0 && Number.isFinite(m.d) && Number.isFinite(m.pYes);
@@ -58,7 +58,7 @@ export default function PmDetail({ marketKey }: { marketKey: string }) {
 
           <section className="grid grid-cols-2 gap-3 rounded-[22px] border border-line bg-surface p-5 md:grid-cols-3">
             <Stat label="Volume" value={usd(m.volume)} />
-            <Stat label="Time left" value={m.resolved ? "Resolved" : left(m.expiryTs - now)} />
+            <Stat label="Time left" value={m.resolved ? "Resolved" : status === "CLOSED" ? "Closed" : left(m.expiryTs - now)} />
             <Stat label="Round" value={`${m.roundTarget}`} />
             <Stat label="Liquidity (L)" value={usd(m.l)} />
             <Stat label="Release date" value={releaseDate(m)} />
@@ -115,12 +115,13 @@ function HistoryChart({ m, now }: { m: PmView; now: number }) {
   const [hover, setHover] = useState<number | null>(null);
   const opening = hist.data?.opening ?? null;
   const trades = hist.data?.trades ?? [];
-  const noTrades = !!hist.data && trades.length === 0;
+  const noTrades = trades.length === 0;
 
-  // No trades: the opening price is a flat line. Otherwise: opening, every trade, then the live price.
-  let series: HistPoint[] = [];
-  if (noTrades && opening) series = [opening, { t: now, p: opening.p }];
-  else if (trades.length) series = [...(opening ? [opening] : []), ...trades, { t: now, p: m.pYes }];
+  // Always a line. No trades: a flat line at the opening price (or the live price if the opening is not found,
+  // or while the history loads). With trades: opening, every trade, then the live price.
+  let series: HistPoint[];
+  if (trades.length) series = [...(opening ? [opening] : []), ...trades, { t: now, p: m.pYes }];
+  else series = [opening ?? { t: now - 1, p: m.pYes }, { t: now, p: opening ? opening.p : m.pYes }];
 
   const cutoff = range === "ALL" ? -Infinity : now - RANGES[range];
   const inside = series.filter((p) => p.t >= cutoff);
@@ -151,9 +152,7 @@ function HistoryChart({ m, now }: { m: PmView; now: number }) {
         </div>
       </div>
 
-      {hist.isLoading ? <p className="py-16 text-center text-sm text-muted">Loading trade history…</p>
-        : hist.isError ? <p className="py-16 text-center text-sm text-muted">Could not load trade history from the RPC. The live price is shown above.</p>
-        : pts.length === 0 ? <p className="py-16 text-center text-sm text-muted">No trades in this range yet.</p>
+      {pts.length === 0 ? <p className="py-16 text-center text-sm text-muted">No price points in this range yet.</p>
         : (
           <div className="relative" onPointerMove={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
@@ -184,7 +183,10 @@ function HistoryChart({ m, now }: { m: PmView; now: number }) {
         )}
 
       <p className="text-xs text-muted">
-        {noTrades ? "No trades yet. The line is the opening price." : opening ? "Opening price, then the price after each on-chain trade, then the live price." : "Opening price not found in the recent transactions."}
+        {hist.isLoading ? "Loading trade history… the line is the price so far."
+          : hist.isError ? "Could not load trade history from the RPC. The line is the live price."
+          : noTrades ? (opening ? "No trades yet. The line is the opening price." : "No trades yet. The opening price was not found, so the line is the live price.")
+          : opening ? "Opening price, then the price after each on-chain trade, then the live price." : "Opening price not found in the recent transactions."}
       </p>
     </section>
   );

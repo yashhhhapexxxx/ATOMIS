@@ -148,6 +148,8 @@ export const pda = {
   insVault: (market: PublicKey) => PublicKey.findProgramAddressSync([enc("ins_vault"), market.toBuffer()], perps.programId)[0],
   /** blocks_shield's Opacity account for a feed (owner = SHIELD_PROGRAM_ID). */
   opacity: (feed: PublicKey) => PublicKey.findProgramAddressSync([enc("opacity"), feed.toBuffer()], SHIELD_PROGRAM_ID)[0],
+  /** blocks_shield config PDA (["shield_config"]). */
+  shieldConfig: () => PublicKey.findProgramAddressSync([enc("shield_config")], SHIELD_PROGRAM_ID)[0],
   /** Royalty accounts: perps-side funder + USDC carrier, and blocks_shield's pool, vault and epoch totals. */
   royaltyFunder: (market: PublicKey) => PublicKey.findProgramAddressSync([enc("royalty_funder"), market.toBuffer()], PERPS_ID)[0],
   royaltyOut: (market: PublicKey) => PublicKey.findProgramAddressSync([enc("royalty_out"), market.toBuffer()], PERPS_ID)[0],

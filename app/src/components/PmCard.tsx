@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BN, humanError, pda, programs, PublicKey } from "@/chain";
 import { leff, priceYes, quoteBuy } from "@/chain/math";
-import { question, type PmView } from "@/lib/pm";
+import { printOut, question, useNow, type PmView } from "@/lib/pm";
 import { usd } from "@/lib/data";
 import { cuIx, SYS, TOKEN, useRefresh, useSigner } from "@/lib/wallet";
 
@@ -14,13 +14,13 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked, header =
   const [amt, setAmt] = useState(10);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const now = Date.now() / 1000;
+  const now = useNow();
   const le = leff(m.l, m.expiryTs - now);
   const qYes = quoteBuy(true, m.d, le, amt * 0.998), qNo = quoteBuy(false, m.d, le, amt * 0.998);
   const curve = Array.from({ length: 9 }, (_, i) => priceYes(m.d + (i - 4) * m.l * 0.45, le));
   const curvePoints = curve.map((p, i) => `${(i / (curve.length - 1)) * 100},${30 - p * 26}`).join(" ");
   const daysLeft = Math.max(0, (m.expiryTs - now) / 86400);
-  const closed = m.resolved || daysLeft <= 0;
+  const closed = m.resolved || daysLeft <= 0 || printOut(m);
   // P4: winners must be able to collect. Read this wallet's shares in the market once it resolves.
   const sharesQ = useQuery({
     queryKey: ["pm-shares", m.key, s?.owner.toBase58()],
@@ -100,7 +100,7 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked, header =
           </div>
         </div>
         <div className="text-xs text-muted num">
-          vs {reference} · round {m.roundTarget} · {m.resolved ? "resolved" : daysLeft <= 0 ? "awaiting oracle" : `${daysLeft.toFixed(1)} days left`} · vol {usd(m.volume)}
+          vs {reference} · round {m.roundTarget} · {m.resolved ? "resolved" : closed ? "CLOSED" : `${daysLeft.toFixed(1)} days left`} · vol {usd(m.volume)}
         </div>
         {!m.resolved && <svg viewBox="0 0 100 34" preserveAspectRatio="none" className="h-8 w-full" role="img" aria-label={`pm-AMM curve, YES ${Math.round(m.pYes * 100)} percent`}><line x1="0" y1="17" x2="100" y2="17" stroke="var(--line)" strokeDasharray="2 3"/><polyline points={curvePoints} fill="none" stroke="var(--accent)" strokeWidth="1.7" vectorEffect="non-scaling-stroke"/><circle cx="50" cy={30 - m.pYes * 26} r="2.2" fill="var(--accent)" vectorEffect="non-scaling-stroke"/></svg>}
       </div>
@@ -117,7 +117,7 @@ export default function PmCard({ m, city, unit = "USD", onPick, picked, header =
           <button className={`btn flex-1 ${picked === true ? "bg-up text-white" : "bg-panel-2"}`} onClick={() => onPick(true)}>Pick YES {cents(m.pYes)}</button>
           <button className={`btn flex-1 ${picked === false ? "bg-down text-white" : "bg-panel-2"}`} onClick={() => onPick(false)}>Pick NO {cents(1 - m.pYes)}</button>
         </div>
-      ) : closed ? <p className="border-t border-line p-4 text-sm text-muted">Trading is closed. The market stays listed until the oracle resolves or voids it.</p> : (
+      ) : closed ? <p className="border-t border-line p-4 text-sm text-muted">{printOut(m) ? "Trading is closed: the print is out and the oracle is settling this market." : "Trading is closed. The market stays listed until the oracle resolves or voids it."}</p> : (
         <>
           <div className="flex items-center justify-between border-t border-line px-4 pt-3">
             <div className="flex gap-4 text-lg font-bold">

@@ -46,6 +46,9 @@ function useShieldState(owner?: PublicKey) {
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
+/** The attest route explained why it refused (e.g. config missing). Shown as-is, not reworded. */
+class ServerRefusal extends Error {}
+
 export default function ShieldPage() {
   const s = useSigner();
   const tiles = useTiles();
@@ -97,7 +100,7 @@ export default function ShieldPage() {
       const r = await fetch("/api/shield/attest", { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ owner: s.owner.toBase58(), tile: t.id, lo, hi, commitment, kind: 0 }) });
       const j = await r.json();
-      if (!r.ok) throw new Error(j.error ?? "attestor refused");
+      if (!r.ok) throw new ServerRefusal(j.error ?? "The attestor refused this request.");
       const tx = Transaction.from(Buffer.from(j.tx, "base64"));
       const signed = await s.wallet.signTransaction(tx);
       const sig = await connection.sendRawTransaction(signed.serialize());
@@ -106,7 +109,7 @@ export default function ShieldPage() {
       localStorage.setItem(`shield:${s.owner.toBase58()}:${t.id}`, JSON.stringify({ address: address.trim(), value, salt, lo, hi, sig }));
       setMsg({ ok: true, text: `Attested ${usd(lo)} – ${usd(hi)} on-chain. Your address stays in this browser.` });
       refresh(); st.refetch();
-    } catch (e) { setMsg({ ok: false, text: humanError(e) }); } finally { setBusy(false); }
+    } catch (e) { setMsg({ ok: false, text: e instanceof ServerRefusal ? e.message : humanError(e) }); } finally { setBusy(false); }
   };
 
   const open = async () => {

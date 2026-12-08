@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import { BN, connection, fx, humanError, num, pda, programs, PublicKey } from "@/chain";
 import { cityName, fmtLevel, pct, useChain, useTiles, usd, type LiveMarket, type Tile } from "@/lib/data";
+import { useNow } from "@/lib/pm";
 import GoldShine from "@/components/GoldShine";
 import { PageHead, ActionCard, AmountBox, AssetCell, BigStats, Chips, CTA_GRAD, Cta, InfoRows, ListCard, Notice, PctChips, RowArrow, SplitLayout, Tabs, rowCls } from "@/components/kit";
 import { SYS, TOKEN, useRefresh, useSigner, useUsdcBalance } from "@/lib/wallet";
@@ -73,7 +74,7 @@ export default function EarnPage() {
   const [wPct, setWPct] = useState(100);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const now = Date.now() / 1000;
+  const now = useNow();
 
   const rows = useMemo<VaultRow[]>(() => {
     const live = chain.data?.live ?? {};
@@ -138,6 +139,7 @@ export default function EarnPage() {
   };
 
   if (tiles.isLoading || chain.isLoading) return <p className="text-muted">Loading vaults…</p>;
+  if (chain.isError) return <p className="text-muted">Could not read the vaults from the chain. Refresh to try again.</p>;
   const locked = selRow?.unlockAt != null && selRow.unlockAt > now;
 
   return (
