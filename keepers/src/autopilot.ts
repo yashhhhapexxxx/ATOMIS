@@ -139,7 +139,11 @@ async function main() {
   if (process.env.AUTOPILOT_NO_DATA !== "1") jobs.push(dataLoop());
 
   const di = a.indexOf("--demo");
-  if (di >= 0) {
+  // same cluster rule as common.ts: replay feeds are localnet-only
+  const rpc = process.env.HELIUS_RPC_URL || process.env.ORBITFLARE_RPC_URL || process.env.RPC_URL || "";
+  const cluster = process.env.CLUSTER || (rpc === "" || /127\.0\.0\.1|localhost/.test(rpc) ? "localnet" : /devnet/i.test(rpc) ? "devnet" : /mainnet/i.test(rpc) ? "mainnet" : "custom");
+  if (di >= 0 && cluster !== "localnet") log("autopilot", `--demo refused on ${cluster}: replay is localnet-only; running keepers and data only`);
+  else if (di >= 0) {
     const tile = a[di + 1] ?? "MIAMI-HOME";
     const args = ["tsx", "src/publish.ts", "--replay", tile, "--from", arg("--from", "2008-01"),
       "--steps", arg("--steps", "24"), "--every", arg("--every", "90")];

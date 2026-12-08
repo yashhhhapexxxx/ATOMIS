@@ -34,12 +34,21 @@ export function clusterOf(url: string): string {
 export function rpcUrls(): string[] {
   const urls = [process.env.HELIUS_RPC_URL, process.env.ORBITFLARE_RPC_URL, process.env.RPC_URL]
     .filter((u): u is string => !!u && u.length > 0);
-  if (!urls.length) return ["http://127.0.0.1:8899"];
-  const want = process.env.CLUSTER ?? clusterOf(urls[0]);
+  // no URL at all: only localnet may default to the local validator; any other cluster must say where it is
+  const want = process.env.CLUSTER ?? (urls.length ? clusterOf(urls[0]) : "localnet");
+  if (!urls.length) {
+    if (want === "localnet") return ["http://127.0.0.1:8899"];
+    throw new Error(`CLUSTER=${want} but no RPC URL is set (HELIUS_RPC_URL / ORBITFLARE_RPC_URL / RPC_URL). Refusing to fall back to 127.0.0.1:8899.`);
+  }
   const same = urls.filter((u) => clusterOf(u) === want || clusterOf(u) === "custom");
-  return same.length ? same : [urls[0]];
+  // never hand back a URL from another cluster (e.g. a localnet URL while CLUSTER=devnet)
+  if (!same.length) throw new Error(`CLUSTER=${want} but none of the RPC URLs belong to it. Refusing to use another cluster's URL.`);
+  return same;
 }
 export const CLUSTER = process.env.CLUSTER ?? clusterOf(rpcUrls()[0]);
+/** Replay feeds (R<tag>:<tile>) and their markets exist on localnet only: never on devnet or mainnet. */
+export const REPLAY_ALLOWED = CLUSTER === "localnet";
+export const isReplayFeedId = (id: string) => id.includes(":");
 // usdc mint etc. written by bootstrap, one file per cluster (a localnet mint is useless on devnet)
 export const STATE_FILE = path.join(ROOT, `keepers/.state.${CLUSTER}.json`);
 const LEGACY_STATE = path.join(ROOT, "keepers/.state.json");

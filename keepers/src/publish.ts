@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { getOrCreateAssociatedTokenAccount, mintTo, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { Keypair, sendAndConfirmTransaction, Transaction } from "@solana/web3.js";
-import { admin, BN, connection, councilKeys, ensureInsurance, feedId, HISTORY_DIR, KEYS_DIR, loadTiles, log, MARKET_PARAMS_V2, NO_METHOD_HASH, oracle, pda, perps, priorityIx, PRIORITY, PublicKey, readState, REPLAY_TAG, sendRetry, sleep, sourceSha, SystemProgram, withFailover, writeState } from "./common";
+import { admin, BN, CLUSTER, connection, councilKeys, ensureInsurance, feedId, HISTORY_DIR, KEYS_DIR, loadTiles, log, MARKET_PARAMS_V2, NO_METHOD_HASH, oracle, pda, perps, priorityIx, PRIORITY, PublicKey, readState, REPLAY_ALLOWED, REPLAY_TAG, sendRetry, sleep, sourceSha, SystemProgram, withFailover, writeState } from "./common";
 
 // Salts are written to disk BEFORE committing, so a crash between commit and reveal can resume the round
 // instead of bricking the feed (secret until revealed: kept next to the council keys, git-ignored).
@@ -198,6 +198,7 @@ async function live() {
 }
 
 async function replay(tile: string, from: string, steps: number, everySec: number) {
+  if (!REPLAY_ALLOWED) throw new Error(`replay refused on ${CLUSTER}: replay feeds are localnet-only (publish live data here)`);
   const hist: { d: string; v: number; yield_bps?: number | null }[] = JSON.parse(fs.readFileSync(path.join(HISTORY_DIR, `${tile}.json`), "utf8"));
   const start = hist.findIndex((h) => h.d >= from);
   if (start < 0) throw new Error(`no history for ${tile} from ${from}`);
@@ -251,6 +252,7 @@ if (require.main === module) {
   const a = process.argv;
   const ri = a.indexOf("--replay");
   const arg = (k: string, d: string) => (a.includes(k) ? a[a.indexOf(k) + 1] : d);
+  if (ri >= 0 && !REPLAY_ALLOWED) { console.error(`--replay refused on ${CLUSTER}: localnet only`); process.exit(1); }
   (ri >= 0 ? replay(a[ri + 1], arg("--from", "2006-01"), Number(arg("--steps", "24")), Number(arg("--every", "10"))) : live())
     .then(() => process.exit(0))
     .catch((e) => { console.error(e); process.exit(1); });

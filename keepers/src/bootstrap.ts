@@ -15,21 +15,16 @@ async function main() {
   const state = readState();
   const members = councilKeys(true);
 
-  // fund council members for tx fees + submission rent
-  for (const m of members) {
-    const bal = await conn.getBalance(m.publicKey);
-    if (bal < 0.05 * LAMPORTS_PER_SOL) {
-      const tx = new Transaction().add(SP.transfer({ fromPubkey: admin.publicKey, toPubkey: m.publicKey, lamports: 0.2 * LAMPORTS_PER_SOL }));
-      await sendAndConfirmTransaction(conn, tx, [admin], { commitment: "confirmed" });
-    }
-  }
-
   // demo USDC (devnet/local only). A saved mint that does not exist on this cluster (state file from
-  // another cluster or a reset validator) is replaced instead of crashing later.
+  // another cluster or a reset validator) is replaced instead of crashing later. Not when the council
+  // already exists on chain: its stake vault, markets and feeds were made with the old mint.
+  const councilExists = await exists(pda.council());
   if (state.usdcMint && !(await exists(new (await import("@solana/web3.js")).PublicKey(state.usdcMint)))) {
+    if (councilExists) throw new Error(`saved USDC mint ${state.usdcMint} is missing on ${CLUSTER} but the council exists on chain: restore keepers/.state.${CLUSTER}.json, do not recreate the mint`);
     log(`saved USDC mint ${state.usdcMint} not found on ${CLUSTER}: creating a new one`);
     delete state.usdcMint;
   }
+  if (!state.usdcMint && councilExists) throw new Error(`no USDC mint in keepers/.state.${CLUSTER}.json but the council exists on ${CLUSTER}: restore the state file (a new mint would not match the on-chain markets)`);
   if (!state.usdcMint) {
     const mint = await createMint(conn, admin, admin.publicKey, null, 6);
     state.usdcMint = mint.toBase58();
@@ -43,7 +38,16 @@ async function main() {
 
   // the council stakes this mint (demo USDC here; members register and stake before their first commit)
   const council = pda.council();
-  if (!(await exists(council))) {
+  // fund council members for tx fees + submission rent (≤ 0.2 SOL each, only when below 0.05; after the
+  // checks above, so a refused run spends nothing)
+  for (const m of members) {
+    const bal = await conn.getBalance(m.publicKey);
+    if (bal < 0.05 * LAMPORTS_PER_SOL) {
+      const tx = new Transaction().add(SP.transfer({ fromPubkey: admin.publicKey, toPubkey: m.publicKey, lamports: 0.2 * LAMPORTS_PER_SOL }));
+      await sendAndConfirmTransaction(conn, tx, [admin], { commitment: "confirmed" });
+    }
+  }
+  if (!councilExists) {
     await oracle.methods.initCouncil(members.map((m) => m.publicKey), 3)
       .accountsPartial({
         admin: admin.publicKey, council, stakeMint: usdc, vault: pda.councilVault(),

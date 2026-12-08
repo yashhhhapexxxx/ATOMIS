@@ -14,7 +14,7 @@ import { getAssociatedTokenAddressSync, getOrCreateAssociatedTokenAccount, TOKEN
 import { Transaction, TransactionInstruction } from "@solana/web3.js";
 import {
   admin, BN, connection, cu, ensureInsurance, loadTiles, log, oracle, pda, perps, predict, PERP_TILES, provider, PublicKey, shield,
-  readState, sleep, SHIELD_PROGRAM_ID, SystemProgram, withFailover,
+  readState, REPLAY_ALLOWED, isReplayFeedId, sleep, SHIELD_PROGRAM_ID, SystemProgram, withFailover,
 } from "./common";
 import { arbitrage } from "./arbitrage";
 
@@ -172,6 +172,8 @@ async function markets(now: number, usdc: PublicKey) {
   for (const { publicKey: feed, account: f } of (await oracle.account.feed.all()) as any[]) {
     const id = Buffer.from(f.id).toString("utf8").replace(/\0+$/, "");
     if (id.endsWith("-STAY") || f.paused) continue;
+    // replay feeds (R<tag>:<tile>) get their markets only on localnet (publish.ts refuses --replay elsewhere)
+    if (!REPLAY_ALLOWED && isReplayFeedId(id)) continue;
     const round = Number(f.round) + 1;
     for (const strike of STRIKES) wanted.push({ feed, id, round, strike, pm: pda.pm(feed, round, strike) });
   }
