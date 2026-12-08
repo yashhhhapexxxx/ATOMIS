@@ -21,7 +21,7 @@ const themeInit = `try{var t=localStorage.getItem('atomis-theme');if(t==='dark'|
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable} ${serif.variable} h-full antialiased`}>
-      <head><script dangerouslySetInnerHTML={{ __html: themeInit }} /></head>
+      <head><script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeInit }} /></head>
       <body className="min-h-full flex flex-col">
         <SmoothScroll />
         <Providers>{children}<Suspense fallback={null}><NavLoader /></Suspense></Providers>
