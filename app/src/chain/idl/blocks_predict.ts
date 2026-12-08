@@ -577,6 +577,82 @@ export type BlocksPredict = {
       "args": []
     },
     {
+      "name": "redeemFor",
+      "docs": [
+        "Permissionless payout after resolution. Anyone (normally the keeper) can call it, but the USDC can only",
+        "go to a token account owned by the shares' owner, and the closed account's rent goes back to the owner."
+      ],
+      "discriminator": [
+        98,
+        224,
+        121,
+        78,
+        193,
+        242,
+        79,
+        135
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "relations": [
+            "shares"
+          ]
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "relations": [
+            "shares"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "shares",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  97,
+                  114,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "ownerUsdc",
+          "writable": true
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "refundSealed",
       "docs": [
         "After expiry, an owner who never revealed reclaims the full escrowed deposit."
@@ -1165,6 +1241,19 @@ export type BlocksPredict = {
       ]
     },
     {
+      "name": "redeemed",
+      "discriminator": [
+        14,
+        29,
+        183,
+        71,
+        31,
+        165,
+        107,
+        38
+      ]
+    },
+    {
       "name": "resolved",
       "discriminator": [
         148,
@@ -1716,6 +1805,42 @@ export type BlocksPredict = {
               "unix time of the last reference snapshot"
             ],
             "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "redeemed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "yes",
+            "type": "u64"
+          },
+          {
+            "name": "no",
+            "type": "u64"
+          },
+          {
+            "name": "payout",
+            "type": "u64"
+          },
+          {
+            "name": "outcomeYes",
+            "type": "bool"
+          },
+          {
+            "name": "voided",
+            "type": "bool"
           }
         ]
       }
