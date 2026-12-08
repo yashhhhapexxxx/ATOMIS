@@ -131,7 +131,7 @@ export default function CandleChart({ data, symbol, exchange = null, priceFmt, a
             {exchange && <span className="text-[10px] tracking-[0.1em] text-muted/60">· {exchange}</span>}
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="num text-2xl font-semibold leading-none">{priceFmt(view[vn - 1].c)}</span>
+            <span className="num text-[clamp(28px,3vw,40px)] font-medium tracking-[-0.02em] leading-none">{priceFmt(view[vn - 1].c)}</span>
             <span className="num text-xs" style={{ color: totalUp ? UP : DOWN }}>{totalUp ? "+" : "−"}{Math.abs(totalPct).toFixed(2)}%</span>
             <span className="text-[11px] text-muted">over {vn} months</span>
           </div>

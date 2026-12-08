@@ -1,11 +1,12 @@
 "use client";
-import { ArrowLeft, ArrowRight } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, CaretDown, MagnifyingGlass } from "@phosphor-icons/react";
+import { AnimatePresence, motion } from "framer-motion";
 // Trading terminal: market header, chart, ranked market list and trade panel on one screen.
 // The pool (LP vault) is the counterparty, so the column an order-book exchange uses for depth
 // lists every market instead, ranked by open interest (highest first).
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { bps, cityName, compact, fmtLevel, pct, useChain, useHistory, useTiles, usd, type LiveMarket, type Tile } from "@/lib/data";
 import { usePmMarkets } from "@/lib/pm";
@@ -40,9 +41,39 @@ const hms = (s: number) => {
 
 function HeaderStat({ label, value, tone, title }: { label: string; value: string; tone?: "up" | "down"; title?: string }) {
   return (
-    <div className="min-w-[96px]" title={title}>
-      <div className={`text-[11px] text-muted ${title ? "underline decoration-dotted underline-offset-2" : ""}`}>{label}</div>
-      <div className={`num text-sm font-semibold mt-1 ${tone === "up" ? "text-up" : tone === "down" ? "text-down" : ""}`}>{value}</div>
+    <div className="mt-stat" title={title}>
+      <div className={`mt-stat-l ${title ? "has-tip" : ""}`}>{label}</div>
+      <div className={`mt-stat-v num ${tone === "up" ? "text-up" : tone === "down" ? "text-down" : ""}`}>{value}</div>
+    </div>
+  );
+}
+
+// Market switcher (Hyperliquid-style): the market name is the button; it opens a searchable list
+// grouped Housing / Real-world, ranked by open interest. Escape or a click outside closes it.
+function Picker({ open, setOpen, children, label }: { open: boolean; setOpen: (v: boolean) => void; children: React.ReactNode; label: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const d = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    addEventListener("keydown", k); addEventListener("pointerdown", d);
+    return () => { removeEventListener("keydown", k); removeEventListener("pointerdown", d); };
+  }, [open, setOpen]);
+  return (
+    <div ref={box} className="mt-picker">
+      <button type="button" className="mt-picker-btn" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}>
+        {label}
+        <CaretDown size={16} weight="bold" className={`mt-caret ${open ? "is-open" : ""}`} aria-hidden />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div role="dialog" aria-label="Choose a market" className="mt-pop"
+            initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}>
+            {children}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -58,7 +89,8 @@ export default function MarketsTerminal() {
   const now = useNow();
   const [tabSel, setTab] = useState<Tab | null>(null);
   const [q, setQ] = useState("");
-  const [view, setView] = useState<"chart" | "about">("chart");
+  const [view, setView] = useState<"positions" | "about">("positions");
+  const [pick, setPick] = useState(false);
 
   const all = useMemo(() => (tiles.data?.tiles ?? []).filter(isPerp), [tiles.data]);
   const id = params.get("m") ?? DEFAULT_ID;
@@ -83,7 +115,7 @@ export default function MarketsTerminal() {
   const live = chain.data?.live[t.id];
   const feed = chain.data?.feeds[t.id];
   const city = cityName(t);
-  const select = (next: string) => router.replace(`${path}?m=${encodeURIComponent(next)}`, { scroll: false });
+  const select = (next: string) => { setPick(false); router.replace(`${path}?m=${encodeURIComponent(next)}`, { scroll: false }); };
   const switchGroup = (g: "housing" | "other") => {
     if (g === group) return;
     const first = all.filter((x) => (g === "other" ? isOther(x) : !isOther(x)))
@@ -100,140 +132,148 @@ export default function MarketsTerminal() {
   const pmMarkets = (pm.data ?? []).filter((m) => feed && m.feed === feed.feed && !m.resolved).slice(0, 4);
 
   return (
-    <div className="space-y-3 -mt-2">
-      {/* two product groups, always visible */}
-      <nav className="grid grid-cols-2 gap-3" aria-label="Perp groups">
-        {([
-          ["housing", "Housing Perps", "Home values and rents in US cities · longs earn rent yield"],
-          ["other", "Real-World Perps", "Prices across the US economy: gas, eggs, used cars, airfares, dining…"],
-        ] as const).map(([g, title, sub]) => (
-          <button key={g} onClick={() => switchGroup(g)} aria-pressed={group === g}
-            className={`card text-left px-5 py-4 transition-colors ${group === g ? "ring-2 ring-accent bg-panel" : "opacity-70 hover:opacity-100"}`}>
-            <div className="flex items-baseline gap-2">
-              <span className="text-xl sm:text-2xl font-extrabold tracking-tight">{title}</span>
-              <span className="chip num">{counts[g]} markets</span>
-            </div>
-            <div className="text-xs sm:text-sm text-muted mt-1">{sub}</div>
-          </button>
-        ))}
-      </nav>
-      {/* header bar */}
-      <section className="card px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="flex items-center gap-3 pr-2">
-          <MarketIcon t={t} size={40} />
-          <div>
-            <Link href="/markets" className="text-[11px] text-muted hover:text-text"><ArrowLeft size={14} className="inline-block align-[-2px]" aria-hidden /> All markets</Link>
-            <div className="text-xl font-extrabold tracking-tight">{marketName(t)}</div>
-            <div className="text-[11px] text-muted num">{t.id} · USDC perp</div>
-          </div>
-          {live && <span className="chip num text-accent">{live.maxLev}×</span>}
-          {live?.paused && <span className="chip text-down">feed paused</span>}
-        </div>
-        <HeaderStat label="Mark" value={live ? usd(live.mark) : "–"} title="Index × (1 + skew premium). Trades fill here." />
-        <HeaderStat label="Oracle" value={fmtLevel(t, live?.index ?? t.level)} title="Council-published Zillow value" />
-        <HeaderStat label="1y change" value={pct(t.yoy_pct)} tone={(t.yoy_pct ?? 0) >= 0 ? "up" : "down"} />
-        <HeaderStat label="Open interest" value={live ? usd(oiOf(live)) : "–"} />
-        <HeaderStat label="Rent yield" value={bps(t.yield_bps)} />
-        <HeaderStat label="Funding to longs / yr" value={live ? pct(live.longApr * 100) : carry == null ? "–" : pct(carry)}
-          tone={(live ? live.longApr : carry ?? 0) >= 0 ? "up" : "down"} title={`Rent yield − ${(cash / 100).toFixed(2)}% cash rate, plus skew`} />
-        <HeaderStat label="Next funding" value={nextFunding == null ? "–" : hms(nextFunding)} />
-        <div className="ml-auto hidden xl:flex items-center gap-2"><SourceBadge t={t} /><span className="chip num">as of {t.as_of}</span></div>
-      </section>
-
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_300px_340px]">
-        {/* chart / about */}
-        <section className="card overflow-hidden">
-          <div className="flex border-b border-line text-sm">
-            {(["chart", "about"] as const).map((v) => (
-              <button key={v} onClick={() => setView(v)}
-                className={`px-4 py-3 border-b-2 -mb-px ${view === v ? "border-accent font-semibold" : "border-transparent text-muted hover:text-text"}`}>
-                {v === "chart" ? "Chart" : "About this market"}
+    <div className="mt">
+      {/* market bar: the switcher, then the numbers that matter, in one line */}
+      <section className="mt-bar">
+        <Picker open={pick} setOpen={setPick} label={
+          <>
+            <MarketIcon t={t} size={36} />
+            <span className="mt-name-wrap">
+              <span className="mt-name">{marketName(t)}</span>
+              <span className="mt-id num">{t.id} · USDC perp{live ? ` · ${live.maxLev}×` : ""}</span>
+            </span>
+          </>
+        }>
+          <div className="mt-seg" role="tablist" aria-label="Perp groups">
+            {([["housing", "Housing Perps"], ["other", "Real-World Perps"]] as const).map(([g, title]) => (
+              <button key={g} role="tab" aria-selected={group === g} onClick={() => switchGroup(g)} className={group === g ? "is-on" : ""}>
+                {title} <span className="num">{counts[g]}</span>
               </button>
             ))}
-            <span className="ml-auto self-center pr-4 text-[11px] text-muted num">{h.length ? `${h[0].d} → ${h[h.length - 1].d} · monthly` : ""}</span>
           </div>
-          {view === "chart" ? (
-            <div className="p-4">
-              <CandleChart data={h} symbol={t.id} exchange={Object.values(t.source)[0]?.attribution.split(",")[0] ?? null} height={400}
-                priceFmt={(v) => fmtLevel(t, v)}
-                axisFmt={(v) => (t.unit === "USD" ? `$${compact(v)}` : v.toLocaleString("en-US", { maximumFractionDigits: v < 10 ? 3 : 1 }))} />
-            </div>
-          ) : (
-            <div className="p-5 space-y-4 text-sm leading-relaxed">
-              <p>
-                <b>{marketName(t)}</b> tracks{" "}
-                {isOther(t) ? <>{t.name} ({t.unit}), a monthly US government series</>
-                  : t.kind === "rent" ? <>the typical monthly asking rent in {city}, from the Zillow Observed Rent Index (ZORI)</>
-                  : <>the typical home value in {city}, from the Zillow Home Value Index (ZHVI)</>}
-                . A council of 5 publishes each monthly print on-chain; 3 of 5 must agree, and a move over{" "}
-                {((t.max_move_bps ?? (t.id === "US-DINING" ? 1000 : 500)) / 100).toFixed(0)}% pauses the feed.
-              </p>
-              <p>
-                {t.kind !== "home"
-                  ? "This index pays no yield, so funding comes only from skew: the crowded side pays the other side and the pool."
-                  : `Longs earn the city's rent yield (${bps(t.yield_bps)}) minus the ${(cash / 100).toFixed(2)}% cash rate, paid as funding every period. Crowded sides pay a skew premium.`}{" "}
-                Your counterparty is the LP vault, so there is no order book and no spread to cross.
-              </p>
-              <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-2 num">
-                <dt className="text-muted">Latest print</dt><dd>{fmtLevel(t)} ({t.as_of})</dd>
-                <dt className="text-muted">Month on month</dt><dd>{pct(t.mom_pct)}</dd>
-                <dt className="text-muted">Oracle round</dt><dd>{feed?.round ?? "–"}</dd>
-                <dt className="text-muted">Funding interval</dt><dd>{live ? `${(live.intervalSecs / 3600).toFixed(live.intervalSecs < 3600 ? 2 : 0)} h` : "–"}</dd>
-                {Object.entries(t.source).map(([k, s]) => (
-                  <Fragment key={k}><dt className="text-muted">Source ({k})</dt>
-                    <dd className="truncate"><a className="text-accent hover:underline" href={s.url} target="_blank" rel="noreferrer">{s.attribution}</a> · sha256 {s.sha256.slice(0, 10)}…</dd></Fragment>
-                ))}
-              </dl>
+          <label className="mt-search">
+            <MagnifyingGlass size={16} aria-hidden />
+            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search city…" aria-label="Search markets" />
+          </label>
+          {group === "housing" && (
+            <div className="mt-sub">
+              {(["home", "rent"] as const).map((k) => (
+                <button key={k} onClick={() => setTab(k)} className={tab === k ? "is-on" : ""}>{k === "home" ? "Homes" : "Rents"}</button>
+              ))}
             </div>
           )}
-        </section>
-
-        {/* ranked markets (the column an order book would take) */}
-        <section className="card flex flex-col max-h-[520px] lg:max-h-none overflow-hidden">
-          <div className="flex text-sm border-b border-line">
-            {(group === "other" ? (["other"] as const) : (["home", "rent"] as const)).map((k) => (
-              <button key={k} onClick={() => setTab(k)}
-                className={`flex-1 py-3 border-b-2 -mb-px ${tab === k ? "border-accent font-semibold" : "border-transparent text-muted hover:text-text"}`}>
-                {k === "home" ? "Homes" : k === "rent" ? "Rents" : "All real-world"}
-              </button>
-            ))}
-          </div>
-          <div className="p-2 border-b border-line">
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search city…" aria-label="Search markets"
-              className="w-full bg-bg border border-line rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div className="grid grid-cols-[22px_1fr_auto] gap-2 px-3 py-2 text-[11px] text-muted"><span>#</span><span>Market</span><span className="text-right">OI · 1y</span></div>
-          <ol className="overflow-y-auto flex-1 lg:max-h-[440px]">
-            {ranked.map(({ t: x, live: lm }, i) => (
+          <div className="mt-row mt-row-head"><span>Market</span><span>OI · 1y</span></div>
+          <ol className="mt-list">
+            {ranked.map(({ t: x, live: lm }) => (
               <li key={x.id}>
-                <button onClick={() => select(x.id)}
-                  className={`market-row w-full grid grid-cols-[22px_1fr_auto] gap-2 px-3 py-2 text-left text-sm ${x.id === t.id ? "bg-panel-2" : ""}`}>
-                  <span className="text-muted num text-xs pt-1">{i + 1}</span>
-                  <span className="min-w-0 flex items-center gap-2">
-                    <MarketIcon t={x} size={22} />
+                <button onClick={() => select(x.id)} className={`mt-row ${x.id === t.id ? "is-on" : ""}`}>
+                  <span className="mt-row-name">
+                    <MarketIcon t={x} size={24} />
                     <span className="min-w-0">
-                    <span className="block font-medium truncate">{marketName(x)}</span>
-                    <span className="block text-[11px] text-muted num">{fmtLevel(x)}</span>
+                      <span className="block truncate font-medium">{marketName(x)}</span>
+                      <span className="block text-[12px] text-muted num">{fmtLevel(x)}</span>
                     </span>
                   </span>
                   <span className="text-right num">
-                    <span className="block text-xs">{lm ? `$${compact(oiOf(lm))}` : "–"}</span>
-                    <span className={`block text-[11px] ${(x.yoy_pct ?? 0) >= 0 ? "text-up" : "text-down"}`}>{pct(x.yoy_pct, 1)}</span>
+                    <span className="block text-[13px]">{lm ? `$${compact(oiOf(lm))}` : "–"}</span>
+                    <span className={`block text-[12px] ${(x.yoy_pct ?? 0) >= 0 ? "text-up" : "text-down"}`}>{pct(x.yoy_pct, 1)}</span>
                   </span>
                 </button>
               </li>
             ))}
             {ranked.length === 0 && <li className="px-3 py-6 text-center text-muted text-sm">No markets match.</li>}
           </ol>
-        </section>
+        </Picker>
 
-        {/* trade */}
-        <aside className="space-y-3">
+        <div className="mt-stats">
+          <HeaderStat label="Mark" value={live ? usd(live.mark) : "–"} title="Index × (1 + skew premium). Trades fill here." />
+          <HeaderStat label="Oracle" value={fmtLevel(t, live?.index ?? t.level)} title="Council-published Zillow value" />
+          <HeaderStat label="1y change" value={pct(t.yoy_pct)} tone={(t.yoy_pct ?? 0) >= 0 ? "up" : "down"} />
+          <HeaderStat label="Open interest" value={live ? usd(oiOf(live)) : "–"} />
+          <HeaderStat label="Rent yield" value={bps(t.yield_bps)} />
+          <HeaderStat label="Funding to longs / yr" value={live ? pct(live.longApr * 100) : carry == null ? "–" : pct(carry)}
+            tone={(live ? live.longApr : carry ?? 0) >= 0 ? "up" : "down"} title={`Rent yield − ${(cash / 100).toFixed(2)}% cash rate, plus skew`} />
+          <HeaderStat label="Next funding" value={nextFunding == null ? "–" : hms(nextFunding)} />
+        </div>
+        {live?.paused && <span className="chip text-down">feed paused</span>}
+      </section>
+
+      <div className="mt-grid">
+        <div className="mt-main">
+          {/* chart: the price is the hero, as on Robinhood */}
+          <section className="mt-card mt-chart">
+            <CandleChart data={h} symbol={t.id} exchange={Object.values(t.source)[0]?.attribution.split(",")[0] ?? null} height={420}
+              priceFmt={(v) => fmtLevel(t, v)}
+              axisFmt={(v) => (t.unit === "USD" ? `$${compact(v)}` : v.toLocaleString("en-US", { maximumFractionDigits: v < 10 ? 3 : 1 }))} />
+            <div className="mt-chart-foot">
+              <SourceBadge t={t} />
+              <span className="num">{h.length ? `${h[0].d} → ${h[h.length - 1].d} · monthly` : ""}</span>
+            </div>
+          </section>
+
+          {/* bottom panel: positions and the market's facts, as tabs */}
+          <section className="mt-card">
+            <div className="mt-tabs" role="tablist">
+              {(["positions", "about"] as const).map((v) => (
+                <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={view === v ? "is-on" : ""}>
+                  {v === "positions" ? "Positions" : "About this market"}
+                </button>
+              ))}
+            </div>
+            {view === "positions" ? (
+              <div className="mt-pane">
+                {live ? <Positions m={live} city={marketName(t)} empty={<p className="text-sm text-muted">{s ? "No open position here yet." : "Connect a wallet to see your positions here."}</p>} />
+                  : <p className="text-sm text-muted">{chain.isError ? "Could not read this market from the chain." : chain.isLoading ? "Loading market…" : "This market is not live yet."}</p>}
+              </div>
+            ) : (
+              <div className="mt-pane space-y-4 text-[15px] leading-relaxed">
+                <p>
+                  <b>{marketName(t)}</b> tracks{" "}
+                  {isOther(t) ? <>{t.name} ({t.unit}), a monthly US government series</>
+                    : t.kind === "rent" ? <>the typical monthly asking rent in {city}, from the Zillow Observed Rent Index (ZORI)</>
+                    : <>the typical home value in {city}, from the Zillow Home Value Index (ZHVI)</>}
+                  . A council of 5 publishes each monthly print on-chain; 3 of 5 must agree, and a move over{" "}
+                  {((t.max_move_bps ?? (t.id === "US-DINING" ? 1000 : 500)) / 100).toFixed(0)}% pauses the feed.
+                </p>
+                <p className="text-muted">
+                  {t.kind !== "home"
+                    ? "This index pays no yield, so funding comes only from skew: the crowded side pays the other side and the pool."
+                    : `Longs earn the city's rent yield (${bps(t.yield_bps)}) minus the ${(cash / 100).toFixed(2)}% cash rate, paid as funding every period. Crowded sides pay a skew premium.`}{" "}
+                  Your counterparty is the LP vault, so there is no order book and no spread to cross.
+                </p>
+                <dl className="mt-facts num">
+                  <div><dt>Latest print</dt><dd>{fmtLevel(t)} ({t.as_of})</dd></div>
+                  <div><dt>Month on month</dt><dd>{pct(t.mom_pct)}</dd></div>
+                  <div><dt>Oracle round</dt><dd>{feed?.round ?? "–"}</dd></div>
+                  <div><dt>Funding interval</dt><dd>{live ? `${(live.intervalSecs / 3600).toFixed(live.intervalSecs < 3600 ? 2 : 0)} h` : "–"}</dd></div>
+                  {Object.entries(t.source).map(([k, src]) => (
+                    <Fragment key={k}><div className="sm:col-span-2"><dt>Source ({k})</dt>
+                      <dd className="truncate"><a className="text-accent hover:underline" href={src.url} target="_blank" rel="noreferrer">{src.attribution}</a> · sha256 {src.sha256.slice(0, 10)}…</dd></div></Fragment>
+                  ))}
+                </dl>
+              </div>
+            )}
+          </section>
+
+          {/* prediction markets on this city's next print */}
+          <section className="mt-predict">
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 className="mt-h2">Predict {isOther(t) ? marketName(t) : city.replace(/,.*$/, "")}&apos;s next print</h2>
+              <Link href="/events" className="text-sm text-accent hover:underline whitespace-nowrap">All predictions <ArrowRight size={14} className="inline-block align-[-2px]" aria-hidden /></Link>
+            </div>
+            {pm.isError ? <p className="text-sm text-muted">Could not load prediction markets from the chain.</p>
+              : pmMarkets.length === 0 ? <p className="text-sm text-muted">No open prediction markets on this feed yet.</p>
+              : <div className="grid sm:grid-cols-2 gap-3">{pmMarkets.map((m) => <PmCard key={m.key} m={m} city={city} unit={t.unit} />)}</div>}
+          </section>
+        </div>
+
+        {/* trade: sticky on the right */}
+        <aside className="mt-side">
           {live ? <TradePanel m={live} city={marketName(t)} /> : (
-            <div className="card p-4 text-sm text-muted">This market is not on the connected cluster yet. Run the keepers bootstrap to open it.</div>
+            <div className="mt-card mt-pane text-sm text-muted">This market is not on the connected cluster yet. Run the keepers bootstrap to open it.</div>
           )}
           {live && (
-            <div className="card p-4 text-sm space-y-2 num">
+            <div className="mt-card mt-pane text-sm space-y-2 num">
               <div className="flex justify-between"><span className="text-muted">Long OI</span><span className="text-up">{usd(live.oiLong)}</span></div>
               <div className="flex justify-between"><span className="text-muted">Short OI</span><span className="text-down">{usd(live.oiShort)}</span></div>
               <Bar long={live.oiLong} short={live.oiShort} cap={live.cap} />
@@ -241,24 +281,8 @@ export default function MarketsTerminal() {
               <div className="flex justify-between"><span className="text-muted">Cap per side</span><span>{usd(live.cap)}</span></div>
             </div>
           )}
+          <Link href="/markets" className="mt-back"><ArrowLeft size={14} aria-hidden /> All markets</Link>
         </aside>
-      </div>
-
-      {/* bottom: positions + prediction markets on this city */}
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_640px]">
-        <div className="space-y-3">
-          {live ? <Positions m={live} city={marketName(t)} empty={<div className="card p-4 text-sm text-muted">{s ? "No open position here yet." : "Connect a wallet to see your positions here."}</div>} />
-            : <div className="card p-4 text-sm text-muted">{chain.isError ? "Could not read this market from the chain." : chain.isLoading ? "Loading market…" : "This market is not live yet."}</div>}
-        </div>
-        <section className="space-y-2">
-          <div className="flex items-baseline justify-between">
-            <h2 className="font-bold">Predict {isOther(t) ? marketName(t) : city.replace(/,.*$/, "")}&apos;s next print</h2>
-            <Link href="/events" className="text-sm text-accent hover:underline">All predictions <ArrowRight size={14} className="inline-block align-[-2px]" aria-hidden /></Link>
-          </div>
-          {pm.isError ? <p className="text-sm text-muted">Could not load prediction markets from the chain.</p>
-            : pmMarkets.length === 0 ? <p className="text-sm text-muted">No open prediction markets on this feed yet.</p>
-            : <div className="grid sm:grid-cols-2 gap-3">{pmMarkets.map((m) => <PmCard key={m.key} m={m} city={city} unit={t.unit} />)}</div>}
-        </section>
       </div>
     </div>
   );

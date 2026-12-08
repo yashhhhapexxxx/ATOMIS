@@ -52,8 +52,8 @@ export default function ThemeToggle() {
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
         { ...base, delay: 3 * GAP, pseudoElement: "::view-transition-new(root)" },
       );
-    });
-    vt.finished.finally(() => rings.remove());
+    }).catch(() => {}); // skipped transition (e.g. tab hidden): the theme still switches
+    vt.finished.catch(() => {}).finally(() => rings.remove());
   }
 
   const dark = theme === "dark";
