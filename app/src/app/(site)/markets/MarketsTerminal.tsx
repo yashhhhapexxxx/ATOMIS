@@ -15,6 +15,7 @@ import TradePanel, { Positions } from "@/components/TradePanel";
 import { useSigner } from "@/lib/wallet";
 import PmCard from "@/components/PmCard";
 import MarketIcon from "@/components/MarketIcon";
+import { PerpPrintBanner } from "@/components/PrintBanners";
 
 const CandleChart = dynamic(() => import("@/components/CandleChart"), { ssr: false });
 
@@ -133,6 +134,7 @@ export default function MarketsTerminal() {
 
   return (
     <div className="mt">
+      <PerpPrintBanner />
       {/* market bar: the switcher, then the numbers that matter, in one line */}
       <section className="mt-bar">
         <Picker open={pick} setOpen={setPick} label={

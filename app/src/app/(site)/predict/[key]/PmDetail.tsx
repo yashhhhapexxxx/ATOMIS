@@ -11,6 +11,7 @@ import { usePmHistory, type HistPoint } from "@/lib/pmHistory";
 import PmCard from "@/components/PmCard";
 import PmGauge from "@/components/PmGauge";
 import PmInfoCard from "@/components/PmInfoCard";
+import { PmPrintBanner } from "@/components/PrintBanners";
 
 export default function PmDetail({ marketKey }: { marketKey: string }) {
   const pm = usePmMarkets();
@@ -27,6 +28,7 @@ export default function PmDetail({ marketKey }: { marketKey: string }) {
 
   return (
     <div className="space-y-6">
+      <PmPrintBanner m={m} now={now} />
       <Link href="/predict" className="inline-flex text-sm font-semibold text-muted hover:text-text"><ArrowLeft size={14} className="inline-block align-[-2px]" aria-hidden /> All markets</Link>
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="min-w-0 space-y-5">

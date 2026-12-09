@@ -227,3 +227,13 @@ export function Ticker() {
     </div>
   );
 }
+
+/** One-line, always-on "next print" strip: white surface, hairline border, a gold (perps) or pink (predict) dot. */
+export function PrintBanner({ tone = "gold", children }: { tone?: "gold" | "pink"; children: ReactNode }) {
+  return (
+    <div role="status" className="flex items-center gap-2.5 overflow-hidden rounded-full border border-line bg-[var(--surface-raise)] px-4 py-2 text-[13px] text-[var(--text-2)]">
+      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: tone === "gold" ? GOLD : PINK }} />
+      <span className="truncate">{children}</span>
+    </div>
+  );
+}

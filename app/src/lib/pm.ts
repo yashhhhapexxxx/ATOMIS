@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { localDay, localDayTime, zillowPrintTs } from "./print";
 import { useQuery } from "@tanstack/react-query";
 import { fx, num, programs, tileIdOf } from "@/chain";
 import { leff, priceYes } from "@/chain/math";
@@ -71,12 +72,10 @@ export function useNow() {
 export const fmtRef = (m: PmView, t?: Tile) =>
   !t || t.unit === "USD" ? usd(m.refValue, 2) : `${m.refValue.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${t.unit}`;
 
-/** Trading closes at expiryTs. The print is published RELEASE_BUFFER_DAYS later (Zillow's release is the 16th,
- *  trading closes on the 14th; keepers/src/keepers.ts uses the same buffer). */
-const RELEASE_BUFFER_DAYS = 2;
-const fmtDay = (ts: number) => new Date(ts * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-export const closeDate = (m: PmView) => fmtDay(m.expiryTs);
-export const releaseDate = (m: PmView) => fmtDay(m.expiryTs + RELEASE_BUFFER_DAYS * 86400);
+/** Trading closes at the market's own expiryTs (on-chain). The print it resolves on is Zillow's first monthly
+ *  release after that close (the 16th: see lib/print.ts). Both are shown in the user's local time. */
+export const closeDate = (m: PmView) => localDayTime(m.expiryTs);
+export const releaseDate = (m: PmView) => localDay(zillowPrintTs(m.expiryTs));
 
 export type PmStatus = "LIVE" | "CLOSED" | "VOIDED" | "RESOLVED YES" | "RESOLVED NO";
 /** The print for this market is already out (the feed reached its round) but the market is not resolved yet. */

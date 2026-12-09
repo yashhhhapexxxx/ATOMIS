@@ -17,6 +17,7 @@ import MarketIcon from "@/components/MarketIcon";
 import { PageHead, AmountBox, AssetCell, BigStats, CTA_GRAD, Cta, InfoRows, ListCard, Notice, rowCls } from "@/components/kit";
 import { cuIx, SYS, TOKEN, useRefresh, useSigner } from "@/lib/wallet";
 import { poll } from "@/lib/poll";
+import { PmPrintBanner } from "@/components/PrintBanners";
 
 const EDGE = 0.03, MAX_MULT = 25, MIN_LEG_P = 0.05;
 const FEATURED = ["MIAMI-HOME", "SF-HOME", "NYC-HOME"];
@@ -182,8 +183,12 @@ export default function PredictPage() {
   const aside = hero ?? list[0];
   const asideTile = aside ? tileOfFeed.get(aside.feed) : undefined;
 
+  // the open market that closes first: its on-chain expiry is the next trading close
+  const nextOpen = (pm.data ?? []).filter((m) => !m.resolved && m.expiryTs > now).sort((a, b) => a.expiryTs - b.expiryTs)[0];
+
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
+      <PmPrintBanner m={nextOpen} now={now} />
       {/* category bar */}
       <div className="sticky top-[72px] z-20 -mx-4 border-b border-line bg-[var(--bg)]/90 px-4 backdrop-blur-xl sm:-mx-6 sm:px-6">
         <div className="flex items-center gap-1 overflow-x-auto py-3">

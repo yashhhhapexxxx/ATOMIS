@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import TradePanel from "@/components/TradePanel";
 import { AssetCell, BigStats, Chips, ListCard, PageHead, RowArrow, SplitLayout, rowCls } from "@/components/kit";
 import { bps, cityName, compact, fmtLevel, pct, useChain, useHistory, useTiles, type LiveMarket, type Tile } from "@/lib/data";
+import { PerpPrintBanner } from "@/components/PrintBanners";
 
 type Group = "housing" | "other";
 type Sub = "all" | "home" | "rent";
@@ -87,6 +88,7 @@ export default function MarketsList() {
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
+      <PerpPrintBanner />
       <PageHead eyebrow="Markets" title="Trade the real economy."
         sub="Perpetual futures on US home prices and rents. 24/7, in USDC." />
       <BigStats items={[
