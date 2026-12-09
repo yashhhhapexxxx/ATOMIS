@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="docs/assets/atomis-cover.svg" alt="Atomis Markets: trade the housing market like a stock, get paid rent while you hold it" width="100%" />
+<img src="docs/assets/atomis-hero.png" alt="Atomis: housing markets that pay rent" width="100%" />
 
 ### Perpetual Futures on 201 US Housing Markets, with Rent Paid as Funding
 
