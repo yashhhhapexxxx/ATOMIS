@@ -167,9 +167,19 @@ Funding is cranked every 8 hours across 200+ markets, positions start at $1, and
 
 ### **See Atomis Run**
 
-🎬 **Demo video (3 min):** [https://youtu.be/WmmqzA8KlvU](https://youtu.be/WmmqzA8KlvU) · 📊 **Pitch video:** [https://youtu.be/mtFkzCAvtGM](https://youtu.be/mtFkzCAvtGM) · 🛠️ **Technical video:** [https://youtu.be/7ah1E23S4Zs](https://youtu.be/7ah1E23S4Zs) · 💻 **Repository:** [https://github.com/yashhhhapexxxx/ATOMIS](https://github.com/yashhhhapexxxx/ATOMIS)
+🌐 **Live app (Solana devnet):** [https://atomis-gray.vercel.app](https://atomis-gray.vercel.app) · 🎬 **Demo video (3 min):** [https://youtu.be/WmmqzA8KlvU](https://youtu.be/WmmqzA8KlvU) · 📊 **Pitch video:** [https://youtu.be/mtFkzCAvtGM](https://youtu.be/mtFkzCAvtGM) · 🛠️ **Technical video:** [https://youtu.be/7ah1E23S4Zs](https://youtu.be/7ah1E23S4Zs) · 💻 **Repository:** [https://github.com/yashhhhapexxxx/ATOMIS](https://github.com/yashhhhapexxxx/ATOMIS)
 
-> **Devnet deployment is next.** The four programs, keepers and app are built and tested end to end; when they go live on devnet this section gets explorer links. See [Progress During the Hackathon](#️-progress-during-the-hackathon) for what is and isn't finished.
+> **Live on Solana devnet (SBPF v3).** All four programs are deployed and running on devnet, with the oracle council publishing and the keepers running.
+
+| Program | Devnet program ID |
+| --- | --- |
+| **blocks_oracle** | [`EPyZ7LUvrT1vJoNGpYUTfyEFKBLpBSj7L4YhU1zMehDZ`](https://explorer.solana.com/address/EPyZ7LUvrT1vJoNGpYUTfyEFKBLpBSj7L4YhU1zMehDZ?cluster=devnet) |
+| **blocks_perps** | [`CeCXAMhvKfZy7wnc5A3spUSvbwPko7p5Hmy2dur9SxZA`](https://explorer.solana.com/address/CeCXAMhvKfZy7wnc5A3spUSvbwPko7p5Hmy2dur9SxZA?cluster=devnet) |
+| **blocks_predict** | [`2ERnunrk3mkB2Mpds5aM3KTZLtesQSASHNddE6KEmiwi`](https://explorer.solana.com/address/2ERnunrk3mkB2Mpds5aM3KTZLtesQSASHNddE6KEmiwi?cluster=devnet) |
+| **blocks_shield** | [`2cvz6moMvi3si5mkQ8TfD4hQHaJiBduL7kc9WLXVkeLu`](https://explorer.solana.com/address/2cvz6moMvi3si5mkQ8TfD4hQHaJiBduL7kc9WLXVkeLu?cluster=devnet) |
+| **Demo USDC mint** | [`6hiCojxB5vQYbHwmQy9QKmjT6cQ8xqKjUqgYnFVNRzZ`](https://explorer.solana.com/address/6hiCojxB5vQYbHwmQy9QKmjT6cQ8xqKjUqgYnFVNRzZ?cluster=devnet) |
+
+On devnet: **221** oracle feeds, **216** perp markets (each seeded with $100k of LP), **438** prediction markets.
 
 ### **Quick Start Guide**
 
@@ -188,12 +198,12 @@ Funding is cranked every 8 hours across 200+ markets, positions start at $1, and
 
 ### **Programs**
 
-| Program | Purpose | Program ID (declared) | Status |
+| Program | Purpose | Program ID | Status |
 | --- | --- | --- | --- |
-| **blocks_oracle** | Council of Appraisers: commit-reveal, weighted median, pauses, timelocks | `EPyZ7LUvrT1vJoNGpYUTfyEFKBLpBSj7L4YhU1zMehDZ` | Tested · not deployed |
-| **blocks_perps** | Housing perps, LP vault, funding, liquidations, insurance fund | `CeCXAMhvKfZy7wnc5A3spUSvbwPko7p5Hmy2dur9SxZA` | Tested · not deployed |
-| **blocks_predict** | pm-AMM print markets, sealed bets, parlays | `2ERnunrk3mkB2Mpds5aM3KTZLtesQSASHNddE6KEmiwi` | Tested · not deployed |
-| **blocks_shield** | Owner proofs, one-click hedge, opacity score, data royalties | `2cvz6moMvi3si5mkQ8TfD4hQHaJiBduL7kc9WLXVkeLu` | Tested · not deployed |
+| **blocks_oracle** | Council of Appraisers: commit-reveal, weighted median, pauses, timelocks | [`EPyZ7LUvrT1vJoNGpYUTfyEFKBLpBSj7L4YhU1zMehDZ`](https://explorer.solana.com/address/EPyZ7LUvrT1vJoNGpYUTfyEFKBLpBSj7L4YhU1zMehDZ?cluster=devnet) | Live on Solana devnet (SBPF v3) |
+| **blocks_perps** | Housing perps, LP vault, funding, liquidations, insurance fund | [`CeCXAMhvKfZy7wnc5A3spUSvbwPko7p5Hmy2dur9SxZA`](https://explorer.solana.com/address/CeCXAMhvKfZy7wnc5A3spUSvbwPko7p5Hmy2dur9SxZA?cluster=devnet) | Live on Solana devnet (SBPF v3) |
+| **blocks_predict** | pm-AMM print markets, sealed bets, parlays | [`2ERnunrk3mkB2Mpds5aM3KTZLtesQSASHNddE6KEmiwi`](https://explorer.solana.com/address/2ERnunrk3mkB2Mpds5aM3KTZLtesQSASHNddE6KEmiwi?cluster=devnet) | Live on Solana devnet (SBPF v3) |
+| **blocks_shield** | Owner proofs, one-click hedge, opacity score, data royalties | [`2cvz6moMvi3si5mkQ8TfD4hQHaJiBduL7kc9WLXVkeLu`](https://explorer.solana.com/address/2cvz6moMvi3si5mkQ8TfD4hQHaJiBduL7kc9WLXVkeLu?cluster=devnet) | Live on Solana devnet (SBPF v3) |
 
 <details>
 <summary><b>Market parameters at bootstrap</b></summary>
@@ -234,7 +244,7 @@ The app is a full trading terminal: a ranked market list with Miami, San Francis
 
 Before submission we ran a line-by-line review of our own programs, and it found real bugs. A parlay could push a leg's price and lock it in within the same slot; a paused feed still let traders exit at a stale price; the admin could write any price and so liquidate anyone; and the new royalty route could drain the LP reserve. We proved each with failing tests, then fixed them: same-slot refusal plus a time-weighted reference price, a usable-feed check on every path, council-only price writes, and a reserve check on royalties.
 
-A few things are deliberately rough, and we'd rather say so. The programs are not deployed to a public network yet. The Shield attestor is a development key that signs any range within the program's 2× limit and doesn't check title records. Only market orders exist. Funding is paid through the vault, so LPs carry one-sided-book risk (quantified below). The code has not had a professional audit.
+A few things are deliberately rough, and we'd rather say so. The programs are live on devnet only, not mainnet. The Shield attestor is a development key that signs any range within the program's 2× limit and doesn't check title records. Only market orders exist. Funding is paid through the vault, so LPs carry one-sided-book risk (quantified below). The code has not had a professional audit.
 
 ---
 
@@ -785,8 +795,13 @@ python3 -m indexer.backtest    # → indexer/out/backtest.json
 
 ```bash
 ./scripts/deploy-devnet.sh                   # needs a funded deployer key; never commit keys
-FUNDING_INTERVAL_SECS=3600 npx tsx keepers/src/bootstrap.ts
+DEPLOY_ONLY=blocks_oracle ./scripts/deploy-devnet.sh   # build + deploy only the named programs, then stop
+SKIP_DEPLOY=1 ./scripts/deploy-devnet.sh     # programs already deployed: bootstrap, publish, first keeper pass
 ```
+
+Devnet no longer accepts SBPF v0–v2 deployments (SIMD-0500), so the script builds each program for SBPF v3
+(`cargo build-sbf --arch v3 --tools-version v1.57`, one manifest at a time) and refuses any `.so` whose ELF
+`e_flags` is not 3. Programs are deployed at their exact size; use `solana program extend` if an upgrade needs room.
 
 Keys never go in git: `keepers/.keys/`, `*-keypair.json` and `.env*` are ignored. The admin key never goes to Vercel.
 

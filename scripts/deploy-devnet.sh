@@ -2,6 +2,9 @@
 # Deploy the 4 programs to devnet and set everything up.
 #   ./scripts/deploy-devnet.sh            (deploy + bootstrap + first publish + first keeper pass)
 #   SKIP_DEPLOY=1 ./scripts/deploy-devnet.sh   (programs already deployed: only the setup steps)
+#   DEPLOY_ONLY="blocks_oracle" ./scripts/deploy-devnet.sh   (build + deploy only these programs, then stop)
+# Programs are built for SBPF v3 (devnet disables deployment of v0-v2, SIMD-0500), one manifest at a time:
+# a workspace-wide build unifies features and the `cpi` (no-entrypoint) feature would strip oracle/perps.
 # Safety: one program at a time (write-buffer, then deploy --buffer with an explicit --max-len), the admin
 # balance is checked before every SOL-spending step, the script stops at the first failure, and a buffer
 # it opened is closed (rent returned) if that program's deploy fails.
@@ -12,8 +15,10 @@ export RPC_URL="${RPC_URL:-https://api.devnet.solana.com}"
 case "$RPC_URL" in *127.0.0.1*|*localhost*) echo "refusing: RPC_URL is localnet ($RPC_URL)"; exit 1 ;; esac
 KEY="${ADMIN_KEYPAIR:-$HOME/.config/solana/blocks-dev.json}"
 ADMIN=$(solana address -k "$KEY")
-PROGRAMS="blocks_oracle blocks_perps blocks_predict blocks_shield"
-PRIO=20000            # micro-lamports per compute unit (devnet congestion)
+PROGRAMS="${DEPLOY_ONLY:-blocks_oracle blocks_perps blocks_predict blocks_shield}"
+SBPF_ARCH=v3
+SBF_TOOLS="${SBF_TOOLS:-v1.57}"   # platform-tools with an sbpfv3 sysroot (v1.54 has none)
+PRIO=50000            # micro-lamports per compute unit (devnet congestion)
 RENT_PER_BYTE=6960    # lamports: rent-exempt minimum = (data + 45 header) × 3480 × 2 years
 PROGRAM_PAD=0         # extra bytes of --max-len headroom for later upgrades (costs rent: 6960 lamports/byte)
 FEE_MARGIN=0.05       # SOL kept for transaction fees
@@ -49,6 +54,12 @@ deploy_program() {
   local pid="blocks/target/deploy/$p-keypair.json"   # program id: back it up, losing it means a new program id
   local bufkey="blocks/target/deploy/buffers/$p-buffer.json"
   local size maxlen buf_sol
+  # refuse anything that is not an SBPF v3 ELF (e_flags at byte 48 of the ELF header)
+  local eflags; eflags=$(od -An -t u4 -j 48 -N 4 "$so" | tr -d ' ')
+  if [ "$eflags" != "3" ]; then
+    echo "refusing $p: $so has e_flags=$eflags, devnet needs SBPF v3 (e_flags=3)" >&2
+    exit 1
+  fi
   size=$(stat -c %s "$so")
   maxlen=$((size + PROGRAM_PAD))
   # the buffer holds the rent for `size` bytes; deploy --buffer moves it into the program account
@@ -58,19 +69,27 @@ deploy_program() {
   solana-keygen new --no-bip39-passphrase --silent --force -o "$bufkey"
   OPEN_BUFFER=$(solana address -k "$bufkey")
   solana program write-buffer "$so" --buffer "$bufkey" -k "$KEY" -u "$RPC_URL" \
-    --with-compute-unit-price "$PRIO" --max-sign-attempts 50 --use-rpc
+    --with-compute-unit-price "$PRIO" --max-sign-attempts 100   # TPU, not --use-rpc: RPC writes stalled on devnet
   need_sol "$FEE_MARGIN" "$p deploy"
   solana program deploy --buffer "$OPEN_BUFFER" --program-id "$pid" --max-len "$maxlen" \
-    -k "$KEY" -u "$RPC_URL" --with-compute-unit-price "$PRIO" --max-sign-attempts 50 --use-rpc
+    -k "$KEY" -u "$RPC_URL" --with-compute-unit-price "$PRIO" --max-sign-attempts 100
   OPEN_BUFFER=""   # consumed by the deploy
 }
 
 if [ "${SKIP_DEPLOY:-0}" != "1" ]; then
-  (cd blocks && anchor build)
+  for p in $PROGRAMS; do
+    echo "build $p (sbpf $SBPF_ARCH, platform-tools $SBF_TOOLS)"
+    (cd blocks && cargo build-sbf --arch "$SBPF_ARCH" --tools-version "$SBF_TOOLS" \
+      --manifest-path "programs/$p/Cargo.toml")
+  done
   for p in $PROGRAMS; do
     echo "deploy $p"
     deploy_program "$p"
   done
+  if [ -n "${DEPLOY_ONLY:-}" ]; then
+    echo "DEPLOY_ONLY done ($PROGRAMS): setup steps skipped"
+    exit 0
+  fi
 fi
 (cd indexer && python3 -m indexer.compute)
 cd keepers

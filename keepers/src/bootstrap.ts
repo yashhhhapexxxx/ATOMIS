@@ -1,6 +1,7 @@
 // One-time setup on a cluster: council, one feed per real tile, demo USDC mint,
 // a perp market + LP seed for every tile with a rental yield, and the parlay pool.
 //   npx tsx src/bootstrap.ts            (idempotent: skips anything that exists)
+//   BOOTSTRAP_ONLY=oracle npx tsx src/bootstrap.ts   (only the oracle step: mint, council, feeds)
 import { createMint, getAccount, getOrCreateAssociatedTokenAccount, mintTo, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { LAMPORTS_PER_SOL, sendAndConfirmTransaction, SystemProgram as SP, Transaction } from "@solana/web3.js";
 import {
@@ -66,6 +67,9 @@ async function main() {
       .accountsPartial({ admin: admin.publicKey, council, feed, systemProgram: SystemProgram.programId }).rpc();
     log(`feed ${t.id} = ${t.level} ${t.unit}`);
   }
+
+  // BOOTSTRAP_ONLY=oracle: stop after the oracle program's setup (mint, council, feeds), before perps/predict/shield
+  if (process.env.BOOTSTRAP_ONLY === "oracle") { log(`oracle step done: council + ${tiles.length} feeds`); return; }
 
   const interval = Number(process.env.FUNDING_INTERVAL_SECS ?? 8 * 3600);
   for (const t of PERP_TILES(tiles)) {
