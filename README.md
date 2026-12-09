@@ -1,4 +1,4 @@
-**Live app (Solana devnet):** [https://atomis-gray.vercel.app](https://atomis-gray.vercel.app) · **Demo video (3 min):** [https://youtu.be/WmmqzA8KlvU](https://youtu.be/WmmqzA8KlvU) · **Pitch video:** [https://youtu.be/mtFkzCAvtGM](https://youtu.be/mtFkzCAvtGM) · **Technical video:** [https://youtu.be/7ah1E23S4Zs](https://youtu.be/7ah1E23S4Zs) · **Usage & Setup Guide:** [docs/GUIDE.md](docs/GUIDE.md) · **Repository:** [https://github.com/yashhhhapexxxx/ATOMIS](https://github.com/yashhhhapexxxx/ATOMIS)
+**Live app (Solana devnet):** [https://atomis-gray.vercel.app](https://atomis-gray.vercel.app) · **Demo video (3 min):** [https://www.youtube.com/watch?v=WmmqzA8KIvU](https://www.youtube.com/watch?v=WmmqzA8KIvU) · **Pitch video:** [https://youtu.be/mtFkzCAvtGM](https://youtu.be/mtFkzCAvtGM) · **Technical video:** [https://youtu.be/7ah1E23S4Zs](https://youtu.be/7ah1E23S4Zs) · **Usage & Setup Guide:** [docs/GUIDE.md](docs/GUIDE.md) · **Repository:** [https://github.com/yashhhhapexxxx/ATOMIS](https://github.com/yashhhhapexxxx/ATOMIS)
 
 <div align="center">
 
@@ -15,7 +15,7 @@
 [![pm-AMM](https://img.shields.io/badge/Paradigm-pm--AMM-e8aab6?style=flat-square)](https://www.paradigm.xyz/2024/11/pm-amm)
 [![Tests](https://img.shields.io/badge/Rust_tests-101_passing-34D399?style=flat-square)](#-technology-stack)
 [![Demo](https://img.shields.io/badge/Demo-local_validator-e0b45c?style=flat-square)](#-demo--programs)
-[![Watch the demo](https://img.shields.io/badge/Watch-3--min_demo-d6a27c?style=flat-square&logo=youtube&logoColor=white)](https://youtu.be/WmmqzA8KlvU)
+[![Watch the demo](https://img.shields.io/badge/Watch-3--min_demo-d6a27c?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=WmmqzA8KIvU)
 
 </div>
 
@@ -850,7 +850,7 @@ This project is licensed under the **MIT License**. See [LICENSE](LICENSE).
 - **pm-AMM paper:** [https://www.paradigm.xyz/2024/11/pm-amm](https://www.paradigm.xyz/2024/11/pm-amm)
 - **Anchor docs:** [https://www.anchor-lang.com](https://www.anchor-lang.com)
 - **Zillow Research data:** [https://www.zillow.com/research/data/](https://www.zillow.com/research/data/)
-- **Demo video:** [https://youtu.be/WmmqzA8KlvU](https://youtu.be/WmmqzA8KlvU)
+- **Demo video:** [https://www.youtube.com/watch?v=WmmqzA8KIvU](https://www.youtube.com/watch?v=WmmqzA8KIvU)
 - **Pitch video:** [https://youtu.be/mtFkzCAvtGM](https://youtu.be/mtFkzCAvtGM)
 - **Technical video:** [https://youtu.be/7ah1E23S4Zs](https://youtu.be/7ah1E23S4Zs)
 - **Repository:** [https://github.com/yashhhhapexxxx/ATOMIS](https://github.com/yashhhhapexxxx/ATOMIS)
