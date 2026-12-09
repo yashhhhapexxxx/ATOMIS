@@ -1,3 +1,5 @@
+**Live app (Solana devnet):** [https://atomis-gray.vercel.app](https://atomis-gray.vercel.app) · **Demo video (3 min):** [https://youtu.be/WmmqzA8KlvU](https://youtu.be/WmmqzA8KlvU) · **Pitch video:** [https://youtu.be/mtFkzCAvtGM](https://youtu.be/mtFkzCAvtGM) · **Technical video:** [https://youtu.be/7ah1E23S4Zs](https://youtu.be/7ah1E23S4Zs) · **Repository:** [https://github.com/yashhhhapexxxx/ATOMIS](https://github.com/yashhhhapexxxx/ATOMIS)
+
 <div align="center">
 
 <img src="docs/assets/atomis-cover.svg" alt="Atomis Markets: trade the housing market like a stock, get paid rent while you hold it" width="100%" />
@@ -166,8 +168,6 @@ Funding is cranked every 8 hours across 200+ markets, positions start at $1, and
 ## 🌐 Demo & Programs
 
 ### **See Atomis Run**
-
-**Live app (Solana devnet):** [https://atomis-gray.vercel.app](https://atomis-gray.vercel.app) · **Demo video (3 min):** [https://youtu.be/WmmqzA8KlvU](https://youtu.be/WmmqzA8KlvU) · **Pitch video:** [https://youtu.be/mtFkzCAvtGM](https://youtu.be/mtFkzCAvtGM) · **Technical video:** [https://youtu.be/7ah1E23S4Zs](https://youtu.be/7ah1E23S4Zs) · **Repository:** [https://github.com/yashhhhapexxxx/ATOMIS](https://github.com/yashhhhapexxxx/ATOMIS)
 
 > **Live on Solana devnet (SBPF v3).** All four programs are deployed and running on devnet, with the oracle council publishing and the keepers running.
 
