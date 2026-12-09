@@ -1,4 +1,4 @@
-**Live app (Solana devnet):** [https://atomis-gray.vercel.app](https://atomis-gray.vercel.app) · **Demo video (3 min):** [https://youtu.be/WmmqzA8KlvU](https://youtu.be/WmmqzA8KlvU) · **Pitch video:** [https://youtu.be/mtFkzCAvtGM](https://youtu.be/mtFkzCAvtGM) · **Technical video:** [https://youtu.be/7ah1E23S4Zs](https://youtu.be/7ah1E23S4Zs) · **Repository:** [https://github.com/yashhhhapexxxx/ATOMIS](https://github.com/yashhhhapexxxx/ATOMIS)
+**Live app (Solana devnet):** [https://atomis-gray.vercel.app](https://atomis-gray.vercel.app) · **Demo video (3 min):** [https://youtu.be/WmmqzA8KlvU](https://youtu.be/WmmqzA8KlvU) · **Pitch video:** [https://youtu.be/mtFkzCAvtGM](https://youtu.be/mtFkzCAvtGM) · **Technical video:** [https://youtu.be/7ah1E23S4Zs](https://youtu.be/7ah1E23S4Zs) · **Usage & Setup Guide:** [docs/GUIDE.md](docs/GUIDE.md) · **Repository:** [https://github.com/yashhhhapexxxx/ATOMIS](https://github.com/yashhhhapexxxx/ATOMIS)
 
 <div align="center">
 
@@ -38,6 +38,8 @@
 13. [Local Development & Deployment](#️-local-development--deployment)
 14. [Repository Structure](#-repository-structure)
 15. [License](#-license)
+16. [Usage & Setup Guide](docs/GUIDE.md): wallet, SOL and demo USDC, local setup, tests, deploy, keepers
+17. [The pm-AMM in Atomis](docs/PM-AMM.md)
 
 ---
 
@@ -751,6 +753,8 @@ await predict.methods
 ---
 
 ## 🛠️ Local Development & Deployment
+
+> **Full step-by-step guide:** [docs/GUIDE.md](docs/GUIDE.md) covers using the live app (wallet on devnet, funding with SOL and demo USDC), running everything locally, tests, devnet deployment, and running the keepers and bots.
 
 ### 13.1 Prerequisites
 
