@@ -3,7 +3,8 @@
 // the attestor: it builds the transaction (owner pays fees), signs as attestor, and returns it for the
 // owner's wallet to sign and send. It does NOT check that the wallet owns the property: it only enforces the
 // program's own rules (range ≤ 2× wide). A production attestor would verify title or tax records first.
-// Needs ATTESTOR_KEYPAIR_PATH, or falls back to FAUCET_KEYPAIR_PATH (the dev admin key is the bootstrap attestor).
+// Needs ATTESTOR_SECRET_KEY (hosted) or ATTESTOR_KEYPAIR_PATH, falling back to FAUCET_KEYPAIR_PATH (the dev admin
+// key is the bootstrap attestor). Without one it answers 503 before any transaction exists, so no wallet prompt.
 import fs from "node:fs";
 import { Keypair, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
 import { BN } from "@anchor-lang/core";
@@ -12,11 +13,19 @@ import { shieldPda } from "@/lib/shield";
 
 const last = new Map<string, number>();
 
+// Key from ATTESTOR_SECRET_KEY (JSON byte array, for hosted deploys such as Vercel) or from a keypair file.
+function loadAttestor(): Keypair | null {
+  try {
+    const raw = process.env.ATTESTOR_SECRET_KEY?.trim()
+      || (() => { const p = process.env.ATTESTOR_KEYPAIR_PATH ?? process.env.FAUCET_KEYPAIR_PATH; return p ? fs.readFileSync(p, "utf8") : ""; })();
+    return raw ? Keypair.fromSecretKey(Uint8Array.from(JSON.parse(raw))) : null;
+  } catch { return null; }
+}
+
 export async function POST(req: Request) {
   if ((process.env.NEXT_PUBLIC_CLUSTER ?? "localnet") === "mainnet") return Response.json({ error: "dev attestor disabled on mainnet" }, { status: 403 });
-  if (process.env.VERCEL) return Response.json({ error: "the attestor runs on the keeper host, not on Vercel" }, { status: 503 });
-  const keyPath = process.env.ATTESTOR_KEYPAIR_PATH ?? process.env.FAUCET_KEYPAIR_PATH;
-  if (!keyPath) return Response.json({ error: "attestor not configured (ATTESTOR_KEYPAIR_PATH)" }, { status: 503 });
+  const attestor = loadAttestor();
+  if (!attestor) return Response.json({ error: "Attestor not configured on this server: set ATTESTOR_SECRET_KEY (or ATTESTOR_KEYPAIR_PATH)." }, { status: 503 });
 
   let owner: PublicKey, tile: string, lo: number, hi: number, commitment: number[], kind: number;
   try {
@@ -32,7 +41,6 @@ export async function POST(req: Request) {
   last.set(k, Date.now());
 
   try {
-    const attestor = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(keyPath, "utf8"))));
     const feed = pda.feed(tile);
     const ix = await programs().shield.methods
       .registerOwnerProof(commitment, new BN(lo), new BN(hi), kind)
